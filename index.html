@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Roadmap interactivo para estudiar programación, practicar y hacer seguimiento del progreso.">
+<title>Mi Roadmap de Programación</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">&lt;/&gt;</div><div><strong>Mi ruta de programación</strong><small>Aprende. Practica. Construye.</small></div></div>
+  <nav class="nav" aria-label="Navegación principal">
+    <button class="active" data-view="inicio"><span class="nav-icon">⌂</span><span>Inicio</span></button>
+    <button data-view="roadmap"><span class="nav-icon">⌁</span><span>Roadmap</span></button>
+    <button data-view="semanas"><span class="nav-icon">▦</span><span>Plan de 12 semanas</span></button>
+    <button data-view="ejercicios"><span class="nav-icon">⌘</span><span>Ejercicios</span></button>
+    <button data-view="diagnostico"><span class="nav-icon">✓</span><span>Mi diagnóstico</span></button>
+    <button data-view="recursos"><span class="nav-icon">▤</span><span>Libros y recursos</span></button>
+  </nav>
+  <div class="side-bottom"><small>Progreso general</small><strong id="sidePercent">0%</strong><div class="mini-bar"><span id="sideBar"></span></div><p id="sideProgressText">Tu avance se guarda en este navegador.</p></div>
+</aside>
+<main>
+  <div class="topbar"><div class="crumb">TU ESPACIO DE APRENDIZAJE / <span id="crumbName">INICIO</span></div><div class="top-actions"><button class="btn ghost" id="exportBtn" title="Descargar una copia de tu avance">⇩ Exportar</button><button class="btn ghost" id="importBtn" title="Restaurar una copia de tu avance">⇧ Importar</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn ghost danger" id="resetBtn" title="Borrar el avance guardado">↺ Reiniciar</button></div></div>
+
+  <section class="view active" id="view-inicio">
+    <div class="hero"><div class="hero-inner"><div class="eyebrow">Tu plan, a tu ritmo</div><h1>Aprende programación sin intentar aprenderlo todo hoy.</h1><p>Una ruta paso a paso para fortalecer tus fundamentos, practicar Python y JavaScript, construir proyectos y descubrir después qué especialización te interesa.</p><div class="hero-actions"><button class="btn" data-goto="diagnostico">Hacer mi diagnóstico →</button><button class="btn secondary" data-goto="roadmap">Ver el roadmap</button></div></div></div>
+    <div class="stats">
+      <div class="stat"><strong id="statPercent">0%</strong><span>Progreso general</span></div>
+      <div class="stat"><strong id="statPhases">0/8</strong><span>Fases completadas</span></div>
+      <div class="stat"><strong id="statExercises">0/26</strong><span>Ejercicios terminados</span></div>
+      <div class="stat"><strong id="statWeeks">0/12</strong><span>Semanas completadas</span></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="next-card"><div class="next-icon">✦</div><div><div class="eyebrow">Tu siguiente paso</div><h2 id="nextTitle">Empieza por el diagnóstico</h2><p id="nextDescription">No es un examen. Sirve para saber qué conceptos ya manejas y cuáles conviene reforzar.</p><button class="btn primary" id="nextButton" data-goto="diagnostico">Comenzar diagnóstico →</button></div></div></div>
+      <div class="card"><div class="eyebrow">Una sesión recomendada</div><h2>75 minutos bien aprovechados</h2><div class="step-list"><div class="step"><span class="step-num">1</span><span><b>10 min · Recuerda</b><br><span class="muted">Explica lo que aprendiste la sesión anterior sin mirar apuntes.</span></span></div><div class="step"><span class="step-num">2</span><span><b>20 min · Estudia</b><br><span class="muted">Lee un concepto y escribe un ejemplo propio.</span></span></div><div class="step"><span class="step-num">3</span><span><b>30 min · Programa</b><br><span class="muted">Resuelve un ejercicio desde un archivo vacío.</span></span></div><div class="step"><span class="step-num">4</span><span><b>15 min · Mejora</b><br><span class="muted">Prueba variaciones, registra errores y guarda tus cambios.</span></span></div></div></div>
+    </div>
+    <div class="section-head"><div><h2>El camino completo</h2><p>Ocho fases. No tienes que completarlas todas ahora.</p></div><button class="btn" data-goto="roadmap">Abrir todas las fases →</button></div>
+    <div class="path-strip" id="pathStrip"></div>
+    <div class="section-head"><div><h2>Tu punto de partida de hoy</h2><p>Una pequeña acción vale más que planear durante horas.</p></div></div>
+    <div class="grid-3">
+      <div class="card"><div class="eyebrow">Paso 1</div><h3>Haz el diagnóstico</h3><p class="muted small">Identifica lo que ya sabes y lo que necesitas repasar.</p><button class="btn" data-goto="diagnostico">Responder preguntas</button></div>
+      <div class="card"><div class="eyebrow">Paso 2</div><h3>Crea tu repositorio</h3><p class="muted small">Usa el nombre <code>ruta-programacion</code> y guarda tus ejercicios.</p><a class="btn" href="https://github.com/" target="_blank" rel="noopener">Abrir GitHub ↗</a></div>
+      <div class="card"><div class="eyebrow">Paso 3</div><h3>Construye algo pequeño</h3><p class="muted small">Empieza con un saludo, un conversor o una calculadora.</p><button class="btn" data-goto="ejercicios">Ver ejercicios</button></div>
+    </div>
+    <div class="section-head"><div><h2>Una regla para no abrumarte</h2></div></div>
+    <div class="callout"><strong>Un lenguaje principal y uno secundario.</strong>Durante un bloque de 6 a 8 semanas, elige Python o JavaScript como foco de estudio independiente. Mantén el otro activo para tus materias y, cuando aprendas un concepto, resuelve uno o dos ejercicios equivalentes en el segundo lenguaje.</div>
+    <p class="footer-note">Los tiempos son orientativos, no fechas límite. La evidencia de aprendizaje es poder resolver un problema nuevo y explicar tu solución, no terminar videos o acumular cursos.</p>
+  </section>
+
+  <section class="view" id="view-roadmap">
+    <div class="eyebrow">Tu ruta principal</div><h1>Roadmap de programación</h1><p class="muted">Abre una fase para ver qué estudiar, qué practicar, el proyecto de validación y unas preguntas para comprobar lo aprendido.</p>
+    <div class="callout amber" style="margin:16px 0 20px"><strong>No tienes que estudiar todo a la vez.</strong>Completa una fase, o repite los temas que necesites. Las siguientes fases siguen disponibles para que puedas explorar sin presión.</div>
+    <div class="phase-list" id="phaseList"></div>
+  </section>
+
+  <section class="view" id="view-semanas">
+    <div class="eyebrow">Tu primer recorrido práctico</div><h1>Plan de arranque: 12 semanas</h1><p class="muted">Cada semana tiene un tema y un entregable. Marca la semana cuando hayas terminado el entregable, no solo cuando hayas visto el contenido.</p>
+    <div class="callout" style="margin:16px 0">Puedes extender una semana. Si un tema todavía no está claro, repítelo con ejercicios diferentes antes de avanzar.</div>
+    <div class="section-head"><div><h2>Tu planificación semanal</h2><p id="weeksSummary">0 de 12 semanas completadas</p></div></div>
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
+
+  <section class="view" id="view-ejercicios">
+    <div class="eyebrow">Practica resolviendo problemas</div><h1>Banco de ejercicios</h1><p class="muted">Resuélvelos en el lenguaje que estés practicando. Para los primeros niveles evita librerías que hagan todo el trabajo por ti.</p>
+    <div class="section-head"><div><h2 id="exerciseSummary">0 de 26 completados</h2><p>Marca cada ejercicio cuando cumplas su condición de terminado.</p></div></div>
+    <div class="exercise-tools"><input class="search" id="exerciseSearch" type="search" placeholder="Buscar ejercicio…" aria-label="Buscar ejercicio"><button class="filter-btn active" data-filter="todos">Todos</button><button class="filter-btn" data-filter="Principiante">Principiante</button><button class="filter-btn" data-filter="Básico sólido">Básico sólido</button><button class="filter-btn" data-filter="Intermedio">Intermedio</button><button class="filter-btn" data-filter="Proyecto">Proyecto</button></div>
+    <div id="exerciseList"></div>
+  </section>
+
+  <section class="view" id="view-diagnostico">
+    <div class="eyebrow">Antes de comenzar</div><h1>Diagnóstico inicial</h1><p class="muted">Responde con honestidad. No es una calificación y no tienes que demostrar nada: solo queremos elegir un punto de partida que tenga sentido.</p>
+    <div class="callout" style="margin:16px 0">Selecciona “Sí”, “A medias” o “Todavía no” para cada habilidad. Al final recibirás una recomendación de por dónde comenzar.</div>
+    <div class="diag-list" id="diagList"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" id="diagSubmit">Ver mi recomendación →</button><button class="btn" id="diagClear">Borrar respuestas</button></div>
+    <div class="diag-result card" id="diagResult" aria-live="polite"></div>
+  </section>
+
+  <section class="view" id="view-recursos">
+    <div class="eyebrow">Estudia con intención</div><h1>Libros, plataformas y recursos</h1><p class="muted">No necesitas registrarte en todo ni leer todos los libros. Elige una fuente principal y una fuente de ejercicios para el tema actual.</p>
+    <div class="section-head"><div><h2>Plataformas para practicar</h2><p>Escoge la que corresponda al tema que estás estudiando.</p></div></div>
+    <div class="resource-grid" id="platforms"></div>
+    <div class="section-head"><div><h2>Biblioteca principal</h2><p>Un libro por etapa es suficiente.</p></div></div>
+    <div class="resource-grid" id="books"></div>
+    <div class="section-head"><div><h2>Tu año de Skillshare</h2><p>Clases complementarias. Cada clase debe terminar en código o un proyecto.</p></div></div>
+    <div class="callout amber" style="margin-bottom:12px"><strong>Cómo aprovechar Skillshare</strong>Elige una sola clase técnica relacionada con tu fase. Mira una lección, reproduce el ejemplo y luego cierra el video para reconstruirlo desde cero. Añade una variación propia y guarda el resultado en GitHub.</div>
+    <div class="resource-list" id="skillshare"></div>
+    <div class="section-head"><div><h2>Rutas opcionales: Go y Rust</h2><p>No son requisitos de la ruta principal.</p></div></div>
+    <div class="resource-grid" id="otherLanguages"></div>
+    <div class="section-head"><div><h2>Explora especializaciones</h2><p>Elige una cuando puedas construir un proyecto pequeño y explicarlo.</p></div></div>
+    <div class="resource-grid" id="specializations"></div>
+    <div class="section-head"><div><h2>Roadmap.sh: mapa visual complementario</h2><p>Úsalo para explorar dependencias, no como una lista de 100 cosas obligatorias.</p></div></div>
+    <div class="resource-card"><h3>Developer Roadmaps</h3><p>La página que encontraste puede ayudarte a explorar mapas por rol (Frontend, Backend, Full Stack, Data Analyst, AI Engineer, Cyber Security) y por habilidad (Python, JavaScript, Go, Rust, SQL, Linux, Git y algoritmos).</p><div class="resource-links"><a href="https://roadmap.sh/" target="_blank" rel="noopener">Todos los roadmaps ↗</a><a href="https://roadmap.sh/computer-science" target="_blank" rel="noopener">Computer Science ↗</a><a href="https://roadmap.sh/python" target="_blank" rel="noopener">Python ↗</a><a href="https://roadmap.sh/javascript" target="_blank" rel="noopener">JavaScript ↗</a><a href="https://roadmap.sh/datastructures-and-algorithms" target="_blank" rel="noopener">Data Structures & Algorithms ↗</a></div></div>
+    <div class="section-head"><div><h2>Tu bitácora de aprendizaje</h2><p>Un registro breve ayuda a retomar sin volver a empezar.</p></div></div>
+    <div class="card"><label for="notes"><b>¿Qué aprendiste, qué te costó y qué vas a intentar después?</b></label><textarea class="notes" id="notes" placeholder="Hoy entendí… / Me confundí en… / En la próxima sesión voy a…"></textarea><p class="small muted" id="notesStatus">Se guarda automáticamente en este navegador.</p></div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
