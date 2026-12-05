@@ -139,10 +139,39 @@ const specializations = [
  ['Sistemas y bajo nivel','C/C++ o Rust → memoria → procesos/concurrencia → redes y rendimiento.','https://roadmap.sh/cpp'],
  ['DevOps / infraestructura','Linux → Git → redes → automatización → contenedores → CI/CD → monitoreo.','https://roadmap.sh/devops']
 ];
-let state = loadState();
+let persistence;
+let state;
 let currentFilter='todos';
-function loadState(){try{return JSON.parse(localStorage.getItem('miRoadmapProgramacionV1'))||{checks:{},quizPassed:{},quizScores:{},diagnosis:{},notes:''}}catch(e){return {checks:{},quizPassed:{},quizScores:{},diagnosis:{},notes:''}}}
-function saveState(){localStorage.setItem('miRoadmapProgramacionV1',JSON.stringify(state));updateProgress()}
+let storageNotice;
+let saveFailure = null;
+
+function showStorageNotice(message) {
+  if (!message) saveFailure = null;
+  if (storageNotice.textContent === message) return;
+  storageNotice.hidden = !message;
+  storageNotice.textContent = message;
+}
+
+function saveState() {
+  const result = persistence.saveState(state);
+  updateProgress();
+  if (result.ok) {
+    showStorageNotice('');
+  } else {
+    const reason = result.reason === 'blocked' && saveFailure === 'changed' ? 'changed' : result.reason;
+    const warning = 'Los cambios están solo en memoria. Usa Exportar antes de recargar o cerrar.';
+    if (reason === 'changed') {
+      showStorageNotice('Otra pestaña modificó el avance guardado. ' + warning);
+    } else if (reason !== 'blocked' || !storageNotice.textContent) {
+      showStorageNotice(warning);
+    }
+    if (saveFailure !== reason) toast(reason === 'changed' ? 'Conflicto entre pestañas. ' + warning : warning, 6000);
+    saveFailure = reason;
+  }
+  document.getElementById('notesStatus').textContent = result.ok
+    ? 'Guardado automáticamente.' : 'Solo en esta sesión. Usa Exportar para conservar tus cambios.';
+  return result.ok;
+}
 function checked(key){return !!state.checks[key]}
 function checkBox(key,label,extra=''){return `<label class="checkline"><input type="checkbox" data-key="${key}" ${checked(key)?'checked':''}><span>${label}</span>${extra}</label>`}
 function phaseCompletion(p){return p.criteria.every((_,i)=>checked(`p${p.id}_c${i}`))&&checked(`p${p.id}_project`)&&state.quizPassed[p.id]===true}
@@ -154,14 +183,24 @@ function updateProgress(){
  document.getElementById('statPercent').textContent=pct+'%';document.getElementById('statPhases').textContent=pc+'/8';document.getElementById('statExercises').textContent=ec+'/26';document.getElementById('statWeeks').textContent=wc+'/12';document.getElementById('sidePercent').textContent=pct+'%';document.getElementById('sideBar').style.width=pct+'%';document.getElementById('sideProgressText').textContent=`${done} de ${total} pequeñas tareas marcadas`;
  document.querySelectorAll('.phase').forEach(el=>{let id=Number(el.dataset.phase);let p=phases[id];let n=phaseTaskDone(p);let all=phaseTaskCount(p);let label=phaseCompletion(p)?'Completada':n?`En progreso · ${Math.round(n/all*100)}%`:'Pendiente';const s=el.querySelector('.phase-state b');if(s)s.textContent=label;el.classList.toggle('done',phaseCompletion(p));const prog=el.querySelector('.phase-progress');if(prog)prog.textContent=`${n}/${all} tareas`});
  document.getElementById('weeksSummary').textContent=`${wc} de 12 semanas completadas`;document.getElementById('exerciseSummary').textContent=`${ec} de 26 completados`;
- document.getElementById('pathStrip').innerHTML=phases.map(p=>`<button class="path-node ${phaseCompletion(p)?'done':''} ${!phaseCompletion(p)&&!phases.slice(0,p.id).every(phaseCompletion)?'':''}" data-phase-jump="${p.id}"><span class="n">FASE ${p.id}</span><strong>${p.title.replace(' y el flujo de trabajo','').replace(' y pensamiento algorítmico','')}</strong><small>${phaseCompletion(p)?'✓ Completada':p.duration}</small></button>`).join('');
- const firstIncomplete=phases.find(p=>!phaseCompletion(p));if(firstIncomplete){document.getElementById('nextTitle').textContent=`Fase ${firstIncomplete.id}: ${firstIncomplete.title}`;document.getElementById('nextDescription').textContent=firstIncomplete.objective;document.getElementById('nextButton').textContent='Continuar esta fase →';document.getElementById('nextButton').dataset.phaseJump=firstIncomplete.id;document.getElementById('nextButton').dataset.goto='roadmap';}else{document.getElementById('nextTitle').textContent='¡Terminaste la ruta principal!';document.getElementById('nextDescription').textContent='Ahora puedes elegir una especialización y construir un proyecto para tu portafolio.';document.getElementById('nextButton').textContent='Explorar especializaciones →';document.getElementById('nextButton').dataset.goto='recursos';delete document.getElementById('nextButton').dataset.phaseJump;}
+ const firstIncomplete=phases.find(p=>!phaseCompletion(p));
+ document.getElementById('pathStrip').innerHTML=phases.map(p=>`<button class="path-node ${phaseCompletion(p)?'done':''} ${firstIncomplete && firstIncomplete.id === p.id ? 'current' : ''}" data-phase-jump="${p.id}"><span class="n">FASE ${p.id}</span><strong>${p.title.replace(' y el flujo de trabajo','').replace(' y pensamiento algorítmico','')}</strong><small>${phaseCompletion(p)?'✓ Completada':p.duration}</small></button>`).join('');
+ if(firstIncomplete){document.getElementById('nextTitle').textContent=`Fase ${firstIncomplete.id}: ${firstIncomplete.title}`;document.getElementById('nextDescription').textContent=firstIncomplete.objective;document.getElementById('nextButton').textContent='Continuar esta fase →';document.getElementById('nextButton').dataset.phaseJump=firstIncomplete.id;document.getElementById('nextButton').dataset.goto='roadmap';}else{document.getElementById('nextTitle').textContent='¡Terminaste la ruta principal!';document.getElementById('nextDescription').textContent='Ahora puedes elegir una especialización y construir un proyecto para tu portafolio.';document.getElementById('nextButton').textContent='Explorar especializaciones →';document.getElementById('nextButton').dataset.goto='recursos';delete document.getElementById('nextButton').dataset.phaseJump;}
 }
 function renderPhases(){document.getElementById('phaseList').innerHTML=phases.map(p=>{
  let topicChecks=p.topics.map((x,i)=>checkBox(`p${p.id}_t${i}`,x)).join('');let criteria=p.criteria.map((x,i)=>checkBox(`p${p.id}_c${i}`,x)).join('');
  let qs=p.questions.map((q,qi)=>`<div class="quiz-question" data-q="${qi}"><div class="quiz-q">${qi+1}. ${q.q}</div>${q.options.map((op,oi)=>`<label class="quiz-option"><input type="radio" name="q_${p.id}_${qi}" value="${oi}"><span>${op}</span></label>`).join('')}<div class="quiz-feedback" id="fb_${p.id}_${qi}"></div></div>`).join('');
- return `<details class="phase" data-phase="${p.id}" ${p.id===0?'open':''}><summary><div class="phase-num">${p.id}</div><div class="phase-title"><strong>${p.title}</strong><small>${p.duration} · ${p.objective}</small></div><div class="phase-state"><b>${phaseCompletion(p)?'Completada':'Pendiente'}</b><span class="phase-progress">${phaseTaskDone(p)}/${phaseTaskCount(p)} tareas</span></div></summary><div class="phase-body"><div><div class="objective"><b>Objetivo</b>${p.objective}</div><h4>Qué estudiar, en orden</h4><div class="check-group">${topicChecks}</div><div class="project-box"><b>Proyecto de validación</b><p>${p.project}</p><div style="margin-top:10px">${checkBox(`p${p.id}_project`,'He terminado y puedo explicar este proyecto.')}</div></div></div><div><h4>Práctica mínima</h4><ul>${p.practice.map(x=>`<li>${x}</li>`).join('')}</ul><div style="margin-top:18px"><h4>Antes de avanzar, comprueba que puedes…</h4><div class="check-group">${criteria}</div></div><div class="quiz"><div class="quiz-head"><b style="font-size:12px">Comprueba lo aprendido</b><span class="tiny muted">3 preguntas</span></div><p class="tiny muted" style="margin:4px 0 8px">Responde sin consultar las notas. Necesitas al menos 2 respuestas correctas.</p>${qs}<div class="quiz-actions"><button class="btn primary" data-quiz-submit="${p.id}">Comprobar respuestas</button><span class="quiz-score" id="quizScore_${p.id}">${state.quizPassed[p.id]?'✓ Quiz aprobado · '+state.quizScores[p.id]+'/3':'Aún no completado'}</span></div></div></div><div class="phase-footer"><span class="hint">Para cerrar la fase: marca los criterios, termina el proyecto y aprueba el quiz. Puedes continuar estudiando otras fases aunque esta siga pendiente.</span><button class="btn" data-phase-finish="${p.id}">${phaseCompletion(p)?'✓ Fase completada':'Marcar fase completada'}</button></div></div></details>`
+ return `<details class="phase" data-phase="${p.id}" ${p.id===0?'open':''}><summary><div class="phase-num">${p.id}</div><div class="phase-title"><strong>${p.title}</strong><small>${p.duration} · ${p.objective}</small></div><div class="phase-state"><b>${phaseCompletion(p)?'Completada':'Pendiente'}</b><span class="phase-progress">${phaseTaskDone(p)}/${phaseTaskCount(p)} tareas</span></div></summary><div class="phase-body"><div><div class="objective"><b>Objetivo</b>${p.objective}</div><h4>Qué estudiar, en orden</h4><div class="check-group">${topicChecks}</div><div class="project-box"><b>Proyecto de validación</b><p>${p.project}</p><div style="margin-top:10px">${checkBox(`p${p.id}_project`,'He terminado y puedo explicar este proyecto.')}</div></div></div><div><h4>Práctica mínima</h4><ul>${p.practice.map(x=>`<li>${x}</li>`).join('')}</ul><div style="margin-top:18px"><h4>Antes de avanzar, comprueba que puedes…</h4><div class="check-group">${criteria}</div></div><div class="quiz"><div class="quiz-head"><b style="font-size:12px">Comprueba lo aprendido</b><span class="tiny muted">3 preguntas</span></div><p class="tiny muted" style="margin:4px 0 8px">Responde sin consultar las notas. Necesitas al menos 2 respuestas correctas.</p>${qs}<div class="quiz-actions"><button class="btn primary" data-quiz-submit="${p.id}">Comprobar respuestas</button><span class="quiz-score" id="quizScore_${p.id}">Aún no completado</span></div></div></div><div class="phase-footer"><span class="hint">Para cerrar la fase: marca los criterios, termina el proyecto y aprueba el quiz. Puedes continuar estudiando otras fases aunque esta siga pendiente.</span><button class="btn" data-phase-finish="${p.id}">${phaseCompletion(p)?'✓ Fase completada':'Marcar fase completada'}</button></div></div></details>`
  }).join('');
+ for (const phase of phases) {
+   const score = state.quizScores[phase.id];
+   const label = document.getElementById('quizScore_' + phase.id);
+   if (state.quizPassed[phase.id]) {
+     label.textContent = '✓ Quiz aprobado · ' + score + '/3';
+   } else if (score !== undefined) {
+     label.textContent = score + '/3 · Repasa y vuelve a intentarlo';
+   }
+ }
 }
 function renderWeeks(){document.getElementById('weekGrid').innerHTML=weeks.map((w,i)=>`<div class="week-card"><div class="week-top"><span class="week-number">SEMANA ${i+1}</span><span class="tiny muted">${checked(`w${i}`)?'✓ Lista':'Pendiente'}</span></div><h3>${w[0]}</h3><p><b>Entregable:</b> ${w[1]}</p>${checkBox(`w${i}`,'He terminado el entregable de esta semana.')}</div>`).join('')}
 function renderExercises(){let search=document.getElementById('exerciseSearch').value.toLowerCase();let found=exercises.map((e,i)=>({...{name:e[0],desc:e[1],level:e[2],i}})).filter(e=>(currentFilter==='todos'||e.level===currentFilter)&&(e.name+' '+e.desc+' '+e.level).toLowerCase().includes(search));let html='';['Principiante','Básico sólido','Intermedio','Proyecto'].forEach(level=>{let group=found.filter(e=>e.level===level);if(!group.length)return;html+=`<div class="level-label">${level} · ${group.length} ejercicios</div><div class="exercise-grid">${group.map(e=>`<label class="exercise ${checked(`e${e.i}`)?'done':''}"><input type="checkbox" data-key="e${e.i}" ${checked(`e${e.i}`)?'checked':''}><span><strong>${e.i+1}. ${e.name}</strong><small>${e.desc}</small></span></label>`).join('')}</div>`});document.getElementById('exerciseList').innerHTML=html||'<div class="empty">No encontré ejercicios con ese filtro.</div>'}
@@ -175,30 +214,167 @@ function renderResources(){
  document.getElementById('specializations').innerHTML=specializations.map(x=>`<div class="resource-card"><h3>${x[0]}</h3><p>${x[1]}</p><a href="${x[2]}" target="_blank" rel="noopener">Explorar roadmap ↗</a></div>`).join('');
 }
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));document.getElementById('crumbName').textContent=({inicio:'INICIO',roadmap:'ROADMAP',semanas:'PLAN DE 12 SEMANAS',ejercicios:'EJERCICIOS',diagnostico:'DIAGNÓSTICO',recursos:'RECURSOS'})[name]||name.toUpperCase();window.scrollTo({top:0,behavior:'smooth'});}
-function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
-function runQuiz(id){let p=phases[id],score=0,complete=true;p.questions.forEach((q,qi)=>{let chosen=document.querySelector(`input[name="q_${id}_${qi}"]:checked`);let fb=document.getElementById(`fb_${id}_${qi}`);if(!chosen){complete=false;fb.className='quiz-feedback show wrong';fb.textContent='Selecciona una respuesta para esta pregunta.';return}let ok=Number(chosen.value)===q.a;if(ok)score++;fb.className='quiz-feedback show '+(ok?'correct':'wrong');fb.textContent=(ok?'Correcto. ':'No exactamente. ')+q.why});if(!complete){toast('Responde las tres preguntas para comprobar el quiz.');return}let passed=score>=2;state.quizScores[id]=score;state.quizPassed[id]=passed;saveState();document.getElementById(`quizScore_${id}`).textContent=passed?`✓ Quiz aprobado · ${score}/3`:`${score}/3 · Repasa y vuelve a intentarlo`;renderPhaseStatus();toast(passed?'¡Bien! Has aprobado el quiz.':'Repasa las explicaciones e inténtalo otra vez.');}
+function toast(msg, duration = 2400){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),duration)}
+function runQuiz(id){let p=phases[id],score=0,complete=true;p.questions.forEach((q,qi)=>{let chosen=document.querySelector(`input[name="q_${id}_${qi}"]:checked`);let fb=document.getElementById(`fb_${id}_${qi}`);if(!chosen){complete=false;fb.className='quiz-feedback show wrong';fb.textContent='Selecciona una respuesta para esta pregunta.';return}let ok=Number(chosen.value)===q.a;if(ok)score++;fb.className='quiz-feedback show '+(ok?'correct':'wrong');fb.textContent=(ok?'Correcto. ':'No exactamente. ')+q.why});if(!complete){toast('Responde las tres preguntas para comprobar el quiz.');return}let passed=score>=2;state.quizScores[id]=score;state.quizPassed[id]=passed;const saved=saveState();document.getElementById(`quizScore_${id}`).textContent=passed?`✓ Quiz aprobado · ${score}/3`:`${score}/3 · Repasa y vuelve a intentarlo`;renderPhaseStatus();if(saved)toast(passed?'¡Bien! Has aprobado el quiz.':'Repasa las explicaciones e inténtalo otra vez.');}
 function renderPhaseStatus(){document.querySelectorAll('.phase').forEach(el=>{let id=Number(el.dataset.phase);let p=phases[id];el.classList.toggle('done',phaseCompletion(p));let b=el.querySelector('.phase-state b');if(b)b.textContent=phaseCompletion(p)?'Completada':phaseTaskDone(p)?'En progreso':'Pendiente';let pg=el.querySelector('.phase-progress');if(pg)pg.textContent=`${phaseTaskDone(p)}/${phaseTaskCount(p)} tareas`;let btn=el.querySelector('[data-phase-finish]');if(btn)btn.textContent=phaseCompletion(p)?'✓ Fase completada':'Marcar fase completada';});updateProgress();}
-function finishPhase(id){let p=phases[id];let missing=[];if(!p.criteria.every((_,i)=>checked(`p${id}_c${i}`)))missing.push('marcar todos los criterios');if(!checked(`p${id}_project`))missing.push('terminar el proyecto');if(!state.quizPassed[id])missing.push('aprobar el quiz (mínimo 2/3)');if(missing.length){toast('Antes de cerrar la fase, falta: '+missing.join(', ')+'.');return}toast('¡Fase completada! Tu avance quedó guardado.');renderPhaseStatus();}
-// Navigation and delegated interactions
-document.addEventListener('click',e=>{
- const nav=e.target.closest('[data-view]');if(nav){showView(nav.dataset.view);return}
- const go=e.target.closest('[data-goto]');if(go){showView(go.dataset.goto);if(go.dataset.phaseJump!==undefined)setTimeout(()=>{let el=document.querySelector(`.phase[data-phase="${go.dataset.phaseJump}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},120);return}
- const jump=e.target.closest('[data-phase-jump]');if(jump){showView('roadmap');setTimeout(()=>{let el=document.querySelector(`.phase[data-phase="${jump.dataset.phaseJump}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},120);return}
- const quiz=e.target.closest('[data-quiz-submit]');if(quiz){runQuiz(Number(quiz.dataset.quizSubmit));return}
- const finish=e.target.closest('[data-phase-finish]');if(finish){finishPhase(Number(finish.dataset.phaseFinish));return}
- const filter=e.target.closest('[data-filter]');if(filter){currentFilter=filter.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===filter));renderExercises();return}
-});
-document.addEventListener('change',e=>{
- if(e.target.matches('[data-key]')){state.checks[e.target.dataset.key]=e.target.checked;saveState();if(e.target.closest('.exercise')){e.target.closest('.exercise').classList.toggle('done',e.target.checked)}renderPhaseStatus();}
- if(e.target.matches('[data-diag]')){state.diagnosis[e.target.dataset.diag]=e.target.value;saveState();}
-});
-document.getElementById('exerciseSearch').addEventListener('input',renderExercises);
-document.getElementById('diagSubmit').addEventListener('click',showDiagnosis);
-document.getElementById('diagClear').addEventListener('click',()=>{state.diagnosis={};document.querySelectorAll('[data-diag]').forEach(s=>s.value='');document.getElementById('diagResult').classList.remove('show');saveState();toast('Diagnóstico reiniciado.');});
-document.getElementById('notes').value=state.notes||'';document.getElementById('notes').addEventListener('input',e=>{state.notes=e.target.value;saveState();document.getElementById('notesStatus').textContent='Guardado automáticamente.'});
-document.getElementById('exportBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='mi-avance-roadmap-programacion.json';a.click();URL.revokeObjectURL(url);toast('Copia de tu avance descargada.');});
-document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!imported||typeof imported!=='object'||!imported.checks||!imported.diagnosis)throw new Error('Formato no válido');state={checks:imported.checks||{},quizPassed:imported.quizPassed||{},quizScores:imported.quizScores||{},diagnosis:imported.diagnosis||{},notes:imported.notes||''};saveState();renderAll();toast('Tu avance se restauró correctamente.');}catch(err){toast('No pude leer ese respaldo. Selecciona el archivo JSON exportado desde esta guía.');}e.target.value='';});
-document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('¿Seguro que quieres borrar todo el avance guardado? Esta acción no se puede deshacer.')){localStorage.removeItem('miRoadmapProgramacionV1');state={checks:{},quizPassed:{},quizScores:{},diagnosis:{},notes:''};renderAll();toast('Se reinició tu progreso.');}});
-function renderAll(){renderPhases();renderWeeks();renderExercises();renderDiagnosis();renderResources();document.getElementById('notes').value=state.notes||'';updateProgress();}
-renderAll();
+function finishPhase(id){let p=phases[id];let missing=[];if(!p.criteria.every((_,i)=>checked(`p${id}_c${i}`)))missing.push('marcar todos los criterios');if(!checked(`p${id}_project`))missing.push('terminar el proyecto');if(!state.quizPassed[id])missing.push('aprobar el quiz (mínimo 2/3)');if(missing.length){toast('Antes de cerrar la fase, falta: '+missing.join(', ')+'.');return}toast('¡Fase completada!');renderPhaseStatus();}
+
+function downloadProgress(progress, storage, notify) {
+  let url;
+  try {
+    const json = storage.exportState(progress);
+    url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'mi-avance-roadmap-programacion.json';
+    link.click();
+  } catch {
+    notify('No se pudo generar o descargar el respaldo. Tu avance sigue en esta sesión. Mantén la pestaña abierta y vuelve a intentar.', 6000);
+    return;
+  } finally {
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+  notify('Copia de tu avance descargada.');
+}
+
+async function confirmReplacement(action, review, stillCurrent) {
+  const importing = action === 'import';
+  if (importing && !review.hasStored && !review.changed && !review.protected && !saveFailure) return stillCurrent();
+  const warnings = [];
+  if (review.changed) warnings.push('El avance guardado cambió desde otra pestaña.');
+  if (review.protection === 'version') warnings.push('La copia guardada está protegida porque pertenece a una versión incompatible.');
+  else if (review.protection === 'invalid') warnings.push('La copia guardada está protegida porque no se pudo interpretar.');
+  else if (review.protected) warnings.push('El guardado automático de esta pestaña está protegido.');
+  if (review.changed || saveFailure) warnings.push('Para conservar los cambios que solo están en memoria, cancela y usa Exportar antes de recargar o continuar.');
+  warnings.push(importing ? '¿Reemplazar el avance actual por el respaldo seleccionado?' :
+    '¿Borrar todo el avance de esta sesión y su copia guardada? Esta acción no se puede deshacer.');
+  if (!confirm(warnings.join('\n\n'))) return false;
+  // El diálogo nativo detiene esta pestaña. Deja procesar las notificaciones
+  // del navegador antes de volver a leer la clave y aplicar la decisión.
+  await new Promise(resolve => setTimeout(resolve, 0));
+  return stillCurrent();
+}
+
+function reportReplacementFailure(result) {
+  if (result.reason === 'cancelled') return;
+  if (result.reason === 'changed') {
+    const message = 'El avance cambió después de la confirmación. Revisa la copia más reciente y vuelve a iniciar la operación. Exporta los cambios en memoria antes de recargar.';
+    showStorageNotice(message);
+    toast(message, 6000);
+    return;
+  }
+  const messages = {
+    read: 'No se pudo comprobar el avance guardado.',
+    write: 'No se pudo guardar el respaldo.',
+    remove: 'No se pudo reiniciar el almacenamiento.',
+    version: 'La versión del respaldo es incompatible.',
+    invalid: 'El formato del respaldo no es válido.'
+  };
+  toast(messages[result.reason] + ' Tu avance anterior se conserva.');
+}
+
+function renderAll() {
+  renderPhases();
+  renderWeeks();
+  renderExercises();
+  renderDiagnosis();
+  document.getElementById('diagResult').classList.remove('show');
+  renderResources();
+  document.getElementById('notes').value = state.notes;
+  document.getElementById('notesStatus').textContent = 'Se guarda automáticamente en este navegador.';
+  updateProgress();
+}
+
+function startRoadmapApp(storage) {
+  persistence = storage.createStorage();
+  const loaded = persistence.loadState();
+  state = loaded.state;
+  storageNotice = document.createElement('p');
+  storageNotice.className = 'callout amber';
+  storageNotice.setAttribute('role', 'status');
+  storageNotice.hidden = true;
+  document.querySelector('.topbar').after(storageNotice);
+
+  // Navigation and delegated interactions
+  document.addEventListener('click',e=>{
+   const nav=e.target.closest('[data-view]');if(nav){showView(nav.dataset.view);return}
+   const go=e.target.closest('[data-goto]');if(go){showView(go.dataset.goto);if(go.dataset.phaseJump!==undefined)setTimeout(()=>{let el=document.querySelector(`.phase[data-phase="${go.dataset.phaseJump}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},120);return}
+   const jump=e.target.closest('[data-phase-jump]');if(jump){showView('roadmap');setTimeout(()=>{let el=document.querySelector(`.phase[data-phase="${jump.dataset.phaseJump}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},120);return}
+   const quiz=e.target.closest('[data-quiz-submit]');if(quiz){runQuiz(Number(quiz.dataset.quizSubmit));return}
+   const finish=e.target.closest('[data-phase-finish]');if(finish){finishPhase(Number(finish.dataset.phaseFinish));return}
+   const filter=e.target.closest('[data-filter]');if(filter){currentFilter=filter.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===filter));renderExercises();return}
+  });
+  document.addEventListener('change',e=>{
+   if(e.target.matches('[data-key]')){state.checks[e.target.dataset.key]=e.target.checked;saveState();if(e.target.closest('.exercise')){e.target.closest('.exercise').classList.toggle('done',e.target.checked)}renderPhaseStatus();}
+   if(e.target.matches('[data-diag]')){state.diagnosis[e.target.dataset.diag]=e.target.value;saveState();}
+  });
+  document.getElementById('exerciseSearch').addEventListener('input',renderExercises);
+  document.getElementById('diagSubmit').addEventListener('click',showDiagnosis);
+  document.getElementById('diagClear').addEventListener('click',()=>{state.diagnosis={};document.querySelectorAll('[data-diag]').forEach(s=>s.value='');document.getElementById('diagResult').classList.remove('show');if(saveState())toast('Diagnóstico reiniciado.');});
+  document.getElementById('notes').addEventListener('input', event => {
+    state.notes = event.target.value;
+    saveState();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => downloadProgress(state, storage, toast));
+
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+  let importRequest = 0;
+  importFile.addEventListener('change', async () => {
+    const request = ++importRequest;
+    const file = importFile.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (request !== importRequest) return;
+      const result = await persistence.importState(text, review =>
+        confirmReplacement('import', review, () => request === importRequest));
+      if (!result.ok) {
+        reportReplacementFailure(result);
+        return;
+      }
+      state = result.state;
+      showStorageNotice('');
+      renderAll();
+      toast('Tu avance se restauró correctamente.');
+    } catch {
+      if (request === importRequest) toast('No se pudo leer el archivo. Tu avance anterior se conserva.');
+    } finally {
+      if (request === importRequest) importFile.value = '';
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    const request = ++importRequest;
+    importFile.value = '';
+    const result = await persistence.resetState(review =>
+      confirmReplacement('reset', review, () => request === importRequest));
+    if (!result.ok) {
+      reportReplacementFailure(result);
+      return;
+    }
+    state = result.state;
+    showStorageNotice('');
+    renderAll();
+    toast('Se reinició tu progreso.');
+  });
+
+  renderAll();
+  if (!loaded.ok) {
+    const messages = {
+      read: 'No se pudo acceder al almacenamiento del navegador.',
+      invalid: 'No se pudo leer el avance guardado. Se conserva el contenido original.',
+      version: 'El avance guardado pertenece a una versión incompatible. Se conserva el contenido original.'
+    };
+    showStorageNotice(messages[loaded.reason] + ' Los cambios quedan solo en memoria. Usa Exportar para conservarlos. Para reactivar el guardado, importa un respaldo válido o confirma Reiniciar.');
+    document.getElementById('notesStatus').textContent = 'Solo en esta sesión. Usa Exportar para conservar tus cambios.';
+  }
+}
+
+// Node puede comprobar los catálogos reales sin iniciar la interfaz ni abrir almacenamiento.
+if (typeof document !== 'undefined') {
+  startRoadmapApp(window.RoadmapApp.storage);
+} else if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { phases, weeks, exercises, diagnostics, downloadProgress };
+}

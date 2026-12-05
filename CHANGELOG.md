@@ -1,5 +1,15 @@
 # Changelog
 
+## Iteración 3.1.1 — Persistencia segura
+
+- Se añadió el esquema v2 bajo la clave existente, con migración aditiva de los cinco campos v1 y valores iniciales vacíos para perfil y evaluación.
+- La aplicación protege el contenido ilegible o incompatible, avisa cuando los cambios solo existen en memoria y permite exportarlos. Las importaciones modifican el avance después de validar y guardar el respaldo.
+- Se validan las puntuaciones antes de importarlas y se muestran mediante texto del DOM. El mapa de inicio resalta únicamente la primera fase incompleta.
+- Se incorporaron pruebas con almacenamiento simulado para migración, validación, recuperación, importación, exportación y reinicio.
+- Tras la auditoría, importar y reiniciar requieren revisar los cambios de otras pestañas y confirmar el reemplazo de progreso existente. Si la copia vuelve a cambiar durante la confirmación, se cancela la operación.
+- El primer fallo de guardado muestra un aviso visible además del mensaje persistente. Un fallo al generar o descargar un respaldo conserva el avance de la sesión.
+- Se comprueban los pares históricos de puntuación y aprobación, el nivel de los perfiles completados y los 136 identificadores de los catálogos reales. Se publicaron las constantes de solo lectura y se añadió compatibilidad con un BOM UTF-8 inicial al importar.
+
 ## 1.0.0 — Entrega inicial del código fuente
 
 - Se organizó la aplicación en HTML, CSS y JavaScript independientes.

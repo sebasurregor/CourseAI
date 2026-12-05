@@ -13,7 +13,9 @@ Mi_Roadmap_Gemini_Ready/
 │   ├── css/
 │   │   └── styles.css                   # Diseño visual y responsive
 │   └── js/
+│       ├── storage.js                   # Esquema, migración y acceso al progreso local
 │       └── app.js                       # Datos, navegación, preguntas y progreso
+├── tests/storage.test.js                # Pruebas con almacenamiento simulado
 ├── backup/
 │   └── roadmap_original_autonomo.html   # Copia independiente de la versión inicial
 ├── .agents/
@@ -100,7 +102,25 @@ miRoadmapProgramacionV1
 
 El avance se guarda en el navegador y perfil donde se utiliza. No se sincroniza automáticamente entre equipos ni entre navegadores. Usa los botones **Exportar** e **Importar** de la aplicación para crear y restaurar una copia JSON de tu progreso.
 
-Antes de realizar cambios grandes en la lógica de guardado, conserva una copia del JSON exportado y mantén compatibilidad con los campos existentes (`checks`, `quizPassed`, `quizScores`, `diagnosis` y `notes`). Si cambias el esquema, implementa una migración para no perder el progreso anterior.
+El esquema v2 conserva `checks`, `quizPassed`, `quizScores`, `diagnosis` y el texto de `notes`. Añade `schemaVersion: 2`, un perfil vacío y una evaluación de competencias vacía. Al abrir un progreso v1 válido, la aplicación lo migra en memoria y escribe v2 en el siguiente guardado. **Exportar** descarga el avance actual de la sesión, incluso si el último guardado falló.
+
+**Importar** acepta respaldos completos v1 (sin versión o con versión 1) y v2, incluido JSON con una marca UTF-8 inicial (BOM). Cada quiz intentado debe tener puntuación y aprobación concordantes, como los guardaba v1. Un archivo inválido se rechaza antes de pedir confirmación. Si el avance guardado resulta ilegible o incompatible, la copia original queda protegida hasta que confirmes su reemplazo o reinicio.
+
+Si dos pestañas comparten el avance, **Importar** y **Reiniciar** comprueban la copia antes de pedir confirmación y vuelven a leerla antes de escribir o borrar. Si cambió durante la confirmación, la operación se cancela y debes revisar la copia otra vez. La última lectura y la escritura son operaciones separadas en `localStorage`. Si ves un aviso de conflicto o de fallo de guardado, usa **Exportar antes de recargar o cerrar** para conservar los cambios que solo están en memoria. Si falla la descarga, mantén abierta la pestaña para reintentar.
+
+La compatibilidad con v1 es hacia delante. El importador antiguo solo copia los cinco campos originales y pierde los campos nuevos al restaurar un respaldo v2. Conserva una exportación v2 antes de usar una copia antigua. En `file://`, el acceso al almacenamiento depende del navegador. Si cambias de archivo, dirección o puerto, usa exportación e importación para trasladar el avance.
+
+Para futuras integraciones, consulta `window.RoadmapApp.storage.constants`. El objeto y sus listas son de solo lectura. El perfil admite hasta dos de los cinco objetivos de `GOALS` y requiere nivel declarado para marcarlo como completado. La duración opcional se guarda en minutos como `30`, `45`, `60`, `75` o `null`, con 45 y 60 como opciones independientes. En esta iteración las respuestas de competencias se validan por su estructura y conservan sus identificadores hasta que exista el banco versionado.
+
+### Pruebas de persistencia
+
+Desde la raíz, ejecuta la suite con el comando siguiente. Se verificó con Node.js v25.6.1 y su ejecutor integrado de pruebas.
+
+```powershell
+node --test tests/storage.test.js
+```
+
+La suite usa datos sintéticos y un almacenamiento en memoria. Para probar la interfaz, abre la aplicación en un perfil de navegador de prueba, marca una actividad, escribe una nota, recarga y comprueba que ambas persisten. Exporta el JSON, confirma un reinicio e importa la copia para verificar la restauración.
 
 ## 6. Recomendaciones para mejorar el proyecto
 
