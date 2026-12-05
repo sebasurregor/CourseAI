@@ -1,5 +1,11 @@
 # Changelog
 
+## Iteración 3.1.2 — Perfil académico interactivo
+
+- Inicio incorpora un asistente opcional de cuatro pasos con revisión editable. Se puede omitir, pausar, retomar y consultar con teclado.
+- Las respuestas se guardan en `profile` mediante la persistencia v2 existente. El perfil se actualiza al importar o reiniciar el avance y avisa cuando los cambios solo están en memoria.
+- Se añadieron pruebas del flujo, los límites de selección y la conservación del progreso educativo y la evaluación de competencias.
+
 ## Iteración 3.1.1 — Persistencia segura
 
 - Se añadió el esquema v2 bajo la clave existente, con migración aditiva de los cinco campos v1 y valores iniciales vacíos para perfil y evaluación.

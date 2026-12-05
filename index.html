@@ -27,6 +27,10 @@
 
   <section class="view active" id="view-inicio">
     <div class="hero"><div class="hero-inner"><div class="eyebrow">Tu plan, a tu ritmo</div><h1>Aprende programación sin intentar aprenderlo todo hoy.</h1><p>Una ruta paso a paso para fortalecer tus fundamentos, practicar Python y JavaScript, construir proyectos y descubrir después qué especialización te interesa.</p><div class="hero-actions"><button class="btn" data-goto="diagnostico">Hacer mi diagnóstico →</button><button class="btn secondary" data-goto="roadmap">Ver el roadmap</button></div></div></div>
+    <section class="card profile-card" id="academicProfile" aria-label="Perfil académico">
+      <div id="profilePanel"></div>
+      <p id="profilePersistence" class="profile-warning" role="status"></p>
+    </section>
     <div class="stats">
       <div class="stat"><strong id="statPercent">0%</strong><span>Progreso general</span></div>
       <div class="stat"><strong id="statPhases">0/8</strong><span>Fases completadas</span></div>
@@ -101,6 +105,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/storage.js" defer></script>
+<script src="assets/js/profile.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>

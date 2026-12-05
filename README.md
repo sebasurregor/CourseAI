@@ -14,8 +14,10 @@ Mi_Roadmap_Gemini_Ready/
 │   │   └── styles.css                   # Diseño visual y responsive
 │   └── js/
 │       ├── storage.js                   # Esquema, migración y acceso al progreso local
+│       ├── profile.js                   # Asistente y revisión del perfil académico
 │       └── app.js                       # Datos, navegación, preguntas y progreso
 ├── tests/storage.test.js                # Pruebas con almacenamiento simulado
+├── tests/profile.test.js                # Flujo del perfil y conservación del progreso
 ├── backup/
 │   └── roadmap_original_autonomo.html   # Copia independiente de la versión inicial
 ├── .agents/
@@ -112,12 +114,20 @@ La compatibilidad con v1 es hacia delante. El importador antiguo solo copia los 
 
 Para futuras integraciones, consulta `window.RoadmapApp.storage.constants`. El objeto y sus listas son de solo lectura. El perfil admite hasta dos de los cinco objetivos de `GOALS` y requiere nivel declarado para marcarlo como completado. La duración opcional se guarda en minutos como `30`, `45`, `60`, `75` o `null`, con 45 y 60 como opciones independientes. En esta iteración las respuestas de competencias se validan por su estructura y conservan sus identificadores hasta que exista el banco versionado.
 
-### Pruebas de persistencia
+### Mi perfil académico
+
+En **Inicio → Mi perfil académico**, puedes configurar u omitir el perfil. Los cuatro pasos recogen el nivel que declaras, tus lenguajes y prioridades, hasta dos objetivos y tu disponibilidad. Elegir un lenguaje deja su experiencia en «No estoy seguro» hasta que indiques otra opción. Las prioridades y los tiempos pueden quedar sin definir.
+
+Las respuestas se guardan al elegirlas. **Continuar más tarde** cierra el asistente. Al reabrirlo, retoma el primer bloque sin responder o muestra la revisión si todos tienen respuesta. Los bloques opcionales pueden seguir vacíos. Solo se guarda el perfil, sin registrar el número de paso.
+
+En la revisión, **Editar** abre el bloque elegido y **Revisar perfil** vuelve al resumen. **Finalizar perfil** requiere nivel declarado. Después puedes consultar y editar el perfil desde el mismo punto de Inicio. Si cambias una respuesta, vuelve a quedar como borrador hasta que finalices otra vez. El perfil describe tus preferencias y tu experiencia declarada. La evaluación de competencias es independiente.
+
+### Pruebas de persistencia y perfil
 
 Desde la raíz, ejecuta la suite con el comando siguiente. Se verificó con Node.js v25.6.1 y su ejecutor integrado de pruebas.
 
 ```powershell
-node --test tests/storage.test.js
+node --test tests/storage.test.js tests/profile.test.js
 ```
 
 La suite usa datos sintéticos y un almacenamiento en memoria. Para probar la interfaz, abre la aplicación en un perfil de navegador de prueba, marca una actividad, escribe una nota, recarga y comprueba que ambas persisten. Exporta el JSON, confirma un reinicio e importa la copia para verificar la restauración.

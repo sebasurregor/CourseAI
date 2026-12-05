@@ -140,6 +140,7 @@ const specializations = [
  ['DevOps / infraestructura','Linux → Git → redes → automatización → contenedores → CI/CD → monitoreo.','https://roadmap.sh/devops']
 ];
 let persistence;
+let profilePanel;
 let state;
 let currentFilter='todos';
 let storageNotice;
@@ -170,6 +171,8 @@ function saveState() {
   }
   document.getElementById('notesStatus').textContent = result.ok
     ? 'Guardado automáticamente.' : 'Solo en esta sesión. Usa Exportar para conservar tus cambios.';
+  document.getElementById('profilePersistence').textContent = result.ok ? '' :
+    'Cambios solo en memoria. Usa Exportar antes de recargar o cerrar.';
   return result.ok;
 }
 function checked(key){return !!state.checks[key]}
@@ -274,6 +277,8 @@ function reportReplacementFailure(result) {
 }
 
 function renderAll() {
+  profilePanel.reset();
+  document.getElementById('profilePersistence').textContent = '';
   renderPhases();
   renderWeeks();
   renderExercises();
@@ -289,6 +294,7 @@ function startRoadmapApp(storage) {
   persistence = storage.createStorage();
   const loaded = persistence.loadState();
   state = loaded.state;
+  profilePanel = window.RoadmapApp.profile.mount(document.getElementById('profilePanel'), () => state, saveState);
   storageNotice = document.createElement('p');
   storageNotice.className = 'callout amber';
   storageNotice.setAttribute('role', 'status');
