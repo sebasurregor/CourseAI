@@ -1,22 +1,39 @@
 # Skills y recursos recomendados para desarrollar Mi Roadmap
 
-**Importante:** “Agent Skills” no son cursos ni plugins mágicos. Son carpetas con instrucciones (`SKILL.md`) que un agente de programación puede activar para seguir un procedimiento especializado. La documentación oficial de Gemini CLI describe este formato basado en el estándar abierto Agent Skills. La compatibilidad depende de la herramienta concreta que estés usando.
+**Importante:** “Agent Skills” no son cursos ni plugins mágicos. Son carpetas con instrucciones (`SKILL.md`) que un agente de programación puede activar para seguir un procedimiento especializado. Este proyecto sigue el estándar abierto de Agent Skills y está configurado principalmente para **Google Antigravity**.
 
-## 1. Primero aclara dónde usas Gemini
+## 1. Entorno principal: Google Antigravity y ubicación de skills
 
-- **Gemini en navegador / app de chat:** normalmente no se instalan carpetas `SKILL.md` como extensiones dentro del chat. Puedes subir el ZIP del proyecto, adjuntar el `SKILLS_Y_RECURSOS.md` y pegar el Prompt Maestro como instrucciones de trabajo.
-- **Gemini CLI:** admite Agent Skills en `.gemini/skills/` y también el alias interoperable `.agents/skills/`. Se pueden listar con `/skills list` y añadir con `gemini skills install ...` según la documentación oficial.
-- **Antigravity u otro editor con agente:** revisa su documentación actual y la ruta que admite. No asumas que una extensión de Gemini CLI se instala igual en todos los productos.
+- **Google Antigravity (entorno principal — extensión de VS Code o CLI `agy`):**
+  - Lee automáticamente las instrucciones persistentes de `GEMINI.md` en la raíz del proyecto.
+  - Descubre las Agent Skills locales del workspace desde **`.agents/skills/`** (ruta principal).
+  - En Antigravity CLI (`agy`), si modificas o agregas una skill durante una sesión, ejecuta `/skills reload` o inicia una conversación nueva.
+  - Para configuración e inicio de sesión en Windows con cuenta Google personal, consulta `CONFIGURACION_WINDOWS.md` y `MIGRACION_ANTIGRAVITY.md`.
+- **Skills principales vs. copias legacy en este repositorio:**
+  - **Principales (`.agents/skills/`):** ubicación activa usada por Google Antigravity:
+    - `.agents/skills/roadmap-maintainer/SKILL.md`
+    - `.agents/skills/learning-experience-designer/SKILL.md`
+    - `.agents/skills/frontend-quality-review/SKILL.md`
+  - **Copias legacy (`.gemini/skills/`):** copia de respaldo conservada por compatibilidad con herramientas antiguas basadas en Gemini CLI (`.gemini/skills/roadmap-maintainer/SKILL.md`, `.gemini/skills/learning-experience-designer/SKILL.md` y `.gemini/skills/frontend-quality-review/SKILL.md`). No la uses como fuente principal en Antigravity.
+- **Gemini CLI (legacy para cuentas personales):** el antiguo flujo de inicio de sesión personal de Gemini CLI puede devolver `UNSUPPORTED_CLIENT`; para cuentas personales utiliza Google Antigravity.
+- **Gemini en navegador / app de chat (alternativa sin agente local):** normalmente no carga carpetas `SKILL.md` automáticamente. Si trabajas allí, adjunta los archivos relevantes y pega `docs/prompts/00_PROMPT_MAESTRO.md` como contexto.
 
-Documentación oficial:
-- Gemini CLI — Agent Skills: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
-- Gestionar Agent Skills: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/using-agent-skills.md
+Documentación oficial de Google Antigravity:
+- Inicio rápido: https://antigravity.google/docs/getting-started/
+- Skills en Antigravity: https://antigravity.google/docs/skills/
+- Migración desde Gemini CLI: https://antigravity.google/docs/cli/gcli-migration/
+- Extensión de VS Code: https://antigravity.google/docs/ide/extensions/vscode/
+
+Referencias complementarias del estándar Agent Skills (Gemini CLI):
+- Agent Skills: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
 - Crear Agent Skills: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/creating-skills.md
 - Buenas prácticas: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills-best-practices.md
 
 ## 2. Skills externos que vale la pena evaluar
 
 Instala solo las que correspondan a una tarea. Revisa `SKILL.md`, el repositorio y los permisos antes de aprobar una skill: una skill puede incluir instrucciones y scripts que accedan a archivos o ejecuten comandos.
+
+> **Requisitos y verificación:** aunque la aplicación principal no requiere Node.js, los comandos `npx skills add ...` de esta sección sí requieren tener **Node.js y npm** instalados. Después de ejecutar cualquiera de ellos, verifica en qué carpeta se instaló la skill (para Google Antigravity debe quedar en `.agents/skills/`) y revisa sus archivos antes de utilizarla.
 
 ### A. Frontend Design — Vercel Open Agents
 
@@ -55,11 +72,9 @@ npx skills add https://github.com/vesviet/agent-skills --skill frontend-testing
 ```
 Página: https://www.skills.sh/vesviet/agent-skills/frontend-testing
 
-### E. Skill Creator — integrado en Gemini CLI
+### E. Crear skills propias para el proyecto
 
-Si usas Gemini CLI, pídele crear una skill propia para tareas repetitivas del proyecto. La documentación de Gemini CLI explica que el creador genera una carpeta con `SKILL.md` y recursos asociados.
-
-Documentación: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/creating-skills.md
+Si necesitas automatizar procedimientos repetitivos de este proyecto en Google Antigravity, puedes crear nuevas skills locales dentro de `.agents/skills/<nombre-de-la-skill>/SKILL.md` siguiendo la documentación oficial de Antigravity (https://antigravity.google/docs/skills/). Si mantienes `.gemini/skills/` como respaldo legacy, recuerda reflejar ahí los cambios solo si todavía necesitas compatibilidad con herramientas anteriores.
 
 ## 3. Recursos técnicos oficiales
 
@@ -89,7 +104,7 @@ No estudies todas estas herramientas a la vez. Este orden acompaña los módulos
 
 - Lee quién mantiene el repositorio y qué archivos instala.
 - No ejecutes scripts sin entender qué hacen.
-- No uses `--consent` para saltarte revisiones de seguridad.
+- No utilices opciones, banderas ni modos que omitan confirmaciones o controles de seguridad.
 - Evita skills que exijan permisos amplios que no sean necesarios.
 - Instala primero en el ámbito del proyecto cuando la herramienta lo permita.
 - Elimina una skill si ya no la necesitas.

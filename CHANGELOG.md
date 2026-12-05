@@ -12,3 +12,8 @@
 - Conservadas las skills antiguas en `.gemini/skills/` como respaldo.
 - Actualizada la guía de Windows para la extensión oficial de VS Code y Antigravity CLI (`agy`).
 - Añadida `MIGRACION_ANTIGRAVITY.md`.
+
+## Sincronización documental (Google Antigravity)
+- Actualizado `README.md` con la estructura real (`Mi_Roadmap_Gemini_Ready/`), la carpeta `docs/`, la diferenciación entre `.agents/skills/` (skills principales) y `.gemini/skills/` (copias legacy), y ejemplos de ejecución local actualizados para VS Code + Live Server y Python en Windows/PowerShell.
+- Actualizado `docs/README_KIT_IA.md` para reflejar el kit integrado en `docs/` (`docs/prompts/` y `docs/SKILLS_Y_RECURSOS.md`), el uso con Google Antigravity y la ubicación real de las skills principales y legacy.
+- Actualizado `docs/SKILLS_Y_RECURSOS.md` para priorizar Google Antigravity (`GEMINI.md` y `.agents/skills/`), aclarar el estado legacy de `.gemini/skills/` y Gemini CLI para cuentas personales, y añadir enlaces oficiales de documentación de Antigravity.
