@@ -2,8 +2,8 @@ function createLabBrowser(root,app,open) {
   const catalog = practiceCatalog;
   const esc = escapeStudy;
   const filters = {collection:'',topic:'',language:'',level:'',status:''};
-  const names = {python:'Python',javascript:'JavaScript'};
-  const states = {...catalog.statuses,verified:'Verificado con Python',manual:'Casos manuales completos'};
+  const names = {python:'Python',javascript:'JavaScript',sql:'SQL'};
+  const states = {...catalog.statuses,verified:'Verificado con sus casos',manual:'Casos manuales completos'};
   const status=p=>!p.source && academy.isVerified(p.id,app.session())?'verified':app.session().status(p);
   const pageSize = 6;
   let page = 0;
@@ -14,7 +14,7 @@ function createLabBrowser(root,app,open) {
   function home() {
     const topicChoices = [...curriculum.topics.map(t => [t.id,t.short]),...catalog.owner.categories.map(c => [c.id,c.name])];
     root.innerHTML = studyUI.page({title:'Laboratorio',subtitle:'Elige una actividad, programa tu solución y compruébala con casos de prueba.',objective:'Resuelve un ejercicio en tres pasos: lee el enunciado, programa en el editor y ejecuta los casos de prueba.'}) +
-      '<div class="lab-banner"><div><div class="kicker">Cuaderno de práctica</div><h2>Del enunciado al código</h2><p>12 ejercicios originales · 50 actividades de LeetCode</p></div><div class="terminal-art" aria-hidden="true"><img width="32" height="32" alt="" src="assets/icons/console.png"><i></i><i></i><i></i></div></div>'+
+      '<div class="lab-banner"><div><div class="kicker">Cuaderno de práctica</div><h2>Del enunciado al código</h2><p>'+catalog.original.length+' ejercicios originales · '+catalog.external.length+' actividades de LeetCode</p></div><div class="terminal-art" aria-hidden="true"><img width="32" height="32" alt="" src="assets/icons/console.png"><i></i><i></i><i></i></div></div>'+
       '<div class="catalog-filters lab-filters">'+field('collection','Colección',[['original','Originales'],['leetcode','LeetCode']])+
       field('topic','Tema',topicChoices)+field('language','Lenguaje',Object.entries(names))+
       field('level','Dificultad',[['Easy','Easy · LeetCode'],['Medium','Medium · LeetCode'],...['Inicial','Intermedio','Avanzado'].map(v=>[v,v+' · originales'])])+field('status','Estado',Object.entries(states))+

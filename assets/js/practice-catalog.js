@@ -25,7 +25,9 @@ const practiceCatalog = (() => {
   });
   const activities = ['concept','diagram','example','reading','comprehension','prediction','challenge','summary'];
   const statuses = {new:'Sin empezar',practicing:'En práctica',review:'Para repasar',reported:'Resuelto por mí'};
-  function languagesFor(p) { return p.starters ? Object.keys(p.starters) : ['python']; }
+  // Los talleres propios declaran su lenguaje (Python, JavaScript o SQL); los de LeetCode, sus borradores.
+  const codes = {Python:'python',JavaScript:'javascript',SQL:'sql'};
+  function languagesFor(p) { return p.starters ? Object.keys(p.starters) : [codes[p.language] || 'python']; }
   function starterFor(p,lang) { return p.starters ? p.starters[lang] : p.starter + '\n'; }
   function caseId(pair) { return 'input:' + encodeURIComponent(pair[0]); }
   function matchesOutput(p,expected,output) {

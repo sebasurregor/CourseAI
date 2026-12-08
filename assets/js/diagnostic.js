@@ -131,7 +131,8 @@ function createDiagnostic(root, app) {
   function renderQuestion(item, comp) {
     const answered = checked === item.id ? engine.answersOf(state())[item.id] : null;
     const letters = 'ABCD';
-    const options = item.options.map((text, i) => ({value:String(i), letter:letters[i], text}));
+    // Orden visible rotado por pregunta (la correcta no siempre es la A); el valor sigue siendo el índice original.
+    const options = engine.order(item).map((index, position) => ({value:String(index), letter:letters[position], text:item.options[index]}));
     options.push({value:'unsure', letter:'?', text:'No estoy seguro'});
     const chosen = answered ? (answered.isDontKnow ? 'unsure' : String(engine.optionIndex(answered.selectedOptionId))) : pending;
     root.innerHTML = topbar('question') + '<article class="diag-card surface"><div class="diag-meta"><span class="kicker">' + esc(comp.name) + '</span><span class="chip">' + esc(engine.types[item.type]) + '</span>' +

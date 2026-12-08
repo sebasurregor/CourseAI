@@ -118,7 +118,8 @@ const books = [
  ['The Modern JavaScript Tutorial','Manual de consulta desde fundamentos hasta DOM, eventos, promesas y módulos.','https://es.javascript.info/','JavaScript · Referencia'],
  ['Grokking Algorithms, 2nd Edition — Aditya Bhargava','Algoritmos ilustrados: búsqueda, ordenamiento, recursión, árboles y complejidad.','https://www.manning.com/books/grokking-algorithms-second-edition','Algoritmos · Básico-intermedio'],
  ['The Pragmatic Programmer — Andrew Hunt y David Thomas','Lectura posterior para desarrollar criterio profesional, hábitos y responsabilidad técnica.','https://www.amazon.de/dp/B07VRS84D1/','Ingeniería de software · Intermedio'],
- ['Designing Data-Intensive Applications — Martin Kleppmann','Lectura avanzada sobre almacenamiento, distribución y sistemas de datos. Déjalo para cuando tengas proyectos propios.','https://dataintensive.net/','Arquitectura · Avanzado']
+ ['Designing Data-Intensive Applications — Martin Kleppmann','Lectura avanzada sobre almacenamiento, distribución y sistemas de datos. Déjalo para cuando tengas proyectos propios.','https://dataintensive.net/','Arquitectura · Avanzado'],
+ ['SQL Cookbook, 2nd Edition — Anthony Molinaro y Robert de Graaf','Recetas de consultas para recuperar, ordenar, resumir y combinar datos. Úsalo como compañero de la ruta de SQL.','https://www.oreilly.com/library/view/sql-cookbook-2nd/9781492077435/','SQL · Recetas']
 ];
 const skillshare = [
  ['Coding 101: Python for Beginners','Alvin Wan','Principiante · 2 h 52 min','Repasar variables, tipos, funciones, colecciones y control de flujo. Incluye mini proyectos como un conversor de moneda y un generador de contraseñas.','https://www.skillshare.com/en/classes/coding-101-python-for-beginners/973997848'],

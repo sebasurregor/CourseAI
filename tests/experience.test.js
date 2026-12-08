@@ -2,17 +2,19 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const smart = require('../assets/js/smart-diagnostic');
 const legacyBank = require('../assets/js/diagnostic-bank');
-const accountRules = require('../assets/js/account');
+const accountRules = require('../assets/js/account-rules');
 const codeEditor = require('../assets/js/code-editor');
 const {createDefaultState, validateImportPayload} = require('../assets/js/storage');
 
-test('el banco tiene 40 preguntas: 4 por competencia en niveles 1, 2, 2 y 3, con respuestas y explicaciones válidas', () => {
-  assert.equal(smart.questions.length, 40);
-  assert.equal(new Set(smart.questions.map(q => q.id)).size, 40);
+test('el banco tiene 120 preguntas: 12 por competencia, 4 de cada nivel, con respuestas y explicaciones válidas', () => {
+  assert.equal(smart.questions.length, 120);
+  assert.equal(new Set(smart.questions.map(q => q.id)).size, 120);
+  assert.equal(new Set(smart.questions.map(q => q.title + '|' + (q.code || ''))).size, 120, 'sin preguntas repetidas');
   for (const comp of smart.competencies) {
     const levels = smart.questions.filter(q => q.comp === comp.id).map(q => q.level).sort();
-    assert.deepEqual(levels, [1, 2, 2, 3], comp.id);
+    assert.deepEqual(levels, [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], comp.id);
   }
+  for (const q of smart.questions) assert.ok(Object.hasOwn(smart.types, q.type), q.id);
   for (const q of smart.questions) {
     assert.ok(q.options.length >= 3 && q.options.length <= 4, q.id);
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, q.id);
@@ -50,6 +52,49 @@ test('la ruta adaptativa sube tras un acierto, baja tras un fallo y desempata si
   assert.notEqual(smart.next(state).comp.id, q1.item.comp);
   assert.doesNotThrow(() => validateImportPayload(state));
   assert.equal(state.competencyAssessment.answers[q2.item.id].isDontKnow, true);
+});
+
+test('al repetir el diagnóstico salen otras preguntas y un intento a medias no cambia', () => {
+  const firstQuestions = stamp => {
+    const state = createDefaultState();
+    const seen = [];
+    for (let guard = 0; guard < 80; guard++) {
+      const step = smart.next(state);
+      if (step.kind === 'self') { state.diagnosis[step.comp.self] = 'medio'; continue; }
+      if (step.kind !== 'question') break;
+      seen.push(step.item.id);
+      smart.record(state, step.item, step.item.answer);
+      state.competencyAssessment.answers[step.item.id].answeredAt = stamp(seen.length);
+    }
+    return {seen, state};
+  };
+  const a = firstQuestions(n => '2026-01-01T00:00:' + String(n).padStart(2, '0') + '.000Z');
+  const b = firstQuestions(n => '2026-06-15T10:00:' + String(n).padStart(2, '0') + '.000Z');
+  assert.equal(a.seen.length, 20);
+  assert.notDeepEqual(a.seen, b.seen, 'otro intento, otras preguntas');
+  // Recalcular con las respuestas guardadas no altera ninguna pregunta ya respondida.
+  const again = smart.results(a.state).rows.flatMap(row => row.asked.map(item => item.id));
+  assert.deepEqual(new Set(again), new Set(a.seen));
+});
+
+test('una respuesta guardada con el banco anterior sigue en la ruta del intento', () => {
+  const state = createDefaultState();
+  state.diagnosis[smart.competencies[0].self] = 'medio';
+  state.competencyAssessment.answers.en2 = {selectedOptionId: 'opt_a', isDontKnow: false, answeredAt: '2026-03-01T09:00:00.000Z'};
+  const step = smart.next(state);
+  assert.equal(step.kind, 'question');
+  assert.equal(step.comp.id, 'entorno');
+  assert.equal(step.item.level, 3, 'en2 se respondió bien: sigue la de nivel 3');
+});
+
+test('el orden visible de las opciones varía y conserva cada índice', () => {
+  const positions = new Set();
+  for (const q of smart.questions) {
+    const order = smart.order(q);
+    assert.deepEqual([...order].sort(), q.options.map((_, i) => i), q.id);
+    positions.add(order.indexOf(q.answer));
+  }
+  assert.deepEqual([...positions].sort(), [0, 1, 2]);
 });
 
 test('un diagnóstico completo termina en cierre, clasifica y propone un punto de partida', () => {

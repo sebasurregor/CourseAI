@@ -1,5 +1,5 @@
-/* Diagnóstico adaptativo · banco original de 40 preguntas (10 competencias × 4 niveles)
-   y motor determinista. Las respuestas se guardan en competencyAssessment.answers
+/* Diagnóstico adaptativo · banco original de 120 preguntas (10 competencias × 12: cuatro de cada
+   nivel 1, 2 y 3; 40 aquí y 80 en diagnostic-bank-extra.js) y motor determinista. Las respuestas se guardan en competencyAssessment.answers
    con el contrato v3 (selectedOptionId, isDontKnow, answeredAt). */
 const smartDiagnostic = (() => {
   const competencies = [
@@ -176,6 +176,9 @@ const smartDiagnostic = (() => {
       'La herencia permite que ambas clases reutilicen el método común.',
       {1:'Duplicar el código obliga a corregirlo en dos lugares.',2:'Multiplica funciones casi iguales en lugar de compartir una.'})
   ];
+  // Ampliación (diagnostic-bank-extra.js): ocho preguntas más por competencia.
+  const extra = typeof diagnosticBankExtra !== 'undefined' ? diagnosticBankExtra : typeof require === 'function' ? require('./diagnostic-bank-extra.js') : [];
+  questions.push(...extra);
   const byId = new Map(questions.map(item => [item.id, item]));
   const optionId = index => 'opt_' + 'abcd'[index];
   const optionIndex = id => typeof id === 'string' ? 'abcd'.indexOf(id.slice(4)) : -1;
@@ -195,23 +198,54 @@ const smartDiagnostic = (() => {
   }
   const isCorrect = (item, answer) => Boolean(answer) && !answer.isDontKnow && optionIndex(answer.selectedOptionId) === item.answer;
 
+  /* Número estable a partir de un texto (FNV-1a): elige preguntas y orden de opciones sin azar. */
+  function hash(text) {
+    let h = 2166136261;
+    for (const char of String(text)) { h ^= char.codePointAt(0); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  /* Cada intento se identifica por su primera respuesta: al repetir el diagnóstico salen otras preguntas. */
+  function attemptKey(answers) {
+    let first = '';
+    for (const answer of Object.values(answers)) {
+      if (typeof answer?.answeredAt === 'string' && (!first || answer.answeredAt < first)) first = answer.answeredAt;
+    }
+    return first;
+  }
+  /* Elige una pregunta del nivel pedido. Si alguna ya está respondida se reutiliza (la más antigua
+     primero), así el recorrido de un intento a medias nunca cambia. */
+  function pick(pool, level, used, answers, seed) {
+    const candidates = pool.filter(item => item.level === level && !used.includes(item));
+    const answered = candidates.filter(item => answers[item.id])
+      .sort((a, b) => String(answers[a.id].answeredAt || '').localeCompare(String(answers[b.id].answeredAt || '')));
+    return answered[0] || candidates[seed % candidates.length];
+  }
   /* Ruta adaptativa por competencia: empieza en nivel 2; acierto → nivel 3, fallo → nivel 1;
-     si las dos respuestas discrepan se añade la otra pregunta de nivel 2 como desempate. */
+     si las dos respuestas discrepan se añade otra pregunta de nivel 2 como desempate. */
   function planFor(comp, answers) {
     const pool = questions.filter(item => item.comp === comp.id);
-    const level = n => pool.filter(item => item.level === n);
-    const first = level(2)[0];
-    const plan = [first];
+    const key = attemptKey(answers);
+    const seed = step => hash(comp.id + '|' + key + '|' + step);
+    const plan = [];
+    const first = pick(pool, 2, plan, answers, seed(1));
+    plan.push(first);
     if (!answers[first.id]) return {plan, done:false};
-    const second = isCorrect(first, answers[first.id]) ? level(3)[0] : level(1)[0];
+    const second = pick(pool, isCorrect(first, answers[first.id]) ? 3 : 1, plan, answers, seed(2));
     plan.push(second);
     if (!answers[second.id]) return {plan, done:false};
     if (isCorrect(first, answers[first.id]) !== isCorrect(second, answers[second.id])) {
-      const third = level(2)[1];
+      const third = pick(pool, 2, plan, answers, seed(3));
       plan.push(third);
       if (!answers[third.id]) return {plan, done:false};
     }
     return {plan, done:true};
+  }
+  /* Orden en pantalla de las opciones (rotación estable por pregunta). La respuesta se sigue
+     guardando con el índice original (opt_a…), así que el orden visible no afecta a lo guardado. */
+  function order(item) {
+    const count = item.options.length;
+    const shift = hash(item.id) % count;
+    return Array.from({length: count}, (_, i) => (i + shift) % count);
   }
   const selfAnswered = (state, index) => ['si','medio','no'].includes(state.diagnosis[index]);
 
@@ -281,6 +315,6 @@ const smartDiagnostic = (() => {
     state.competencyAssessment.status = 'completed';
     state.competencyAssessment.updatedAt = new Date().toISOString();
   }
-  return {competencies, closingSelf, questions, types, byId, answersOf, isCorrect, optionId, optionIndex, next, progress, results, record, finish, classify};
+  return {competencies, closingSelf, questions, types, byId, answersOf, isCorrect, optionId, optionIndex, next, progress, results, record, finish, classify, order};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = smartDiagnostic;

@@ -5,7 +5,8 @@ const problems = require('../assets/js/problems');
 const { createStudySession } = require('../assets/js/study-session');
 
 test('el catálogo vincula cada lección con cuatro problemas y un reto propio', () => {
-  assert.equal(new Set(problems.map(p => p.id)).size, 12);
+  // 12 talleres de Python, 16 de JavaScript y 16 de SQL.
+  assert.equal(new Set(problems.map(p => p.id)).size, 44);
   for (const topic of topics) {
     if (topic.id === 'entorno') {
       assert.ok(problems.some(p=>p.id===topic.challenge && p.level==='Inicial'));
@@ -17,7 +18,7 @@ test('el catálogo vincula cada lección con cuatro problemas y un reto propio',
     assert.ok(new Set(group.map(p => p.level)).size >= 2);
     assert.ok(topic.options[topic.answer]);
     for (const p of group) {
-      assert.equal(p.language,'Python');
+      assert.equal(p.language,topic.language || 'Python');
       assert.ok(p.cases.length >= 3 && p.hints.length >= 2 && p.reasoning);
     }
   }

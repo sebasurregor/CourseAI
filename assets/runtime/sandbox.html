@@ -8,6 +8,7 @@ window.addEventListener('message', event => {
   if (self.origin !== 'null') { event.ports[0].postMessage({error:'El navegador no aisló la consola.'}); return; }
   const channel = event.ports[0];
   const {scripts, files, code, input} = event.data;
+  const label = event.data.label === 'JavaScript' ? 'JavaScript' : 'Python';
   const url = URL.createObjectURL(new Blob(scripts, {type:'text/javascript'}));
   const worker = new Worker(url);
   const link = new MessageChannel();
@@ -25,14 +26,14 @@ window.addEventListener('message', event => {
     timeout = setTimeout(() => finish({error:message,phase}), ms);
   }
   channel.onmessage = () => finish({error:'Ejecución detenida.'});
-  worker.onerror = event => finish({phase:'carga',error:event.message || 'Error al cargar Python.'});
+  worker.onerror = event => finish({phase:'carga',error:event.message || 'Error al cargar ' + label + '.'});
   link.port1.onmessage = ({data}) => {
     if (data.ready) {
       channel.postMessage({ready:true});
       limit(4000, 'Tiempo agotado. Revisa las condiciones de tus ciclos.','ejecución');
     } else finish(data);
   };
-  limit(30000,'Python tardó demasiado en iniciarse. Vuelve a ejecutar.','carga');
+  limit(30000,label + ' tardó demasiado en iniciarse. Vuelve a ejecutar.','carga');
   worker.postMessage({files,code,input},[link.port2,...Object.values(files)]);
 }, {once:true});
 </script></html>

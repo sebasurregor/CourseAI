@@ -1,5 +1,6 @@
 const { phases, weeks, exercises, diagnostics, platforms, books, skillshare, languages, specializations } = typeof module !== 'undefined' && module.exports ? require('./heritage.js') : heritage;
 let persistence;
+let account;
 let profilePanel;
 let studio;
 let state;
@@ -19,6 +20,7 @@ function saveState(refreshProgress = true) {
   if (refreshProgress) updateProgress();
   if (result.ok) {
     showStorageNotice('');
+    account?.notifySaved();
   } else {
     const reason = result.reason === 'blocked' && saveFailure === 'changed' ? 'changed' : result.reason;
     const warning = 'Los cambios están solo en memoria. Usa Exportar antes de recargar o cerrar.';
@@ -42,7 +44,7 @@ function renderExtraBooks() {
 }
 const viewScroll = new Map();
 const recentViews=[];
-const viewLabels={inicio:'Inicio',roadmap:'Aprender',ejercicios:'Laboratorio',diagnostico:'Diagnóstico',recursos:'Biblioteca',perfil:'Perfil'};
+const viewLabels={inicio:'Inicio',roadmap:'Aprender',ejercicios:'Laboratorio',diagnostico:'Diagnóstico',recursos:'Biblioteca',cuenta:'Cuenta',perfil:'Perfil'};
 /* Cada sección muestra «← Volver a …» hacia la vista desde la que se llegó. */
 function refreshBackButtons() {
   const prior=recentViews.at(-1);
@@ -75,7 +77,7 @@ function showView(name, goingBack=false) {
     recentViews.push(from);
     if (recentViews.length>12) recentViews.shift();
   }
-  if(current.id==='view-ejercicios')pythonRuntime.stop();
+  if(current.id==='view-ejercicios')stopRuntimes();
   viewScroll.set(current.id, window.scrollY);
   current.classList.remove('active');
   target.classList.add('active');
@@ -166,6 +168,37 @@ function startRoadmapApp(storage) {
   studio = createStudio({ phases, books, platforms, skillshare, languages, specializations, diagnostics,
     showView, toast, currentState: () => state, historical: () => state.diagnosis, saveState });
   profilePanel = window.RoadmapApp.profile.mount(document.getElementById('profilePanel'), () => state, saveState);
+  // Cuenta en su propia sección. El avance de la nube pasa por la misma validación que un respaldo.
+  account = window.RoadmapApp.account?.mount({
+    root: document.getElementById('accountStudio'),
+    mini: document.getElementById('accountPanel'),
+    chip: document.getElementById('accountChip'),
+    currentState: () => state,
+    summarize: storage.summarizeState,
+    exportBackup: () => downloadProgress(state, storage, toast),
+    toast,
+    showView: name => { showView(name); refreshBackButtons(); },
+    applyState: async next => {
+      const result = await persistence.importState(storage.exportState(next), review => !review.changed);
+      if (!result.ok) {
+        reportReplacementFailure(result.reason === 'cancelled' ? { reason: 'changed' } : result);
+        return false;
+      }
+      state = result.state;
+      showStorageNotice('');
+      renderAll();
+      return true;
+    }
+  });
+  // Tutor con IA local: la conversación no se guarda; solo lo que la persona decide llevar a su bitácora.
+  window.RoadmapApp.tutor?.mount({
+    toast,
+    appendNote: text => {
+      state.notes = (state.notes.trim() ? state.notes.replace(/\s+$/, '') + '\n\n' : '') + text;
+      document.getElementById('notes').value = state.notes;
+      saveState();
+    }
+  });
   storageNotice = document.createElement('p');
   storageNotice.className = 'callout amber';
   storageNotice.setAttribute('role', 'status');
@@ -236,6 +269,7 @@ function startRoadmapApp(storage) {
       state = result.state;
       showStorageNotice('');
       renderAll();
+      account?.notifySaved();
       toast('Tu avance se restauró correctamente.');
     } catch {
       if (request === importRequest) toast('No se pudo leer el archivo. Tu avance anterior se conserva.');
@@ -256,6 +290,7 @@ function startRoadmapApp(storage) {
     state = result.state;
     showStorageNotice('');
     renderAll();
+    account?.notifySaved();
     toast('Se reinició tu progreso.');
   });
 

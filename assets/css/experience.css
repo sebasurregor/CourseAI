@@ -10,7 +10,7 @@
 }
 @supports (corner-shape: squircle) {
   :root { --r-surface:30px; --r-tile:20px; }
-  .surface,.page-goal,.lang-card,.badge-card,.lang-menu,.lang-trigger,.ide,.diag-card,.diag-option,.account-card,.self-scale label,
+  .surface,.page-goal,.lang-card,.badge-card,.lang-menu,.lang-trigger,.ide,.diag-card,.diag-option,.acc-card,.acc-block,.self-scale label,
   .app .focus-card,.learning-metrics,.problem-row,.lesson-sheet,.diagnostic-sheet,.unit-preview,.trail-node,.segmented,.hint-card { corner-shape:squircle; }
 }
 
@@ -52,6 +52,15 @@ html[data-motion=full] .focus-card.landscape-playing .focus-art {animation:lands
 .segmented label:has(input:checked) {background:#fff;color:#0b3f6e;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .segmented label:has(input:checked)::before {content:"✓";margin-right:6px;font-size:12px}
 .segmented label:has(input:focus-visible) {outline:3px solid #0066c5;outline-offset:2px}
+/* Con leyenda: una leyenda flotante es un elemento más de la rejilla, así que ocupa su propia fila
+   encima de la pista y el fondo gris solo envuelve las opciones (::before en la segunda fila). */
+fieldset.segmented {grid-template-columns:repeat(3,auto);grid-auto-flow:row;column-gap:4px;row-gap:0;padding:0;background:none}
+fieldset.segmented::before {content:"";grid-row:2;grid-column:1/-1;background:#eceef2;border-radius:14px}
+fieldset.segmented legend {grid-row:1;grid-column:1/-1}
+fieldset.segmented label {grid-row:2;margin:4px 0}
+fieldset.segmented label:nth-of-type(1) {grid-column:1;margin-left:4px}
+fieldset.segmented label:nth-of-type(2) {grid-column:2}
+fieldset.segmented label:nth-of-type(3) {grid-column:3;margin-right:4px}
 #motionHint {display:block;margin-top:10px;color:var(--secondary);font-size:13px;max-width:62ch}
 
 /* ---------- Selector de lenguajes ---------- */
@@ -289,55 +298,12 @@ html[data-motion=full] .diag-option.is-wrong {animation:shake-x 320ms ease-out}
   .ide-brief {position:static}
 }
 
-/* ---------- Perfil: cuenta (diseño propio, Soft Light) ---------- */
+/* ---------- Perfil: tarjeta de la cuenta (la sección completa está en account.css) ---------- */
 .account-area {margin:0 0 24px}
-.account-card {padding:22px;display:grid;gap:16px;max-width:620px}
-.account-head {display:flex;align-items:center;gap:14px}
-.account-head h2 {margin:0;font-size:20px;letter-spacing:-.01em}
-.account-head p {margin:2px 0 0;color:var(--secondary);font-size:14px}
-.account-icon {display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#e7f1f7;color:var(--accent)}
-.account-icon svg,.account-note svg {width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.account-badge {margin-left:auto;align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#eceef2;color:#3d4652;white-space:nowrap}
-.account-note {display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border-radius:var(--r-tile);background:#f4f7fb;border:1px solid #dde7f0;color:#3d4652;font-size:13px;line-height:1.5}
-.account-note svg {flex:none;width:18px;height:18px;color:var(--accent);margin-top:1px}
-.account-tabs {display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#eceef2}
-.account-tabs [role=tab] {min-height:40px;border:0;border-radius:10px;background:none;font:600 14px var(--font-ui);color:#3d4652;cursor:pointer}
-.account-tabs [role=tab][aria-selected=true] {background:#fff;color:#0b3f6e;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.account-tabs [role=tab]:focus-visible {outline:3px solid #0066c5;outline-offset:2px}
-.account-form {display:grid;gap:14px}
-.account-form h3 {margin:0;font-size:17px}
-.account-field {display:grid;gap:6px}
-.account-field label {font-weight:600;font-size:14px;color:#1f2430}
-.field-hint {margin:0;font-size:12.5px;color:var(--secondary);line-height:1.45}
-.field-control {position:relative;display:flex}
-#accountPanel .account-field .field-control input {flex:1;min-width:0;min-height:46px;padding:10px 14px;border:1px solid #cfd5de;border-radius:12px;background:#fff;font:15px var(--font-ui);color:#1f2430}
-#accountPanel .field-control.has-toggle input {padding-right:92px}
-#accountPanel .account-field input:focus-visible {outline:3px solid #0066c5;outline-offset:1px;border-color:#0066c5}
-#accountPanel .account-field.invalid .field-control input {border-color:#d1453b;background:#fff8f7}
-.field-error {margin:0;font-size:13px;color:#b3261e;font-weight:500;display:flex;gap:6px}
-.field-error::before {content:"!";display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:#d1453b;color:#fff;font-size:11px;font-weight:700;margin-top:1px}
-.pw-toggle {position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;min-width:76px;padding:4px 10px;border:0;border-radius:9px;background:#eef1f5;color:#0b3f6e;font:600 13px var(--font-ui);cursor:pointer}
-.pw-toggle:focus-visible {outline:3px solid #0066c5;outline-offset:1px}
-html[data-motion=full] .field-control.shake {animation:pw-shake 360ms ease-out}
 @keyframes pw-shake {0%{transform:translateX(0)}16%{transform:translateX(-10px)}33%{transform:translateX(10px)}50%{transform:translateX(-6px)}66%{transform:translateX(6px)}83%{transform:translateX(-3px)}100%{transform:translateX(0)}}
-.account-submit {justify-self:start;min-width:180px}
-html[data-motion=full] .account-submit:active,html[data-motion=full] .pw-toggle:active {scale:.97;transition:scale 150ms ease-out}
-.account-link {justify-self:start;padding:4px 0;border:0;background:none;color:var(--accent);font:600 14px var(--font-ui);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.account-link:focus-visible {outline:3px solid #0066c5;outline-offset:2px;border-radius:4px}
-.account-legal {margin:0;font-size:12.5px;color:var(--secondary)}
-.account-result:empty {display:none}
-.account-result {padding:14px 16px;border-radius:var(--r-tile);font-size:14px;line-height:1.5}
-.account-result strong {display:block;margin-bottom:4px}
-.account-result p {margin:4px 0 0}
-.account-result.ready {background:#eef8f1;border:1px solid #bfe3c9;color:#1d4a2c}
-.account-result.info {background:#f4f7fb;border:1px solid #dde7f0;color:#253447}
-@media (max-width:560px) {
-  .account-card {padding:18px}
-  .account-badge {display:none}
-  .account-submit {justify-self:stretch}
-}
 @media (max-width:480px) {
   .segmented {display:grid;grid-auto-columns:minmax(0,1fr);width:100%;box-sizing:border-box}
+  fieldset.segmented {grid-template-columns:repeat(3,minmax(0,1fr))}
   .segmented label {padding:6px 4px;font-size:12.5px;text-align:center;white-space:normal}
   .segmented label:has(input:checked)::before {margin-right:3px}
 }

@@ -6,16 +6,44 @@ const academy = (() => {
     {language:'Python',phase:2,weeks:[4,5,6],topics:[]},
     {language:'Python',phase:3,weeks:[7,8],topics:[]},
     {language:'Python',phase:4,weeks:[9],topics:[]},
-    {language:'JavaScript',phase:5,weeks:[10,11],topics:[]},
-    {language:'SQL',phase:6,weeks:[],topics:[]},
+    {language:'JavaScript',phase:5,weeks:[10,11],topics:['js-valores','js-decisiones','js-bucles','js-funciones']},
+    {language:'SQL',phase:6,weeks:[],topics:['sql-consultas','sql-orden','sql-resumen','sql-uniones']},
     {language:'Python',phase:7,weeks:[],topics:[]}
   ];
-  const verified = new Map();
-  const readings = new Set();
-  const courses = new Set();
+  /* Evidencias persistentes (esquema v4): viven en state.evidence y se guardan al cambiar. */
+  let store = {verified:{},readings:{},courses:{}};
+  let save = () => true;
+  const now = () => new Date().toISOString();
+  function bind(state,onSave){
+    state.evidence ??= {verified:{},readings:{},courses:{}};
+    store = state.evidence; save = onSave;
+  }
+  function keyed(name){
+    return {
+      has:key=>Object.hasOwn(store[name],key),
+      add(key){if(!this.has(key)){store[name][key]=now();save();}return this;},
+      delete(key){if(!this.has(key))return false;delete store[name][key];save();return true;},
+      get size(){return Object.keys(store[name]).length;}
+    };
+  }
+  const readings = keyed('readings');
+  const courses = keyed('courses');
+  const verified = {
+    has:id=>Object.hasOwn(store.verified,id),
+    get:id=>store.verified[id]?.code,
+    language:id=>store.verified[id]?.language,
+    set(id,code,language){
+      const p=practiceCatalog.exercises.get(id);
+      store.verified[id]={language:language || practiceCatalog.languagesFor(p)[0],code,verifiedAt:now()};
+      save();
+    },
+    get size(){return Object.keys(store.verified).length;}
+  };
   function route(){return units.flatMap(u=>u.topics).map(id=>curriculum.topics.find(t=>t.id===id));}
   function isVerified(id,session){
-    return verified.has(id) && verified.get(id)===session.draft(practiceCatalog.exercises.get(id)).code;
+    if(!verified.has(id))return false;
+    const p=practiceCatalog.exercises.get(id);
+    return Boolean(p) && verified.get(id)===session.draft(p,verified.language(id)).code;
   }
   function evidence(t,session){
     const r=session.lesson(t.id);
@@ -33,5 +61,6 @@ const academy = (() => {
     return state.lessons[t.id]?.visited.length === practiceCatalog.activities.length &&
       readings.has(t.id) && evidence(t,session).every(Boolean);
   }
-  return {languages,units,complete,verified,readings,courses,evidence,isVerified,remaining,route};
+  return {languages,units,complete,verified,readings,courses,evidence,isVerified,remaining,route,bind};
 })();
+if (typeof module !== 'undefined' && module.exports) module.exports = academy;

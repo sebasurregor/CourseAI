@@ -60,11 +60,12 @@ function setup(raw = null) {
   return { backend, session: createStorage(backend) };
 }
 
-test('el estado inicial es v3 vacío y cada instancia tiene colecciones propias', () => {
+test('el estado inicial es v4 vacío y cada instancia tiene colecciones propias', () => {
   const first = createDefaultState();
   assert.deepEqual(first, {
     lessons:{}, drafts:{}, externalPractice:{}, diagnosticAnswers:{},
-    schemaVersion: 3, checks: {}, quizPassed: {}, quizScores: {}, diagnosis: {}, notes: '',
+    evidence: { verified: {}, readings: {}, courses: {} },
+    schemaVersion: 4, checks: {}, quizPassed: {}, quizScores: {}, diagnosis: {}, notes: '',
     profile: { status: 'not_started', updatedAt: null, declaredLevel: null, languages: [], priorityLanguages: [],
       goals: [], goalsStatus: 'undecided', weeklyAvailability: null, availabilityStatus: 'undecided', sessionMinutes: null },
     competencyAssessment: { bankVersion: 1, status: 'not_started', updatedAt: null, preferredCodeView: 'pseudo',
@@ -129,7 +130,7 @@ test('rechaza contenedores, campos faltantes, tipos y claves fuera del contrato'
 });
 
 test('solo se aceptan versiones de esquema conocidas y numéricas', () => {
-  for (const version of [0, -1, '2', null, 4, 99, 1.5]) {
+  for (const version of [0, -1, '2', null, 5, 99, 1.5]) {
     assert.throws(() => migrateState({ ...legacy(), schemaVersion: version }), /versión/);
   }
 });
@@ -475,7 +476,7 @@ test('los 136 identificadores de progreso corresponden a los catálogos de la ap
 
 test('las constantes públicas y sus listas son de solo lectura', () => {
   assert.equal(constants.STORAGE_KEY, 'miRoadmapProgramacionV1');
-  assert.equal(constants.SCHEMA_VERSION, 3);
+  assert.equal(constants.SCHEMA_VERSION, 4);
   assert.deepEqual(constants.SESSION_MINUTES, [null, 30, 45, 60, 75]);
   assert.deepEqual(constants.GOALS, ['fundamentos', 'materias_universitarias', 'ejercicios_sin_tutoriales',
     'proyecto_de_portafolio', 'explorar_especializaciones']);

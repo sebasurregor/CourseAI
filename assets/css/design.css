@@ -187,3 +187,9 @@ main { max-width: 1392px; padding: 0 clamp(24px,4vw,64px) 64px; }
   .profile-options { margin-left: 0; }
 }
 
+
+/* En móvil la miga de pan muestra solo la sección actual: «Mi espacio /» se partía en dos líneas. */
+@media (max-width: 480px) {
+  .crumb { font-size: 0; gap: 6px; }
+  .crumb #crumbName { font-size: 13px; white-space: nowrap; }
+}

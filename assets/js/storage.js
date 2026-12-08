@@ -4,7 +4,7 @@
   const catalog = typeof module !== 'undefined' && module.exports ? require('./practice-catalog.js') : practiceCatalog;
   const constants = Object.freeze({
     STORAGE_KEY: 'miRoadmapProgramacionV1',
-    SCHEMA_VERSION: 3,
+    SCHEMA_VERSION: 4,
     SUPPORTED_LANGUAGES: Object.freeze(['python', 'javascript', 'go', 'rust']),
     GOALS: Object.freeze(['fundamentos', 'materias_universitarias', 'ejercicios_sin_tutoriales',
       'proyecto_de_portafolio', 'explorar_especializaciones']),
@@ -22,6 +22,7 @@
     return {
       schemaVersion: SCHEMA_VERSION, checks: {}, quizPassed: {}, quizScores: {}, diagnosis: {}, notes: '',
       lessons: {}, drafts: {}, externalPractice: {}, diagnosticAnswers: {},
+      evidence: { verified: {}, readings: {}, courses: {} },
       profile: {
         status: 'not_started', updatedAt: null, declaredLevel: null, languages: [],
         priorityLanguages: [], goals: [], goalsStatus: 'undecided', weeklyAvailability: null,
@@ -166,18 +167,40 @@
     }
   }
 
+  // v4: evidencias que antes se perdían al recargar (ejercicios verificados, lecturas y cursos).
+  function validateEvidence(evidence) {
+    exactFields(evidence, ['verified', 'readings', 'courses'], 'evidence');
+    for (const id of keysOf(evidence.verified, 'evidence.verified')) {
+      const p = catalog.exercises.get(id);
+      const record = evidence.verified[id];
+      requireValue(p && !p.source, 'evidence.verified.id');
+      exactFields(record, ['language', 'code', 'verifiedAt'], 'evidence.verified');
+      requireValue(catalog.languagesFor(p).includes(record.language), 'evidence.verified.language');
+      requireValue(typeof record.code === 'string' && record.code.trim() && record.code.length <= 100000 &&
+        record.code.trim() !== catalog.starterFor(p, record.language).trim(), 'evidence.verified.code');
+      requireValue(record.verifiedAt !== null && timestamp(record.verifiedAt), 'evidence.verified.verifiedAt');
+    }
+    validateMap(evidence.readings, 'evidence.readings', id => catalog.course.topics.some(t => t.id === id),
+      value => value !== null && timestamp(value));
+    const courses = keysOf(evidence.courses, 'evidence.courses');
+    requireValue(courses.length <= 500, 'evidence.courses');
+    validateMap(evidence.courses, 'evidence.courses', url => url.length <= 400 && /^https:\/\/[^\s<>"]+$/.test(url),
+      value => value !== null && timestamp(value));
+  }
+
   function validateImportPayload(input) {
     const keys = keysOf(input, 'respaldo');
     const versioned = keys.includes('schemaVersion');
     const version = versioned ? input.schemaVersion : 1;
-    if (![1, 2, SCHEMA_VERSION].includes(version)) {
+    if (![1, 2, 3, SCHEMA_VERSION].includes(version)) {
       const error = new Error('La versión de este respaldo es incompatible.');
       error.reason = 'version';
       throw error;
     }
     const fields = versioned ? [...legacyFields, 'schemaVersion'] : legacyFields;
     if (version >= 2) fields.push('profile','competencyAssessment');
-    if (version === 3) fields.push('lessons','drafts','externalPractice','diagnosticAnswers');
+    if (version >= 3) fields.push('lessons','drafts','externalPractice','diagnosticAnswers');
+    if (version >= 4) fields.push('evidence');
     exactFields(input, fields, 'respaldo');
     const bool = value => typeof value === 'boolean';
     const phaseId = key => /^[0-7]$/.test(key);
@@ -196,7 +219,8 @@
       validateProfile(input.profile);
       validateAssessment(input.competencyAssessment);
     }
-    if (version === 3) validateLearning(input);
+    if (version >= 3) validateLearning(input);
+    if (version >= 4) validateEvidence(input.evidence);
     return true;
   }
 
@@ -214,6 +238,26 @@
 
   function exportState(state) {
     return JSON.stringify(migrateState(state), null, 2);
+  }
+
+  /* Resumen comparable de dos copias del avance (este navegador y la cuenta). */
+  function summarizeState(input) {
+    const state = migrateState(input);
+    const dates = [state.profile.updatedAt, state.competencyAssessment.updatedAt,
+      ...Object.values(state.lessons).map(l => l.updatedAt),
+      ...Object.values(state.evidence.verified).map(v => v.verifiedAt),
+      ...Object.values(state.evidence.readings), ...Object.values(state.evidence.courses)].filter(Boolean).sort();
+    return {
+      lessons: Object.keys(state.lessons).length,
+      verified: Object.keys(state.evidence.verified).length,
+      readings: Object.keys(state.evidence.readings).length,
+      courses: Object.keys(state.evidence.courses).length,
+      drafts: Object.keys(state.drafts).length,
+      diagnostic: Object.keys(state.competencyAssessment.answers).length + Object.keys(state.diagnosticAnswers).length,
+      profile: state.profile.status,
+      notes: state.notes.length,
+      lastActivity: dates.at(-1) || null
+    };
   }
 
   // El bloqueo pertenece a la sesión y nunca forma parte del respaldo.
@@ -329,7 +373,7 @@
     return { loadState, saveState, importState, resetState };
   }
 
-  const api = Object.freeze({ constants, createDefaultState, validateImportPayload, migrateState, exportState, createStorage });
+  const api = Object.freeze({ constants, createDefaultState, validateImportPayload, migrateState, exportState, summarizeState, createStorage });
   if (typeof window !== 'undefined') {
     window.RoadmapApp = window.RoadmapApp || {};
     window.RoadmapApp.storage = api;

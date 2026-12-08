@@ -4,17 +4,21 @@
 const codeEditor = (() => {
   const keywords = {
     python: 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case',
-    javascript: 'const let var function return if else for while do break continue switch case default new class extends super this typeof instanceof in of try catch finally throw async await import export from null undefined true false'
+    javascript: 'const let var function return if else for while do break continue switch case default new class extends super this typeof instanceof in of try catch finally throw async await import export from null undefined true false',
+    // SQL no distingue mayúsculas en sus palabras clave: se comparan en mayúsculas.
+    sql: 'SELECT FROM WHERE AND OR NOT IN IS NULL AS ORDER BY ASC DESC LIMIT OFFSET GROUP HAVING JOIN INNER LEFT RIGHT OUTER CROSS ON USING DISTINCT INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE PRIMARY KEY FOREIGN REFERENCES INTEGER TEXT REAL CASE WHEN THEN ELSE END BETWEEN LIKE UNION ALL EXISTS WITH TRUE FALSE'
   };
   const builtins = {
     python: 'print input int float str bool len range list dict set tuple sum min max abs round sorted enumerate zip map filter open type isinstance',
-    javascript: 'console Math JSON Array Object String Number Boolean Promise Map Set parseInt parseFloat'
+    javascript: 'console Math JSON Array Object String Number Boolean Promise Map Set parseInt parseFloat prompt',
+    sql: 'COUNT SUM AVG MIN MAX ROUND LOWER UPPER LENGTH COALESCE IFNULL SUBSTR TRIM ABS'
   };
   const escapeCode = text => text.replace(/[&<>]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;'}[c]));
   function highlight(source, language = 'python') {
     const kw = new Set((keywords[language] || keywords.python).split(' '));
     const bi = new Set((builtins[language] || builtins.python).split(' '));
-    const comment = language === 'javascript' ? '\\/\\/[^\\n]*' : '#[^\\n]*';
+    const comment = language === 'javascript' ? '\\/\\/[^\\n]*' : language === 'sql' ? '--[^\\n]*' : '#[^\\n]*';
+    const key = language === 'sql' ? word => word.toUpperCase() : word => word;
     const pattern = new RegExp('(' + comment + ')|("""[\\s\\S]*?(?:"""|$)|\'\'\'[\\s\\S]*?(?:\'\'\'|$)|"(?:\\\\.|[^"\\\\\\n])*"?|\'(?:\\\\.|[^\'\\\\\\n])*\'?|`(?:\\\\.|[^`\\\\])*`?)|(\\b\\d+(?:\\.\\d+)?\\b)|([A-Za-z_]\\w*)(?=\\s*\\()|([A-Za-z_]\\w*)', 'g');
     let out = '', last = 0, match;
     while ((match = pattern.exec(source))) {
@@ -23,9 +27,9 @@ const codeEditor = (() => {
       if (com) out += '<span class="tk-com">' + escapeCode(com) + '</span>';
       else if (str) out += '<span class="tk-str">' + escapeCode(str) + '</span>';
       else if (num) out += '<span class="tk-num">' + num + '</span>';
-      else if (call) out += '<span class="' + (kw.has(call) ? 'tk-key' : bi.has(call) ? 'tk-builtin' : 'tk-fn') + '">' + escapeCode(call) + '</span>';
-      else if (kw.has(word)) out += '<span class="tk-key">' + word + '</span>';
-      else if (bi.has(word)) out += '<span class="tk-builtin">' + word + '</span>';
+      else if (call) out += '<span class="' + (kw.has(key(call)) ? 'tk-key' : bi.has(key(call)) ? 'tk-builtin' : 'tk-fn') + '">' + escapeCode(call) + '</span>';
+      else if (kw.has(key(word))) out += '<span class="tk-key">' + word + '</span>';
+      else if (bi.has(key(word))) out += '<span class="tk-builtin">' + word + '</span>';
       else out += escapeCode(token);
       last = pattern.lastIndex;
     }

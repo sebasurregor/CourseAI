@@ -1,13 +1,14 @@
 function createLibrary(root, data) {
   const esc = escapeStudy;
   const categories = ['Libros','Plataformas','Clases','Rutas'];
-  const lessonTopics = curriculum.topics.map(t => t.short);
+  // Temas de las lecciones de Python (las rutas de JavaScript y SQL tienen sus propios recursos).
+  const lessonTopics = curriculum.topics.filter(t => !t.language).map(t => t.short);
   const entries = [];
   function add(category,name,description,url,meta,lang,tags,extra) {
     entries.push({category,name,description,url,meta,lang,tags,extra});
   }
-  const bookLanguages = ['Python','Python','Python','JavaScript','JavaScript','Multilenguaje','Multilenguaje','Multilenguaje'];
-  const bookTags = [lessonTopics,lessonTopics,['Proyectos'],['Fundamentos','Web'],['Fundamentos','Web'],['Algoritmos'],['Ingeniería'],['Arquitectura']];
+  const bookLanguages = ['Python','Python','Python','JavaScript','JavaScript','Multilenguaje','Multilenguaje','Multilenguaje','SQL'];
+  const bookTags = [lessonTopics,lessonTopics,['Proyectos'],['Fundamentos','Web'],['Fundamentos','Web'],['Algoritmos'],['Ingeniería'],['Arquitectura'],['Bases de datos']];
   data.books.forEach(([name,desc,url,meta],i) => add('Libros',name,desc,url,meta,bookLanguages[i],bookTags[i]));
   const platformLang = ['Python','Multilenguaje','Python','Multilenguaje','Multilenguaje','Multilenguaje','Multilenguaje','SQL','Multilenguaje','JavaScript'];
   const platformTags = [lessonTopics,['Fundamentos'],['Condicionales'],['Web'],['Algoritmos'],['Algoritmos'],['Algoritmos'],['Bases de datos'],['Ingeniería'],['Web']];
@@ -20,6 +21,15 @@ function createLibrary(root, data) {
   data.languages.forEach(([name,desc,url,practice]) => add('Rutas',name,desc,url,'Ruta de consulta',name.split(' ')[0],['Fundamentos'],practice));
   data.specializations.forEach(([name,desc,url]) => add('Rutas',name,desc,url,'Especialización','Multilenguaje',['Especialización']));
   const filters = {category:'Libros',lang:'',topic:''};
+  /* La portada es decorativa (aria-hidden) y el título completo está al lado: muestra sus iniciales,
+     que siempre caben, en lugar de partir el título a mitad de palabra. */
+  function monogram(title) {
+    const words = title.split(/[,:(—]/)[0].trim().split(/\s+/).filter((w, i) => !(i === 0 && /^(The|A|An|El|La|Los|Las)$/.test(w)));
+    const marks = words.filter(w => /^[\p{Lu}\d]/u.test(w)).map(w => /^\d/.test(w) ? w : w[0]);
+    const word = words[0] || title;
+    return (marks.length > 1 ? marks.join('') : word[0].toUpperCase() + word.slice(1, 2)).slice(0, 4);
+  }
+  const coverLabel = lang => lang === 'Multilenguaje' ? 'Varios' : lang;
   function select(id,label,options) {
     return '<div><label for="lib-' + id + '">' + label + '</label><select id="lib-' + id + '" data-field="' + id + '"><option value="">Todas las opciones</option>' +
       options.map(s => '<option' + (filters[id] === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>';
@@ -32,8 +42,8 @@ function createLibrary(root, data) {
       const [work, author] = e.name.split(' — ');
       const link = '<a href="' + esc(e.url) + '" target="_blank" rel="noopener">Consultar recurso ↗</a>';
       const extra = e.extra ? ' · <a href="' + esc(e.extra) + '" target="_blank" rel="noopener">Ejercicios ↗</a>' : '';
-      return '<article class="library-card"><div class="book-cover cover-' + (entries.indexOf(e)%4) + '" aria-hidden="true"><small>' + esc(e.lang) + '</small><b>' +
-        esc(work.split(',')[0]) + '</b><span></span></div><div class="book-info"><div class="kicker">' + esc(e.category + ' · ' + e.lang) + '</div><h2>' + esc(work) +
+      return '<article class="library-card"><div class="book-cover cover-' + (entries.indexOf(e)%4) + '" aria-hidden="true"><small>' + esc(coverLabel(e.lang)) + '</small><b data-size="' + monogram(work).length + '">' +
+        esc(monogram(work)) + '</b><span></span></div><div class="book-info"><div class="kicker">' + esc(e.category + ' · ' + e.lang) + '</div><h2>' + esc(work) +
         '</h2>' + (author ? '<p>' + esc(author) + '</p>' : '') + '<details class="reveal"><summary>Sobre este recurso</summary><p>' + esc(e.description) + '</p><small>' + esc(e.meta) +
         '</small>'+ (e.category==='Clases'?'<button class="btn" data-course="'+entries.indexOf(e)+'" aria-pressed="'+academy.courses.has(e.url)+'">'+(academy.courses.has(e.url)?'✓ Curso terminado':'Registrar curso terminado')+'</button>':'')+'</details>' + link + extra + '</div></article>';
     }).join('') || '<p class="empty">Prueba otro tema o restablece los filtros para recuperar el catálogo.</p>';

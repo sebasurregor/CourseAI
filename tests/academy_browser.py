@@ -47,7 +47,7 @@ def verify_course(page):
     page.click("#nextButton")
     for _ in range(3):
         page.click('#learnStudio [data-key="next"]')
-    page.get_by_text("Registrar lectura en esta sesión", exact=True).click()
+    page.get_by_text("Registrar lectura", exact=True).click()
     page.click('#learnStudio [data-key="next"]')
     page.check("#lesson-option-0")
     page.click('[data-key="grade"]')
@@ -69,8 +69,9 @@ def verify_course(page):
     expect(page.locator(".proof-list")).not_to_contain_text("Pendiente")
     page.click('#mainNav [data-view="inicio"]')
     expect(page.locator('.language-progress [role=progressbar][aria-label$="Python"]')).to_have_attribute("aria-valuenow","1")
+    # v4 guarda el ejercicio verificado y la lectura: la lección sigue completada al recargar.
     page.reload()
-    expect(page.locator('.language-progress [role=progressbar][aria-label$="Python"]')).to_have_attribute("aria-valuenow","0")
+    expect(page.locator('.language-progress [role=progressbar][aria-label$="Python"]')).to_have_attribute("aria-valuenow","1")
     page.click('#mainNav [data-view="ejercicios"]')
     page.click('#labStudio [data-key="insignia"]')
     page.click('[data-key="write"]')

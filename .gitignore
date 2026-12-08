@@ -22,3 +22,6 @@ test-results/
 *.sqlite3-*
 /backup/*.zip
 __pycache__/
+
+# Servidor local: base de datos de desarrollo, bandeja de correos y secretos
+/.local/

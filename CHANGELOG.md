@@ -1,5 +1,16 @@
 # Changelog
 
+## Cuentas, tutor con Ollama, biblioteca personal y rutas de JavaScript y SQL
+
+- **Guardado v4.** Los ejercicios verificados, las lecturas y los cursos declarados ya no se pierden al recargar. Un avance v3 se migra en memoria sin escribir al leer. Exportar e importar se probaron con datos sintéticos y almacenamiento aislado, y se rechazan evidencias manipuladas.
+- **Servidor local opcional** (`npm start`, Node.js 22.13 o posterior): cuentas con Better Auth sobre PostgreSQL (embebido en local, Neon preparado), verificación de correo, recuperación de contraseña y guardado en la nube con revisiones. Cada cuenta solo ve su avance y nunca se sobrescribe en silencio. Los correos locales van a `.local/outbox`. Neon y el correo real quedan pendientes de autorización.
+- **Sección Cuenta** propia en la navegación, separada de Perfil. Pantalla dividida inspirada en las referencias de Figma (nodos 6:1929 y 6:67): crear cuenta, iniciar sesión con usuario o correo, confirmar correo, recuperar acceso y revisión antes de sincronizar («Conservar este navegador», «Conservar mi cuenta» o «Decidir más tarde»).
+- **Diagnóstico ampliado a 120 preguntas** originales (12 por competencia, 4 de cada nivel). Al repetirlo salen otras preguntas y el orden de las opciones varía. Las respuestas históricas se conservan.
+- **Tutor IA con Ollama**, desactivado por defecto: seis modos de ayuda para cuando no recuerdas algo de una lección, «Revisar con IA» en la evaluación del Laboratorio con pistas graduales sin dar la solución, aviso de que la IA puede equivocarse y conversaciones sin guardar. Solo responde a este equipo. Paso a paso en [CUENTAS_Y_OLLAMA.md](docs/CUENTAS_Y_OLLAMA.md).
+- **Biblioteca personal.** `npm run library:index` crea un índice SQLite FTS5 privado fuera del repositorio con los 174 libros de la colección, leídos en modo de solo lectura. Las lecciones añaden «Profundiza con tus libros» con libro, capítulo, página y qué mirar, y la Biblioteca muestra «Tu colección». El tutor cita páginas sin reproducir capítulos.
+- **Rutas de JavaScript y SQL** con cuatro lecciones interactivas cada una, como las de Python, y 32 ejercicios nuevos con casos de prueba. JavaScript se ejecuta en un Worker aislado (sin red ni `eval`) con errores explicados en español. SQL se ejecuta en el servidor con SQLite en memoria, sin ATTACH ni PRAGMA y con un límite de 3 segundos. SQL Cookbook se suma a la Biblioteca. Dos insignias nuevas: «Costa explorada» e «Islas conectadas».
+- **Alineación revisada** en 7 vistas a 4 anchuras: portadas con monograma, selector segmentado en rejilla y migas de pan que no se parten en móvil.
+
 ## Perfil · Bienvenida guiada
 
 - El asistente del perfil académico adopta el formato de bienvenida: barra de progreso con paso actual, botón para volver, «Continuar más tarde», la mascota de la cima formulando cada pregunta en un globo de diálogo y opciones en tarjetas amplias. Se conservan los pasos, las validaciones y el guardado v3.

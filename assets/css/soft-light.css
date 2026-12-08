@@ -60,6 +60,8 @@ body {background:var(--canvas);color:var(--text)}
 .tone-entorno,.tone-variables {--tint:#175c89;--wash:var(--ice)}
 .tone-operadores {--tint:#17633d;--wash:var(--mint)}
 .tone-condicionales {--tint:#884c1b;--wash:var(--peach)}
+.tone-js-valores,.tone-js-decisiones,.tone-js-bucles,.tone-js-funciones {--tint:#6f5200;--wash:#fff6d8}
+.tone-sql-consultas,.tone-sql-orden,.tone-sql-resumen,.tone-sql-uniones {--tint:#3b4a9a;--wash:#eef0ff}
 .lab-banner {background:var(--ice);border-color:#cbdfea;color:#194663}
 .terminal-art img {grid-row:span 3}
 #labStudio #editor {min-height:156px;resize:vertical;line-height:1.6}

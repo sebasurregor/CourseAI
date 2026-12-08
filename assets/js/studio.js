@@ -113,8 +113,8 @@ function createStudio(deps) {
     const minutes=academy.remaining(session,state);
     const hours={'2-4h':3,'5-7h':6,'8-10h':9,'10+h':10}[state.profile.weeklyAvailability];
     const solved=problems.filter(p=>academy.isVerified(p.id,session)).length;
-    document.getElementById('profileProgress').innerHTML='<div><strong>'+finished+' / '+curriculum.topics.length+'</strong><span>Lecciones de Python</span></div><div><strong>'+solved+'</strong><span>Ejercicios verificados en la sesión</span></div>';
-    const stats=[[finished+' / '+curriculum.topics.length,'Lecciones de Python'],[solved+' / '+problems.length,'Ejercicios verificados · sesión'],[academy.readings.size,'Lecturas declaradas · sesión'],[minutes+' min','Tiempo estimado restante']];
+    document.getElementById('profileProgress').innerHTML='<div><strong>'+finished+' / '+curriculum.topics.length+'</strong><span>Lecciones completadas</span></div><div><strong>'+solved+'</strong><span>Ejercicios verificados</span></div>';
+    const stats=[[finished+' / '+curriculum.topics.length,'Lecciones completadas'],[solved+' / '+problems.length,'Ejercicios verificados'],[academy.readings.size,'Lecturas registradas'],[minutes+' min','Tiempo estimado restante']];
     const metrics=document.getElementById('academyMetrics');
     metrics.innerHTML='<div class="section-title"><h2>Tu avance</h2></div><div class="learning-metrics">'+stats.map(([n,label],i)=>'<div><i aria-hidden="true">'+['◉','‹›','▤','◷'][i]+'</i><strong>'+n+'</strong><span>'+label+'</span></div>').join('')+'</div><p class="session-note">'+(hours?'Aproximadamente '+Math.ceil(minutes/(60*hours))+' semanas a tu ritmo.':'Define tu disponibilidad en el perfil para estimar las semanas.')+' La estimación cubre las lecciones disponibles.</p>';
     const progress=document.createElement('section');
@@ -151,7 +151,8 @@ function createStudio(deps) {
   }
   common.refreshHome = updateHome;
   function start() {
-    academy.courses.clear();academy.readings.clear();academy.verified.clear();pythonRuntime.stop();
+    stopRuntimes();
+    academy.bind(deps.currentState(),() => deps.saveState(false));
     session = createStudySession(deps.currentState(),() => deps.saveState(false));
     origin = null;
     course.home(); laboratory.home(); diagnostic.reset(); reading.render();

@@ -6,9 +6,76 @@ function createCourse(root, app, openChallenge) {
   let selected = 0;
   let fromHome = false;
   function challenge(t) { return problems.find(p => p.id === t.challenge); }
+  const LIBRARY_HINT = 'La búsqueda en tus libros funciona al abrir la academia con el servidor local (npm start) en este mismo equipo y después de ejecutar npm run library:index.';
+  function node(tag, className, text) {
+    const item = document.createElement(tag);
+    if (className) item.className = className;
+    if (text !== undefined) item.textContent = text;
+    return item;
+  }
+  /* «Profundiza con tus libros»: ideas propias y citas exactas (lesson-depth.js). Los fragmentos
+     de la búsqueda vienen del índice privado de este equipo y solo se muestran aquí, con textContent. */
+  function depthSection(t) {
+    const depth = typeof lessonDepth === 'undefined' ? null : lessonDepth[t.id];
+    if (!depth) return null;
+    const section = node('section', 'lesson-depth');
+    section.setAttribute('aria-labelledby', 'depth-title');
+    const heading = node('h3', '', 'Profundiza con tus libros');
+    heading.id = 'depth-title';
+    section.append(node('div', 'kicker', 'Tu colección'), heading);
+    const ideas = node('ul', 'depth-ideas');
+    for (const idea of depth.ideas) ideas.append(node('li', '', idea));
+    const sources = node('ol', 'depth-sources');
+    sources.setAttribute('aria-label', 'Dónde leer más');
+    for (const source of depth.sources) {
+      const item = node('li');
+      const head = node('p', 'depth-book');
+      head.append(node('strong', '', source.title), node('span', '', ' · ' + source.author));
+      item.append(head, node('p', 'depth-where', source.where + ' · pág. ' + source.page + ' del PDF'), node('p', 'depth-focus', 'Qué mirar: ' + source.focus));
+      sources.append(item);
+    }
+    const question = node('p', 'depth-question');
+    question.append(node('strong', '', 'Para pensar'), node('span', '', depth.question));
+    const results = node('div', 'depth-results');
+    results.setAttribute('role', 'status');
+    results.setAttribute('aria-live', 'polite');
+    const more = node('button', 'btn depth-more', 'Buscar más en tus libros');
+    more.type = 'button';
+    more.onclick = async () => {
+      if (typeof accountApi === 'undefined') { results.replaceChildren(node('p', 'depth-note', LIBRARY_HINT)); return; }
+      more.disabled = true;
+      results.replaceChildren(node('p', 'depth-note', 'Buscando en tu colección…'));
+      try {
+        const {items = []} = await accountApi.api.librarySearch(depth.search, depth.temas || []);
+        if (!items.length) { results.replaceChildren(node('p', 'depth-note', 'No encontré páginas relacionadas en tu colección.')); return; }
+        const list = node('ul', 'depth-hits');
+        for (const hit of items.slice(0, 4)) {
+          const row = node('li');
+          row.append(node('strong', '', hit.titulo), node('span', 'depth-where', (hit.capitulo ? hit.capitulo + ' · ' : '') + 'pág. ' + hit.pagina), node('p', '', hit.fragmento));
+          list.append(row);
+        }
+        results.replaceChildren(node('p', 'depth-note', 'Páginas de tu colección (solo en este equipo):'), list);
+      } catch (error) {
+        const offline = error?.status === 0 || (error?.status === 404 && !error?.data?.error);
+        results.replaceChildren(node('p', 'depth-note', offline ? LIBRARY_HINT : error.message));
+      } finally {
+        more.disabled = false;
+      }
+    };
+    section.append(ideas, node('h4', '', 'Dónde leer más'), sources, question, more, results);
+    return section;
+  }
   function evidence(t) { return academy.evidence(t,app.session()); }
+  const routeNames = {Python:'Fundamentos',JavaScript:'Desarrollo web',SQL:'Bases de datos'};
+  const courseIndex = {Python:0,JavaScript:2,SQL:3};
+  const pythonDocs = {entorno:'interpreter',variables:'introduction',operadores:'introduction',condicionales:'controlflow'};
+  function lessonLanguage(t) { return t.language || 'Python'; }
+  function docsLink(t) {
+    return t.docs ? {label:t.docs.label,url:t.docs.url} : {label:'Tutorial oficial de Python',url:'https://docs.python.org/es/3/tutorial/'+pythonDocs[t.id]+'.html'};
+  }
   function home() {
     fromHome = false;
+    window.RoadmapApp?.tutor?.setContext(null);
     const routes = academy.units.filter(u=>u.language===language);
     const u = routes[selected] || routes[0];
     const record = app.currentState();
@@ -161,6 +228,8 @@ function createCourse(root, app, openChallenge) {
     app.nav.enter('roadmap',root);
   }
   function render(t) {
+    // El tutor con IA recibe la lección abierta como contexto (solo su id; el servidor toma el contenido de su catálogo).
+    window.RoadmapApp?.tutor?.setContext({kind:'lesson', view:'roadmap', lessonId:t.id, title:t.short});
     const record = app.session().lesson(t.id);
     const step = record.step;
     const task = challenge(t);
@@ -173,10 +242,10 @@ function createCourse(root, app, openChallenge) {
       () => '<h2>Conecta con la lectura</h2><div class="reference-tile"><span class="book-icon" aria-hidden="true">Aa</span><div><strong>' + esc(book[0]) + '</strong><p>' + esc(t.reading) + '</p><a href="' + esc(t.chapter || book[2]) + '" target="_blank" rel="noopener">Consultar obra ↗</a></div></div>',
       () => '<h2>' + esc(t.question) + '</h2>' + choices('lesson-option-',t.options,record.choice,'Elige una respuesta') + button('grade','Comprobar respuesta',true),
       () => '<h2>Predice la salida</h2><p>' + esc(t.practice) + '</p>' + code(t.practiceCode) + '<label class="field-label" for="prediction">Tu predicción</label><textarea id="prediction" rows="2" spellcheck="false"></textarea>' + button('predict','Comprobar predicción',true),
-      () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">Escribe tu programa y usa «Probar casos» en el Laboratorio.</p>' + button('challenge','Resolver en Laboratorio →',true),
-      () => '<h2>Lo que aprendiste</h2><p class="reading">' + esc(t.takeaway) + '</p><div class="proof-list">' + ['Pregunta de comprensión','Predicción de salida','Reto ejecutado en Python','Lectura declarada'].map((label,i) => '<p><span>' + label + '</span><strong>' + ((i===3?academy.readings.has(t.id):proof[i]) ? '✓ Comprobada' : 'Pendiente') + '</strong></p>').join('') + '</div>'
+      () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">' + (lessonLanguage(t) === 'SQL' ? 'Escribe tu consulta' : 'Escribe tu programa') + ' y usa «Probar casos» en el Laboratorio.</p>' + button('challenge','Resolver en Laboratorio →',true),
+      () => '<h2>Lo que aprendiste</h2><p class="reading">' + esc(t.takeaway) + '</p><div class="proof-list">' + ['Pregunta de comprensión','Predicción de salida','Reto ejecutado en '+lessonLanguage(t),'Lectura declarada'].map((label,i) => '<p><span>' + label + '</span><strong>' + ((i===3?academy.readings.has(t.id):proof[i]) ? '✓ Comprobada' : 'Pendiente') + '</strong></p>').join('') + '</div>'
     ];
-    root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>Python / Fundamentos</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
+    root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(lessonLanguage(t) + ' / ' + routeNames[lessonLanguage(t)]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
       '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
       button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
     if (step === 5 && (t.id !== 'entorno')) {
@@ -187,12 +256,14 @@ function createCourse(root, app, openChallenge) {
         button('practice-'+p.id,p.level + ' · ' + p.title)).join('') + '</div>';
       root.querySelector('.lesson-sheet').append(list);
       const linked = practiceCatalog.external.filter(p => p.topic === t.id);
+      if (linked.length) {
       const section = document.createElement('section');
       section.className = 'lesson-external';
       section.innerHTML = '<div class="kicker">Práctica externa</div><h3>LeetCode</h3>' +
         linked.slice(0,2).map(p => button('external-'+p.id,p.title+' →')).join('') +
         button('all-external','Ver las '+linked.length+' actividades relacionadas');
       root.querySelector('.lesson-sheet').append(section);
+      }
     }
     if (step === 3) {
       const unit=academy.units.find(u=>u.topics.includes(t.id));
@@ -201,12 +272,16 @@ function createCourse(root, app, openChallenge) {
       activity.className='reveal';
       activity.innerHTML='<summary>'+esc(note.title)+'</summary><p>'+esc(note.activity)+'</p><small>Referencia · '+esc(note.source)+'</small>';
       root.querySelector('.reference-tile').after(activity);
-      const mark=document.createElement('button'); mark.className='btn'; mark.textContent=academy.readings.has(t.id)?'✓ Lectura registrada':'Registrar lectura en esta sesión';
+      const mark=document.createElement('button'); mark.className='btn'; mark.textContent=academy.readings.has(t.id)?'✓ Lectura registrada':'Registrar lectura';
       mark.onclick=()=>{academy.readings.add(t.id);mark.textContent='✓ Lectura registrada';app.refreshHome();};root.querySelector('.reference-tile').after(mark);
+      const depth = depthSection(t);
+      if (depth) mark.after(depth);
       const extra = document.createElement('details');
       extra.className = 'reveal';
-      extra.innerHTML = '<summary>Documentación, curso y otras referencias</summary><p><a href="https://docs.python.org/es/3/tutorial/'+({entorno:'interpreter',variables:'introduction',operadores:'introduction',condicionales:'controlflow'}[t.id])+'.html" target="_blank" rel="noopener">Tutorial oficial de Python ↗</a></p><p><a href="'+esc(app.skillshare[0][4])+'" target="_blank" rel="noopener">'+esc(app.skillshare[0][0])+' · '+esc(app.skillshare[0][1])+' ↗</a></p><p>Consulta los fundamentos y compara cómo se expresa este concepto en JavaScript. <a href="'+practiceCatalog.owner.resources[0]+'" target="_blank" rel="noopener">Compile N Run ↗</a></p>' +
-        '<p>Después de resolver tu ejercicio, compara las decisiones de recorrido y las condiciones de parada en Python y JavaScript. <a href="'+practiceCatalog.owner.resources[1]+'" target="_blank" rel="noopener">LeetCode Exercises · MaycolMD ↗</a></p>';
+      const docs = docsLink(t), course = app.skillshare[courseIndex[lessonLanguage(t)]];
+      extra.innerHTML = '<summary>Documentación, curso y otras referencias</summary><p><a href="'+esc(docs.url)+'" target="_blank" rel="noopener">'+esc(docs.label)+' ↗</a></p><p><a href="'+esc(course[4])+'" target="_blank" rel="noopener">'+esc(course[0])+' · '+esc(course[1])+' ↗</a></p>' +
+        (lessonLanguage(t) === 'SQL' ? '' : '<p>Consulta los fundamentos y compara cómo se expresa este concepto en '+(lessonLanguage(t) === 'Python' ? 'JavaScript' : 'Python')+'. <a href="'+practiceCatalog.owner.resources[0]+'" target="_blank" rel="noopener">Compile N Run ↗</a></p>' +
+        '<p>Después de resolver tu ejercicio, compara las decisiones de recorrido y las condiciones de parada en Python y JavaScript. <a href="'+practiceCatalog.owner.resources[1]+'" target="_blank" rel="noopener">LeetCode Exercises · MaycolMD ↗</a></p>');
       root.querySelector('.lesson-sheet').append(extra);
     }
     const field = root.querySelector('#prediction');

@@ -6,7 +6,7 @@ const {createStorage,createDefaultState,migrateState,exportState} = require('../
 const {createStudySession} = require('../assets/js/study-session');
 
 function previousState() {
-  const {lessons,drafts,externalPractice,diagnosticAnswers,...state} = createDefaultState();
+  const {lessons,drafts,externalPractice,diagnosticAnswers,evidence,...state} = createDefaultState();
   state.schemaVersion = 2;
   state.profile.status = 'in_progress';
   state.checks.w4 = true;
@@ -23,7 +23,7 @@ test('v2 se migra sin escrituras al leer y conserva perfil, historial y diagnós
   const result = storage.loadState();
   assert.ok(result.ok);
   assert.equal(raw,JSON.stringify(old));
-  const expected = {...old,schemaVersion:3,lessons:{},drafts:{},externalPractice:{},diagnosticAnswers:{}};
+  const expected = {...old,schemaVersion:4,lessons:{},drafts:{},externalPractice:{},diagnosticAnswers:{},evidence:{verified:{},readings:{},courses:{}}};
   assert.deepEqual(result.state,expected);
   assert.deepEqual(JSON.parse(exportState(result.state)),expected);
   assert.ok(storage.saveState(result.state).ok);
@@ -33,7 +33,7 @@ test('v2 se migra sin escrituras al leer y conserva perfil, historial y diagnós
 test('50 identificadores, 47 orígenes, orden, variantes, playlists y materiales coinciden con el catálogo', () => {
   assert.equal(catalog.external.length,50);
   assert.equal(Object.keys(catalog.sources).length,47);
-  assert.equal(catalog.exercises.size,62);
+  assert.equal(catalog.exercises.size,94);
   assert.deepEqual(catalog.owner.categories,owner.categories);
   assert.deepEqual(catalog.owner.resources,owner.complementaryResources);
   for (const [i,p] of catalog.external.entries()) {
