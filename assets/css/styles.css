@@ -71,7 +71,7 @@ textarea.notes{width:100%;min-height:120px;resize:vertical;border:1px solid var(
 .empty{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 @media(max-width:1050px){.app{grid-template-columns:205px 1fr}.path-strip{grid-template-columns:repeat(4,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.phase-body{grid-template-columns:1fr}.phase-footer{grid-column:auto}}
 @media(max-width:760px){.app{display:block}.sidebar{position:relative;width:100%;height:auto;padding:12px 15px;gap:10px}.brand{padding:0 3px}.nav{display:flex;overflow-x:auto;padding-bottom:2px}.nav button{white-space:nowrap;padding:9px 11px}.nav button span:last-child{display:inline}.side-bottom{display:none}main{padding:17px 14px 45px}.topbar{margin-bottom:14px}.top-actions .btn{padding:8px}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:13px}.grid-2,.grid-3,.resource-grid{grid-template-columns:1fr}.path-strip{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:1fr}.exercise-grid{grid-template-columns:1fr}.diag-row{grid-template-columns:1fr}.method-grid{grid-template-columns:repeat(2,1fr)}.phase summary{grid-template-columns:38px 1fr auto;padding:13px}.phase-num{width:36px;height:36px}.phase-body{padding:14px}.hero{padding:25px 20px}.hero:after{font-size:100px;right:-3%}.section-head{align-items:start;flex-direction:column}.crumb{display:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 
 .profile-card {
   margin: 18px 0;

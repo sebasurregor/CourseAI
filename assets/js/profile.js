@@ -134,7 +134,8 @@
     const copy = element('span');
     copy.append(element('strong', '', label));
     if (description) copy.append(element('small', '', description));
-    card.append(control, copy);
+    card.htmlFor = control.id;
+    card.append(copy, control);
     return card;
   }
 
@@ -143,6 +144,7 @@
     wrapper.append(element('span', '', label));
     const control = element('select');
     control.id = 'profile-' + field + (language ? '-' + language : '');
+    wrapper.htmlFor = control.id;
     control.dataset.field = field;
     if (language) control.dataset.language = language;
     for (const [value, name] of choices) control.add(new Option(name, value ?? ''));
@@ -177,6 +179,8 @@
           priorities.append(choice('priority', id, languageNames[id], chosen, '', !chosen && p.priorityLanguages.length === 2));
         }
         content.append(priorities);
+        if (p.priorityLanguages.length === 2) content.append(element('p', 'selection-help',
+          'Ya elegiste dos prioridades. Quita una para elegir otra.'));
       }
     } else if (step === 3) {
       const fieldset = group('Objetivos de aprendizaje');
@@ -193,6 +197,8 @@
         [n, n === null ? 'Sin definir' : n + ' minutos']), p.sessionMinutes));
       content.append(fieldset);
     }
+    if (step === 3 && p.goals.length === 2) content.append(element('p', 'selection-help',
+      'Ya elegiste dos objetivos. Quita uno para cambiar la selección.'));
     return content;
   }
 
@@ -224,28 +230,35 @@
   function mount(panel, getState, save) {
     const wizard = createWizard(getState, save);
     let editingFromReview = false;
+    const home = panel.closest('#view-perfil');
+    const card = panel.closest('.profile-card');
+    let previousStep = 0;
+    let homeScroll = 0;
     function render(focus, error) {
       const p = wizard.profile;
       const step = wizard.screen;
+      const returning = previousStep > 0 && step === 0;
+      if (step && !previousStep) {
+        homeScroll = window.scrollY;
+        card.style.setProperty('--profile-preview-height', getComputedStyle(card).height);
+      }
+      home.classList.toggle('profile-open', step > 0);
+      if (home.classList.contains('active')) {
+        document.getElementById('crumbName').textContent = step ? 'Perfil académico' : 'Perfil';
+      }
       const done = p.status === 'completed';
       const fragment = document.createDocumentFragment();
-      const title = element('h2');
+      const title = element(step ? 'h1' : 'h2');
       title.id = 'profileHeading';
       title.tabIndex = -1;
       const actions = element('div', 'profile-actions');
       if (step === 0) {
         title.textContent = 'Mi perfil académico';
-        const copy = {
-          not_started: 'Reúne tus preferencias de estudio: nivel, lenguajes, objetivos y tiempo disponible. Puedes editarlas después. El diagnóstico de competencias será independiente.',
-          skipped: 'Puedes configurar tus preferencias cuando quieras.',
-          in_progress: 'Tu perfil está en curso. Puedes retomar y revisar tus respuestas.',
-          completed: 'Consulta o edita tus preferencias de estudio.'
-        };
         const open = { not_started: 'Configurar perfil', skipped: 'Configurar perfil',
           in_progress: 'Continuar perfil', completed: 'Consultar perfil' };
-        actions.append(button('open', open[p.status], true));
+        actions.append(button('open', open[p.status]));
         if (p.status === 'not_started') actions.append(button('skip', 'Omitir por ahora'));
-        fragment.append(title, element('p', 'profile-hint', copy[p.status]), actions);
+        fragment.append(title, summary(p), actions);
       } else {
         const editing = step <= 4;
         const meta = element('div', 'profile-meta');
@@ -268,16 +281,18 @@
         }
         fragment.append(editing ? stepFields(step, p) : summary(p));
         if (done && !editing) {
-          actions.append(button('close', 'Volver a Inicio'));
+          actions.append(button('close', 'Volver a mi perfil'));
         } else {
-          actions.append(button('back', 'Anterior'));
           const nextLabel = step === 4 || editingFromReview ? 'Revisar perfil' : 'Continuar';
           actions.append(button(editing ? 'next' : 'finish', editing ? nextLabel : 'Finalizar perfil', true));
-          actions.append(button('close', 'Continuar más tarde'), button('skip', 'Omitir perfil'));
+          actions.append(button('back', 'Anterior'));
+          const secondary = element('details', 'profile-options');
+          secondary.append(element('summary', '', 'Más opciones'), button('close', 'Continuar más tarde'), button('skip', 'Omitir perfil'));
+          actions.append(secondary);
         }
         fragment.append(actions);
         if (done && !editing) {
-          for (const [label, view] of [['Explorar el roadmap', 'roadmap'], ['Ir al diagnóstico clásico', 'diagnostico']]) {
+          for (const [label, view] of [['Explorar el mapa', 'roadmap'], ['Ir al diagnóstico', 'diagnostico']]) {
             const link = button('navigate', label);
             link.dataset.goto = view;
             actions.append(link);
@@ -285,9 +300,22 @@
         }
       }
       panel.replaceChildren(fragment);
+      if (step && (step !== previousStep || focus === 'profileHeading')) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      if (step && step !== previousStep && panel.animate && !document.documentElement.hasAttribute('data-motion-off')) {
+        panel.animate([{ transform: 'translateX(' + (step > previousStep ? 16 : -16) + 'px)' },
+          { transform: 'translateX(0)' }], { duration: 180, easing: 'ease-out' });
+      }
+      previousStep = step;
+      if (returning) {
+        window.scrollTo({ top: homeScroll, behavior: 'instant' });
+        if (focus) panel.querySelector('[data-profile-action="open"]').focus({ preventScroll: true });
+        return;
+      }
       if (focus) {
         const target = document.getElementById(focus) || title;
-        target.focus({ preventScroll: target !== title });
+        target.focus({ preventScroll: true });
       }
     }
 
@@ -299,7 +327,7 @@
         else wizard.change(control.dataset.field, control.value, control.checked);
         render(control.id);
       } catch (error) {
-        render(control.id, error.message);
+        render(control.id, 'Revisa la selección. Elige una opción disponible dentro del límite indicado.');
       }
     });
     panel.addEventListener('click', event => {
@@ -328,7 +356,10 @@
       }
       render('profileHeading');
     });
-    return { reset() { wizard.close(); render(); } };
+    return {
+      open() { editingFromReview = false; wizard.open(); render('profileHeading'); },
+      reset() { wizard.close(); render(); }
+    };
   }
 
   const api = { createWizard, mount };

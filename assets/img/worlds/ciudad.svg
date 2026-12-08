@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 448" preserveAspectRatio="xMidYMid slice">
+<title>Ciudad · Paseo de la ribera</title><defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#deebf4"/><stop offset="1" stop-color="#fff1d8"/></linearGradient><pattern id="lit" width="19" height="22" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="7" height="10" rx="1" fill="#f5e6cf"/></pattern></defs>
+<path fill="url(#sky)" d="M0 0h1200v448H0z"/>
+<circle cx="933" cy="73" r="33" fill="#f6d8a6"/>
+<path fill="#bacbd4" d="M0 200q160-70 311-29t277-20q149-66 306-22t306-39v358H0z"/>
+<path fill="#a0b8c3" d="M0 228v-37h55v-25h39v40h55v-74h42v-12h13v12h17v79h58v-42h51v34h71v-29h46v33h67v-69h40v54h66v-68h40v-13h12v13h20v62h51v-34h47v46h69v-82h31v-9h16v9h25v82h71v-48h47v44h54v-35h74v94z"/>
+<path fill="#92a6a8" d="M0 275q212-31 390-14t351-18 459-19v224H0z"/>
+<g stroke-linejoin="round"><path fill="#c5a998" d="M344 261v-67l40-19 49 19v67z"/><path fill="#805f5c" d="m336 194 48-25 55 25-7 5-48-19-42 19z"/>
+<path fill="#e2cdb0" d="M451 260v-85h62v85z"/><path fill="#789097" d="M448 171h68v8h-68z"/>
+<path fill="#78909c" d="M585 252V133h74v119z"/><path fill="#aec5cb" d="m659 133 22 10v109h-22z"/><path fill="#546c7b" d="M579 128h82v8h-82z"/>
+<path fill="#efd8b9" d="M722 246v-61l92-42 103 42v61z"/><path fill="#9b7061" d="m710 185 104-49 116 49-5 7-110-43-98 42z"/>
+<path fill="#a57f6f" d="M971 246v-96h23v-42h14v42h22v96z"/><path fill="#636e72" d="m989 110 12-37 12 37z"/>
+<path fill="url(#lit)" d="M349 203h79v49h-79zm107-20h52v68h-52zm135-43h62v104h-62z"/>
+<g fill="#779196"><path d="M747 236v-29a10 10 0 0 1 20 0v29zm38 0v-29a10 10 0 0 1 20 0v29zm38 0v-29a10 10 0 0 1 20 0v29zm38 0v-29a10 10 0 0 1 20 0v29z"/></g>
+<circle cx="1001" cy="173" r="12" fill="#f3e2c0"/><path d="M1001 164v9l6 3" fill="none" stroke="#696c68" stroke-width="2"/></g>
+<path fill="#accbd1" d="M0 296q189-25 362-6t383-19 455-9v186H0z"/>
+<path fill="#6a858e" fill-rule="evenodd" d="M0 297q219-40 466-6v27q-230-31-466 10zm36 20q22-34 45-8zm83-12q22-30 48-5zm91-5q22-27 46-2zm94 1q21-26 46 2zm92 4q19-20 40 5z"/>
+<path fill="#7b9a92" d="M0 363q220 25 406 85H0zm625 85q191-74 342-89t233-76v165z"/>
+
+</svg>

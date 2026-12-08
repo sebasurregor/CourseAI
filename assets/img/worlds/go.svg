@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 448" preserveAspectRatio="xMidYMid slice">
+<title>Go · Estuario de las corrientes</title><defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#d7f0f5"/><stop offset="1" stop-color="#fff1d8"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h1200v448H0z"/>
+<circle cx="878" cy="68" r="32" fill="#fff0bf"/><path fill="#b4d7d8" d="M0 180q154-50 341-8t347-8 512-32v316H0z"/>
+<path fill="#90c8ce" d="M0 215q320-47 543-6t657-31v270H0z"/><path fill="#cae5da" d="M0 255q187 81 430 36t396-47q-126 0-342 67T0 352z"/>
+<path fill="#629ba1" d="M0 448v-63q227 39 380 13t307-41q-138 28-209 91zm723 0q134-95 313-98t164-39v137z"/>
+<g fill="#fcf7e3" stroke-linejoin="round"><path d="m846 215 36-58v58zm43 0v-45l23 45z"/><path d="m1001 193 20-32v32z"/></g><path fill="#386b78" d="M840 218h79l-12 8h-56zm157-22h33l-6 5h-23z"/>
+<g fill="none" stroke="#e3f6f3" stroke-width="3" stroke-linecap="round"><path d="M605 256q30-6 61-3m40 16 39-5m176-30 52 2m-729 99 68-2"/></g>
+
+</svg>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Intérprete aislado</title>
+<script>
+window.addEventListener('message', event => {
+  if (parent === window || event.source !== parent || !event.ports[0]) return;
+  if (self.origin !== 'null') { event.ports[0].postMessage({error:'El navegador no aisló la consola.'}); return; }
+  const channel = event.ports[0];
+  const {scripts, files, code, input} = event.data;
+  const url = URL.createObjectURL(new Blob(scripts, {type:'text/javascript'}));
+  const worker = new Worker(url);
+  const link = new MessageChannel();
+  let timeout;
+  function finish(result) {
+    clearTimeout(timeout);
+    worker.terminate();
+    URL.revokeObjectURL(url);
+    channel.postMessage(result);
+    channel.close();
+    link.port1.close();
+  }
+  function limit(ms, message,phase) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => finish({error:message,phase}), ms);
+  }
+  channel.onmessage = () => finish({error:'Ejecución detenida.'});
+  worker.onerror = event => finish({phase:'carga',error:event.message || 'Error al cargar Python.'});
+  link.port1.onmessage = ({data}) => {
+    if (data.ready) {
+      channel.postMessage({ready:true});
+      limit(4000, 'Tiempo agotado. Revisa las condiciones de tus ciclos.','ejecución');
+    } else finish(data);
+  };
+  limit(30000,'Python tardó demasiado en iniciarse. Vuelve a ejecutar.','carga');
+  worker.postMessage({files,code,input},[link.port2,...Object.values(files)]);
+}, {once:true});
+</script></html>

@@ -1,5 +1,60 @@
 # Changelog
 
+## Experiencia guiada · Diagnóstico adaptativo, taller tipo editor y cuenta
+
+- Movimiento con tres niveles en Perfil (Automático, Siempre, Desactivadas). Si el sistema pide reducir el movimiento, Automático mantiene fundidos suaves y «Siempre» activa todas las animaciones.
+- Todas las vistas comparten objetivo, botón «← Volver a…» y código sobre fondo oscuro. Aprender abre un menú de lenguajes con logotipos; Inicio muestra el progreso por lenguaje, insignias recientes y «Continuar lección» solo con actividad previa.
+- Diagnóstico adaptativo de 40 preguntas originales (10 competencias × 4 niveles) con «No estoy seguro», autopercepción integrada antes de cada tema, retroalimentación en rojo y verde con explicación, margen orientativo y punto de partida. Exige el perfil completado y conserva las respuestas históricas y el esquema v3.
+- Taller con editor resaltado, números de línea, terminal bajo el editor, entrada del programa plegable, ayuda breve y pistas con bombilla amarilla que se desbloquean en orden.
+- Doce insignias calculadas a partir de evidencias reales, sin penalizaciones.
+- Perfil incorpora formularios accesibles para crear cuenta (usuario, correo, fecha de nacimiento con 18 años o más y contraseña de 12 a 128 caracteres), iniciar sesión y recuperar contraseña. No crean cuentas ni guardan datos hasta aprobar el servidor y la autenticación administrada.
+- `tools/landscapes.py` regenera Valle, Ríos y puentes, Cañón y Costa con capas, perspectiva atmosférica y vegetación agrupada.
+
+## Inicio, Laboratorio y acceso al diagnóstico
+
+- Inicio distingue una recomendación de una lección con actividad previa y presenta el progreso junto al logotipo de cada lenguaje. El banner recorre 50 ambientes locales.
+- El mapa incorpora un selector plegable con Python visible. Las vistas permiten volver al apartado anterior. El taller reúne objetivo, editor y consola con el código sobre fondo oscuro.
+- Diagnóstico abre con una invitación. El asistente de perfil conduce de vuelta a esa invitación al finalizar. Se conservan las respuestas históricas y la persistencia v3.
+
+## Learning Worlds · Ajustes visuales
+
+- Perfil en la navegación, resumen académico y preferencia visual local separada del respaldo del estudiante.
+- Rotación automática de Inicio, trayectorias continuas medidas en los nodos y paisajes revisados para Bosque y Ciudad.
+- Go y Rust incorporan mapas de recursos propios, con identificación visual de JavaScript y SQL. Estado y comandos en [la transferencia del proyecto](docs/PROJECT_HANDOFF.md).
+
+
+## Product Evolution 04
+
+- Ocho mundos Soft Light con estaciones navegables, paisajes originales y control de movimiento. Taller en tres pasos, evaluación real de Python y diagnóstico de errores del intérprete.
+- Inventario local de 04B y propuesta de consulta selectiva en [Knowledge Library](docs/catalogs/KNOWLEDGE_LIBRARY.md).
+- Pendientes: **04C** diagnóstico adaptativo (banco de unas 122 preguntas, sesiones de 25–50, incertidumbre, evidencias y rúbricas de código y archivos de 1 a 100). **04D** cuentas, autenticación administrada, recuperación, perfil y sincronización con PostgreSQL en Neon conservando modo local e historial. Referencias de acceso en Figma, nodos 6:1929 y 6:67, por verificar. **04E** revisión complementaria local o mediante un proveedor apto para la edad, privacidad y presupuesto previstos. Se excluye el envío de trabajos personales o libros comerciales.
+
+
+## Soft Light y Learning Experience 03
+
+- Mapa de ocho unidades, cuatro lecciones Python, evaluaciones por pregunta y proyectos con entrega declarada.
+- Consola Python 0.27.7 para los doce ejercicios originales, con entrada, salida, pruebas por caso, detención y límites. La práctica de LeetCode conserva el registro manual.
+- Superficies claras, identidad Summit azul y métricas basadas en evidencias. Los respaldos mantienen el esquema v3.
+
+
+## Learning Expansion 01 — Summit
+
+- Persistencia v3 aditiva con recuperación de posición, evidencias, borradores por lenguaje, casos manuales y estados de práctica. Se mantiene la misma clave, la exportación y la protección frente a conflictos entre pestañas.
+- El Laboratorio y las lecciones integran el catálogo del propietario con 50 actividades, 47 orígenes, filtros y paginación.
+- Summit identifica la navegación y la pestaña con dos SVG locales originales.
+
+## Product Redesign 02 — Plataforma de aprendizaje
+
+- Aprender integra el plan semanal y las fases históricas e incorpora tres lecciones de Python con evidencias de comprensión y práctica.
+- Laboratorio incorpora doce problemas con editor y comparación manual de salidas; Diagnóstico presenta una pregunta cada vez y Biblioteca reúne el catálogo original con filtros.
+- Los nuevos resultados y borradores son de sesión. Se conserva el formato de almacenamiento v2.
+
+## Design Refresh 01 — Graphite & Lavender
+
+- Inicio prioriza la siguiente actividad y conserva la sesión guiada, el recorrido completo y la guía en secciones desplegables.
+- La navegación se adapta al móvil y agrupa los respaldos. El perfil muestra un paso a la vez con selección, progreso y acciones accesibles.
+- Se documentaron el [sistema visual](docs/design/DESIGN_SYSTEM.md) y las [20 reglas de interfaz y movimiento](docs/design/UI_UX_RULES.md).
+
 ## Iteración 3.1.2 — Perfil académico interactivo
 
 - Inicio incorpora un asistente opcional de cuatro pasos con revisión editable. Se puede omitir, pausar, retomar y consultar con teclado.

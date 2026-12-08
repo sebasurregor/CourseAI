@@ -60,10 +60,11 @@ function setup(raw = null) {
   return { backend, session: createStorage(backend) };
 }
 
-test('el estado inicial es v2 vacío y cada instancia tiene colecciones propias', () => {
+test('el estado inicial es v3 vacío y cada instancia tiene colecciones propias', () => {
   const first = createDefaultState();
   assert.deepEqual(first, {
-    schemaVersion: 2, checks: {}, quizPassed: {}, quizScores: {}, diagnosis: {}, notes: '',
+    lessons:{}, drafts:{}, externalPractice:{}, diagnosticAnswers:{},
+    schemaVersion: 3, checks: {}, quizPassed: {}, quizScores: {}, diagnosis: {}, notes: '',
     profile: { status: 'not_started', updatedAt: null, declaredLevel: null, languages: [], priorityLanguages: [],
       goals: [], goalsStatus: 'undecided', weeklyAvailability: null, availabilityStatus: 'undecided', sessionMinutes: null },
     competencyAssessment: { bankVersion: 1, status: 'not_started', updatedAt: null, preferredCodeView: 'pseudo',
@@ -94,7 +95,7 @@ test('la migración es idempotente y no comparte objetos con el original', () =>
   }
 });
 
-test('la carga distingue clave ausente, v1 y v2, sin escribir durante la lectura', () => {
+test('la carga distingue clave ausente, v1 y v3, sin escribir durante la lectura', () => {
   for (const input of [null, legacy(), populated()]) {
     const { session, backend } = setup(input && JSON.stringify(input));
     const result = session.loadState();
@@ -128,7 +129,7 @@ test('rechaza contenedores, campos faltantes, tipos y claves fuera del contrato'
 });
 
 test('solo se aceptan versiones de esquema conocidas y numéricas', () => {
-  for (const version of [0, -1, '2', null, 3, 99, 1.5]) {
+  for (const version of [0, -1, '2', null, 4, 99, 1.5]) {
     assert.throws(() => migrateState({ ...legacy(), schemaVersion: version }), /versión/);
   }
 });
@@ -298,7 +299,7 @@ test('una importación inválida o sin espacio conserva disco, memoria y bloqueo
   }
 });
 
-test('ida y vuelta v2 e importación v1 restauran y levantan la protección', async () => {
+test('ida y vuelta v3 e importación v1 restauran y levantan la protección', async () => {
   for (const input of [legacy(), populated()]) {
     const { session, backend } = setup('{rot');
     session.loadState();
@@ -425,7 +426,7 @@ test('solo un respaldo válido llega a la confirmación de importación', async 
   assert.equal(backend.writes, 0);
 });
 
-test('v1 y v2 preservan los intentos históricos y rechazan pares de quiz huérfanos o contradictorios', () => {
+test('v1 y v3 preservan los intentos históricos y rechazan pares de quiz huérfanos o contradictorios', () => {
   for (const base of [legacy(), createDefaultState()]) {
     for (const score of [0, 1, 2, 3]) {
       const input = { ...base, quizScores: { 0: score }, quizPassed: { 0: score >= 2 } };
@@ -474,7 +475,7 @@ test('los 136 identificadores de progreso corresponden a los catálogos de la ap
 
 test('las constantes públicas y sus listas son de solo lectura', () => {
   assert.equal(constants.STORAGE_KEY, 'miRoadmapProgramacionV1');
-  assert.equal(constants.SCHEMA_VERSION, 2);
+  assert.equal(constants.SCHEMA_VERSION, 3);
   assert.deepEqual(constants.SESSION_MINUTES, [null, 30, 45, 60, 75]);
   assert.deepEqual(constants.GOALS, ['fundamentos', 'materias_universitarias', 'ejercicios_sin_tutoriales',
     'proyecto_de_portafolio', 'explorar_especializaciones']);

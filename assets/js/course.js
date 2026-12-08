@@ -1,0 +1,260 @@
+function createCourse(root, app, openChallenge) {
+  const {title,button,code,cover,diagram,choices,report} = studyUI;
+  const esc = escapeStudy;
+  const steps = ['Concepto','Visualización','Código','Lectura','Comprensión','Práctica','Reto final','Resumen'];
+  let language = 'Python';
+  let selected = 0;
+  let fromHome = false;
+  function challenge(t) { return problems.find(p => p.id === t.challenge); }
+  function evidence(t) { return academy.evidence(t,app.session()); }
+  function home() {
+    fromHome = false;
+    const routes = academy.units.filter(u=>u.language===language);
+    const u = routes[selected] || routes[0];
+    const record = app.currentState();
+    const unit = u && phases[u.phase];
+    const weekText = u?.weeks.length ? (u.weeks.length===1?'Semana '+(u.weeks[0]+1):'Semanas '+(u.weeks[0]+1)+'–'+(u.weeks.at(-1)+1)):'Ritmo flexible';
+    const finished = u?.topics.length && u.topics.every(id=>academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'];
+    const lessonId=u?.topics.find(id=>!academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) || u?.topics[0];
+    const tags = ['Teoría','Visualización','Ejemplo','Lectura','Evaluación','Ejercicio','Taller','Resumen'];
+    const suggested = academy.route().find(t=>!academy.complete(t,app.session(),record));
+    root.innerHTML = studyUI.page({title:'Mapa de aprendizaje',subtitle:'Elige un lenguaje y sigue su ruta a tu ritmo.',
+        objective:'Entra al mundo de tu lenguaje y avanza estación por estación: teoría, visualización, ejemplo, práctica y taller.'}) +
+      languageSwitch()+
+      (u ? '<div class="route-controls"><label for="map-unit">Unidad de '+language+'</label><select id="map-unit">'+routes.map((x,i)=>'<option value="'+i+'" '+(x===u?'selected':'')+'>'+esc(phases[x.phase].title)+'</option>').join('')+'</select></div>'+
+      worldScene(unit,u.phase,tags,i=>lessonId?'slide-'+i:['guide-0','guide-2','guide-1','reading','quiz','exercise','project','summary'][i],
+        weekText+(lessonId?' · '+curriculum.topics.find(t=>t.id===lessonId).short:' · Exploración guiada'),language)+
+      '<div class="map-work"><div class="trail">'+u.topics.map(id=>{
+        const t=curriculum.topics.find(t=>t.id===id);
+        const status=academy.complete(t,app.session(),record)?'✓ Completado':record.lessons[id]?'◐ En progreso':suggested===t?'★ Recomendado':'○ Por comenzar';
+        return '<button class="trail-node" data-key="'+id+'"><span class="node-icon">'+esc(t.symbol)+'</span><span><small>'+status+'</small><strong>'+esc(t.short)+'</strong><span>Lección interactiva</span></span></button>';
+      }).join('')+'</div>'+
+      (u.topics.length ? '' :
+       '<p class="session-note">○ Lecciones interactivas pendientes. Puedes explorar el objetivo y los desafíos de esta unidad.</p>')+
+      '</div><aside class="unit-preview"><img src="assets/icons/repository.png" width="28" height="28" alt=""><h3>Proyecto de unidad</h3><p>'+esc(unit.project)+'</p><div class="unit-actions">'+button('project',record.checks['p'+u.phase+'_project']?'✓ Entrega declarada':'Abrir proyecto →')+button('quiz',record.quizScores[u.phase]!==undefined?'Evaluación · '+record.quizScores[u.phase]+'/3':'Evaluar esta unidad')+button('materials','Explorar temario')+'</div>'+(finished?'<p class="unit-complete">✓ Unidad completada</p>':'')+'</aside>':
+      resourceWorld(language,app.languages.find(l=>l[0].startsWith(language))));
+    bindLanguageSwitch();
+    const select=root.querySelector('#map-unit');
+    if(select) select.onchange=()=>{selected=Number(select.value); home();root.querySelector('#map-unit').focus();};
+    root.onclick = event => {
+      const key = event.target.closest('[data-key]')?.dataset.key;
+      if (!key) return;
+      if(key.startsWith('lang-')){language=key.slice(5);selected=0;home();root.querySelector('.lang-trigger').focus();return;}
+      if(key.startsWith('guide-') || ['reading','exercise','summary'].includes(key)){
+        app.nav.remember('course',key);
+        preview(unit,u,key.startsWith('guide-')?Number(key.slice(6)):key);
+        return;
+      }
+      if(['materials','project','quiz'].includes(key)){
+        app.nav.remember('course',key);
+        if(key==='materials') preview(unit,u);
+        else renderUnitWork(root,app,unit,key,()=>{home();app.nav.restore('course',root);});
+        return;
+      }
+      if(key.startsWith('slide-')){
+        const t=curriculum.topics.find(t=>t.id===lessonId);
+        app.nav.remember('course',key);app.session().lesson(t.id).step=Number(key.slice(6));open(t);return;
+      }
+      if (key.startsWith('ref-')) { app.openReferences(key.slice(4)); return; }
+      const topic = curriculum.topics.find(t => t.id === key);
+      if (topic) { app.nav.remember('course',key); open(topic); }
+    };
+  }
+  /* Selector desplegable: muestra el lenguaje actual con su logo y, al pulsarlo, todas las rutas. */
+  function languageSwitch() {
+    const option = l => {
+      const units = academy.units.filter(u => u.language === l);
+      const lessons = units.flatMap(u => u.topics).length;
+      const note = lessons ? lessons + ' lecciones interactivas' : units.length ? 'Mapa de unidad · lecciones en preparación' : 'Recursos y temario';
+      return '<button type="button" role="menuitemradio" class="lang-option" aria-checked="' + (l === language) + '" data-key="lang-' + l + '"><span class="lang-logo">' + languageMark(l) +
+        '</span><span><strong>' + l + '</strong><small>' + note + '</small></span>' + (l === language ? '<span class="tick" aria-hidden="true">✓</span>' : '') + '</button>';
+    };
+    const later = l => '<button type="button" role="menuitemradio" class="lang-option" aria-checked="false" disabled aria-describedby="langLater"><span class="lang-logo">' + languageMark(l) +
+      '</span><span><strong>' + l + '</strong><small>Próximamente</small></span></button>';
+    return '<div class="lang-switch"><button type="button" class="lang-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">' +
+      '<span class="lang-logo">' + languageMark(language) + '</span><span><small>Lenguaje</small><strong>' + language + '</strong></span>' +
+      '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+      '<div class="lang-menu" id="langMenu" role="menu" aria-label="Elegir lenguaje" hidden>' + academy.languages.map(option).join('') + ['Java','C++'].map(later).join('') +
+      '<p id="langLater" hidden>Java y C++ se añadirán cuando tengan lecciones y ejecución propias.</p></div></div>';
+  }
+  function bindLanguageSwitch() {
+    const trigger = root.querySelector('.lang-trigger'), menu = root.querySelector('.lang-menu');
+    if (!trigger) return;
+    const items = () => [...menu.querySelectorAll('.lang-option:not(:disabled)')];
+    function toggle(open, focusItem = false) {
+      menu.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open && focusItem) (menu.querySelector('[aria-checked=true]') || items()[0]).focus();
+      if (open) document.addEventListener('click', outside, true);
+      else document.removeEventListener('click', outside, true);
+    }
+    function outside(e) {
+      if (!menu.isConnected) { document.removeEventListener('click', outside, true); return; }
+      if (!e.target.closest('.lang-switch')) toggle(false);
+    }
+    trigger.addEventListener('click', () => toggle(menu.hidden, true));
+    menu.addEventListener('keydown', e => {
+      const list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); toggle(false); trigger.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+    });
+    trigger.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); toggle(true, true); } });
+  }
+  function setLanguage(lang) {
+    if (!academy.languages.includes(lang)) return;
+    language = lang; selected = 0; home();
+  }
+  function preview(unit,u,index=0) {
+    const exercisesByPhase = [[0],[1,2,3,4,5,6,9],[7,8,10,11,12,13,14,15],[16,17,19,20],[18],[23],[21,22,24],exercises.map((_,i)=>i).slice(25)];
+    const sample=unitExamples[u.phase];
+    const workshops=exercisesByPhase[u.phase].map(i=>({
+      label:'Taller de práctica',heading:exercises[i][0],text:exercises[i][1],key:'e'+i
+    }));
+    const slides=[
+      {label:'Objetivo',heading:unit.title,text:unit.objective},
+      {label:'Ejemplo',heading:sample.ask,code:sample.code},
+      {label:'Visualización',heading:'Sigue la transformación',diagram:sample.trace,text:sample.note},
+      ...unit.topics.map((text,i)=>({label:'Concepto',heading:'Qué investigar',text,key:'p'+unit.id+'_t'+i})),
+      ...unit.practice.map(text=>({label:'Actividad guiada',heading:'Llévalo a la práctica',text})),
+      ...workshops,
+      ...u.weeks.map(i=>({label:'Semana '+(i+1),heading:weeks[i][0],text:weeks[i][1],key:'w'+i})),
+      ...unit.criteria.map((text,i)=>({label:'Autoevaluación',heading:'Explica cómo lo demostrarías',text,key:'p'+unit.id+'_c'+i})),
+      {label:'Proyecto',heading:'Integra lo aprendido',text:unit.project},
+      {label:'Lectura',heading:worldReadings[u.phase].title,text:worldReadings[u.phase].activity,source:worldReadings[u.phase].source},
+      {label:'Resumen',heading:unit.title,text:sample.note+' '+unit.objective}
+    ];
+    if(index==='reading')index=slides.length-2;
+    if(index==='summary')index=slides.length-1;
+    if(index==='exercise')index=slides.findIndex(s=>s.label==='Actividad guiada');
+    const slide=slides[index];
+    const checked=slide.key && app.currentState().checks[slide.key];
+    root.innerHTML=title(unit.title,'Exploración guiada · '+(index+1)+' de '+slides.length)+
+      '<article class="lesson-sheet tone-operadores"><div class="kicker">'+esc(slide.label)+'</div><h2>'+esc(slide.heading)+'</h2>'+
+      (slide.code?code(slide.code):'')+
+      (slide.diagram?diagram({diagram:slide.diagram,diagramText:slide.text},false):slide.text?'<p>'+esc(slide.text)+'</p>':'')+
+      (slide.source?'<p class="session-note">Referencia · '+esc(slide.source)+'</p>':'')+
+      (slide.key?button('register',checked?'✓ Actividad declarada':'Registrar mi actividad'):'')+'</article><div class="studio-actions">'+
+      (index<slides.length-1?button('next','Siguiente →',true):button('quiz','Ir a la evaluación →',true))+
+      (index?button('prev','Anterior'):'')+button('exit','Volver al mapa')+'</div>';
+    const exit=()=>{home();app.nav.restore('course',root);};
+    root.onclick=e=>{
+      const key=e.target.closest('[data-key]')?.dataset.key;
+      if(key==='exit')exit();
+      if(key==='quiz')renderUnitWork(root,app,unit,'quiz',exit);
+      if(key==='register' && slide.key && !checked){
+        app.currentState().checks[slide.key]=true;app.saveState(false);
+        preview(unit,u,index);root.querySelector('[data-key=register]').focus({preventScroll:true});
+      }
+      if(key==='next'||key==='prev'){
+        const direction=key==='next'?1:-1;
+        preview(unit,u,index+direction);app.nav.enter('roadmap',root,direction);
+      }
+    };
+  }
+  function open(t, viaHome = false) {
+    if (viaHome) fromHome = true;
+
+    app.session().remember(t);
+    app.refreshHome();
+    render(t);
+    app.nav.enter('roadmap',root);
+  }
+  function render(t) {
+    const record = app.session().lesson(t.id);
+    const step = record.step;
+    const task = challenge(t);
+    const proof = evidence(t);
+    const book = app.books.find(b => b[0].startsWith(t.book));
+    const content = [
+      () => '<h2>' + esc(t.title) + '</h2><p class="reading">' + esc(t.concept) + '</p><div class="objective-strip"><strong>Al terminar</strong><p>' + esc(t.objective) + '</p></div>',
+      () => '<h2>Sigue los valores</h2>' + diagram(t,Boolean(record.alt)) + button('switch',record.alt ? 'Ver primer ejemplo' : 'Cambiar ejemplo'),
+      () => '<h2>Lee el código</h2>' + code(t.code) + '<details class="reveal"><summary>Ver salida explicada</summary>' + code(t.output) + '<p>' + esc(t.explanation) + '</p></details>',
+      () => '<h2>Conecta con la lectura</h2><div class="reference-tile"><span class="book-icon" aria-hidden="true">Aa</span><div><strong>' + esc(book[0]) + '</strong><p>' + esc(t.reading) + '</p><a href="' + esc(t.chapter || book[2]) + '" target="_blank" rel="noopener">Consultar obra ↗</a></div></div>',
+      () => '<h2>' + esc(t.question) + '</h2>' + choices('lesson-option-',t.options,record.choice,'Elige una respuesta') + button('grade','Comprobar respuesta',true),
+      () => '<h2>Predice la salida</h2><p>' + esc(t.practice) + '</p>' + code(t.practiceCode) + '<label class="field-label" for="prediction">Tu predicción</label><textarea id="prediction" rows="2" spellcheck="false"></textarea>' + button('predict','Comprobar predicción',true),
+      () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">Escribe tu programa y usa «Probar casos» en el Laboratorio.</p>' + button('challenge','Resolver en Laboratorio →',true),
+      () => '<h2>Lo que aprendiste</h2><p class="reading">' + esc(t.takeaway) + '</p><div class="proof-list">' + ['Pregunta de comprensión','Predicción de salida','Reto ejecutado en Python','Lectura declarada'].map((label,i) => '<p><span>' + label + '</span><strong>' + ((i===3?academy.readings.has(t.id):proof[i]) ? '✓ Comprobada' : 'Pendiente') + '</strong></p>').join('') + '</div>'
+    ];
+    root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>Python / Fundamentos</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
+      '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
+      button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
+    if (step === 5 && (t.id !== 'entorno')) {
+      const practice = problems.filter(p => p.topic === t.id && p.id !== t.challenge);
+      const list = document.createElement('details');
+      list.className = 'reveal';
+      list.innerHTML = '<summary>Ejercicios de este tema</summary><div class="practice-links">' + practice.map(p =>
+        button('practice-'+p.id,p.level + ' · ' + p.title)).join('') + '</div>';
+      root.querySelector('.lesson-sheet').append(list);
+      const linked = practiceCatalog.external.filter(p => p.topic === t.id);
+      const section = document.createElement('section');
+      section.className = 'lesson-external';
+      section.innerHTML = '<div class="kicker">Práctica externa</div><h3>LeetCode</h3>' +
+        linked.slice(0,2).map(p => button('external-'+p.id,p.title+' →')).join('') +
+        button('all-external','Ver las '+linked.length+' actividades relacionadas');
+      root.querySelector('.lesson-sheet').append(section);
+    }
+    if (step === 3) {
+      const unit=academy.units.find(u=>u.topics.includes(t.id));
+      const note=worldReadings[unit.phase];
+      const activity=document.createElement('details');
+      activity.className='reveal';
+      activity.innerHTML='<summary>'+esc(note.title)+'</summary><p>'+esc(note.activity)+'</p><small>Referencia · '+esc(note.source)+'</small>';
+      root.querySelector('.reference-tile').after(activity);
+      const mark=document.createElement('button'); mark.className='btn'; mark.textContent=academy.readings.has(t.id)?'✓ Lectura registrada':'Registrar lectura en esta sesión';
+      mark.onclick=()=>{academy.readings.add(t.id);mark.textContent='✓ Lectura registrada';app.refreshHome();};root.querySelector('.reference-tile').after(mark);
+      const extra = document.createElement('details');
+      extra.className = 'reveal';
+      extra.innerHTML = '<summary>Documentación, curso y otras referencias</summary><p><a href="https://docs.python.org/es/3/tutorial/'+({entorno:'interpreter',variables:'introduction',operadores:'introduction',condicionales:'controlflow'}[t.id])+'.html" target="_blank" rel="noopener">Tutorial oficial de Python ↗</a></p><p><a href="'+esc(app.skillshare[0][4])+'" target="_blank" rel="noopener">'+esc(app.skillshare[0][0])+' · '+esc(app.skillshare[0][1])+' ↗</a></p><p>Consulta los fundamentos y compara cómo se expresa este concepto en JavaScript. <a href="'+practiceCatalog.owner.resources[0]+'" target="_blank" rel="noopener">Compile N Run ↗</a></p>' +
+        '<p>Después de resolver tu ejercicio, compara las decisiones de recorrido y las condiciones de parada en Python y JavaScript. <a href="'+practiceCatalog.owner.resources[1]+'" target="_blank" rel="noopener">LeetCode Exercises · MaycolMD ↗</a></p>';
+      root.querySelector('.lesson-sheet').append(extra);
+    }
+    const field = root.querySelector('#prediction');
+    if (field) {
+      field.value = record.prediction;
+      field.oninput = () => { record.prediction = field.value; record.predictionOK = record.predictionOK && field.value.trim()===t.expected; app.session().remember(t); report(root,''); };
+    }
+    if (step === 4 && record.quizOK && record.choice === t.answer) report(root,'✓ Comprensión comprobada. ' + t.why);
+    if (step === 5 && record.predictionOK && record.prediction.trim() === t.expected) report(root,'✓ Predicción comprobada. ' + t.practiceWhy);
+    root.onchange = event => {
+      if (event.target.name === 'lesson-option-') { record.choice = Number(event.target.value); record.quizOK = record.quizOK && record.choice===t.answer; app.session().remember(t); report(root,''); }
+    };
+    root.onclick = event => {
+      const key = event.target.closest('[data-key]')?.dataset.key;
+      if (!key) return;
+      if (key === 'exit' || (key === 'next' && step === 7)) {
+        const banner = fromHome && key === 'exit';
+        home();
+        if (banner) { app.showView('inicio'); document.getElementById('nextButton').focus({preventScroll:true}); }
+        else { app.nav.restore('course',root); }
+      } else if (key === 'prev' || key === 'next') {
+        record.step += key === 'next' ? 1 : -1;
+        app.session().remember(t);
+        render(t); app.nav.enter('roadmap',root,key === 'next' ? 1 : -1);
+      } else if (key === 'switch') {
+        record.alt = !record.alt; render(t); root.querySelector('[data-key=switch]').focus({preventScroll:true});
+      } else if (key === 'all-external') app.practiceTopic(t.id);
+      else if (key === 'challenge' || key.startsWith('practice-') || key.startsWith('external-')) {
+        app.nav.remember('lesson-lab',key);
+        openChallenge(key === 'challenge' ? task : practiceCatalog.exercises.get(key.slice(9)),t);
+      }
+      else if (key === 'grade' || key === 'predict') {
+        const ok = app.session().checkLesson(t,key);
+        if (ok) {
+          render(t);
+          root.querySelector('[data-key='+key+']').focus({preventScroll:true});
+          app.refreshHome();
+        } else {
+          report(root,key === 'grade' ? 'Elige la opción que cumple todas las condiciones. Puedes revisar el ejemplo anterior.' : 'Traza cada línea en orden y comprueba los espacios y las mayúsculas de tu salida.');
+        }
+      }
+    };
+  }
+  function openUnit(phase) {
+    const unit=academy.units.find(u=>u.phase===phase);
+    language=unit.language;
+    selected=academy.units.filter(u=>u.language===language).indexOf(unit);
+    home();
+  }
+  return {home, open, openUnit, evidence, setLanguage};
+}

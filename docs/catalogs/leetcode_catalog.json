@@ -1,0 +1,538 @@
+{
+  "catalogVersion": 1,
+  "source": "Lista original proporcionada por el usuario",
+  "metadataStatus": "Enlaces y agrupación aportados por el usuario; dificultad, disponibilidad y licencias no verificadas.",
+  "categories": [
+    {
+      "id": "warmup",
+      "name": "Calentamientos",
+      "playlistUrl": "https://leetcode.com/list/orjugrlj"
+    },
+    {
+      "id": "string",
+      "name": "String",
+      "playlistUrl": "https://leetcode.com/list/op58pw4i"
+    },
+    {
+      "id": "array",
+      "name": "Array",
+      "playlistUrl": "https://leetcode.com/list/op58c9sh"
+    },
+    {
+      "id": "matrix",
+      "name": "2D Array",
+      "playlistUrl": "https://leetcode.com/list/op58c9sh"
+    },
+    {
+      "id": "hash",
+      "name": "Hash Table",
+      "playlistUrl": "https://leetcode.com/list/op56h9tg"
+    }
+  ],
+  "activities": [
+    {
+      "id": "lc-001",
+      "order": 1,
+      "categoryId": "warmup",
+      "sourceSlug": "convert-the-temperature",
+      "title": "Convert The Temperature",
+      "url": "https://leetcode.com/problems/convert-the-temperature/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-002",
+      "order": 2,
+      "categoryId": "warmup",
+      "sourceSlug": "add-two-integers",
+      "title": "Add Two Integers",
+      "url": "https://leetcode.com/problems/add-two-integers/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-003",
+      "order": 3,
+      "categoryId": "warmup",
+      "sourceSlug": "smallest-even-multiple",
+      "title": "Smallest Even Multiple",
+      "url": "https://leetcode.com/problems/smallest-even-multiple/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-004",
+      "order": 4,
+      "categoryId": "warmup",
+      "sourceSlug": "final-value-of-variable-after-performing-operations",
+      "title": "Final Value Of Variable After Performing Operations",
+      "url": "https://leetcode.com/problems/final-value-of-variable-after-performing-operations/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-005",
+      "order": 5,
+      "categoryId": "warmup",
+      "sourceSlug": "count-of-matches-in-tournament",
+      "title": "Count Of Matches In Tournament",
+      "url": "https://leetcode.com/problems/count-of-matches-in-tournament/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-006",
+      "order": 6,
+      "categoryId": "warmup",
+      "sourceSlug": "number-of-common-factors",
+      "title": "Number Of Common Factors",
+      "url": "https://leetcode.com/problems/number-of-common-factors/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-007",
+      "order": 7,
+      "categoryId": "warmup",
+      "sourceSlug": "xor-operation-in-an-array",
+      "title": "Xor Operation In An Array",
+      "url": "https://leetcode.com/problems/xor-operation-in-an-array/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-008",
+      "order": 8,
+      "categoryId": "string",
+      "sourceSlug": "length-of-last-word",
+      "title": "Length Of Last Word",
+      "url": "https://leetcode.com/problems/length-of-last-word/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-009",
+      "order": 9,
+      "categoryId": "string",
+      "sourceSlug": "to-lower-case",
+      "title": "To Lower Case",
+      "url": "https://leetcode.com/problems/to-lower-case/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-010",
+      "order": 10,
+      "categoryId": "string",
+      "sourceSlug": "to-lower-case",
+      "title": "To Upper Case (variante local)",
+      "url": "https://leetcode.com/problems/to-lower-case/",
+      "variant": "Variante local: convertir a mayúsculas, lo contrario de To Lower Case.",
+      "sameSourceAs": "lc-009"
+    },
+    {
+      "id": "lc-011",
+      "order": 11,
+      "categoryId": "string",
+      "sourceSlug": "reverse-string",
+      "title": "Reverse String",
+      "url": "https://leetcode.com/problems/reverse-string/",
+      "variant": "No usar two-pointers.",
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-012",
+      "order": 12,
+      "categoryId": "string",
+      "sourceSlug": "valid-palindrome",
+      "title": "Valid Palindrome",
+      "url": "https://leetcode.com/problems/valid-palindrome/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-013",
+      "order": 13,
+      "categoryId": "string",
+      "sourceSlug": "count-vowel-substrings-of-a-string",
+      "title": "Count Vowel Substrings Of A String",
+      "url": "https://leetcode.com/problems/count-vowel-substrings-of-a-string/",
+      "variant": "No usar hashmap.",
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-014",
+      "order": 14,
+      "categoryId": "string",
+      "sourceSlug": "repeated-substring-pattern",
+      "title": "Repeated Substring Pattern",
+      "url": "https://leetcode.com/problems/repeated-substring-pattern/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-015",
+      "order": 15,
+      "categoryId": "string",
+      "sourceSlug": "defanging-an-ip-address",
+      "title": "Defanging An Ip Address",
+      "url": "https://leetcode.com/problems/defanging-an-ip-address/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-016",
+      "order": 16,
+      "categoryId": "string",
+      "sourceSlug": "determine-color-of-a-chessboard-square",
+      "title": "Determine Color Of A Chessboard Square",
+      "url": "https://leetcode.com/problems/determine-color-of-a-chessboard-square/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-017",
+      "order": 17,
+      "categoryId": "string",
+      "sourceSlug": "add-digits",
+      "title": "Add Digits",
+      "url": "https://leetcode.com/problems/add-digits/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-018",
+      "order": 18,
+      "categoryId": "string",
+      "sourceSlug": "jewels-and-stones",
+      "title": "Jewels And Stones",
+      "url": "https://leetcode.com/problems/jewels-and-stones/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-019",
+      "order": 19,
+      "categoryId": "string",
+      "sourceSlug": "roman-to-integer",
+      "title": "Roman To Integer",
+      "url": "https://leetcode.com/problems/roman-to-integer/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-020",
+      "order": 20,
+      "categoryId": "array",
+      "sourceSlug": "fizz-buzz",
+      "title": "Fizz Buzz",
+      "url": "https://leetcode.com/problems/fizz-buzz/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-021",
+      "order": 21,
+      "categoryId": "array",
+      "sourceSlug": "check-if-array-is-sorted-and-rotated",
+      "title": "Check If Array Is Sorted And Rotated",
+      "url": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-022",
+      "order": 22,
+      "categoryId": "array",
+      "sourceSlug": "sort-an-array",
+      "title": "Sort An Array",
+      "url": "https://leetcode.com/problems/sort-an-array/",
+      "variant": "Variante local: ignorar las instrucciones originales y usar una función integrada de ordenamiento.",
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-023",
+      "order": 23,
+      "categoryId": "array",
+      "sourceSlug": "check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence",
+      "title": "Check If A Word Occurs As A Prefix Of Any Word In A Sentence",
+      "url": "https://leetcode.com/problems/check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-024",
+      "order": 24,
+      "categoryId": "array",
+      "sourceSlug": "subtract-the-product-and-sum-of-digits-of-an-integer",
+      "title": "Subtract The Product And Sum Of Digits Of An Integer",
+      "url": "https://leetcode.com/problems/subtract-the-product-and-sum-of-digits-of-an-integer/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-025",
+      "order": 25,
+      "categoryId": "array",
+      "sourceSlug": "find-first-palindromic-string-in-the-array",
+      "title": "Find First Palindromic String In The Array",
+      "url": "https://leetcode.com/problems/find-first-palindromic-string-in-the-array/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-026",
+      "order": 26,
+      "categoryId": "array",
+      "sourceSlug": "running-sum-of-1d-array",
+      "title": "Running Sum Of 1D Array",
+      "url": "https://leetcode.com/problems/running-sum-of-1d-array/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-027",
+      "order": 27,
+      "categoryId": "array",
+      "sourceSlug": "merge-two-sorted-lists",
+      "title": "Merge Two Sorted Lists",
+      "url": "https://leetcode.com/problems/merge-two-sorted-lists/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-028",
+      "order": 28,
+      "categoryId": "array",
+      "sourceSlug": "find-greatest-common-divisor-of-array",
+      "title": "Find Greatest Common Divisor Of Array",
+      "url": "https://leetcode.com/problems/find-greatest-common-divisor-of-array/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-029",
+      "order": 29,
+      "categoryId": "array",
+      "sourceSlug": "maximum-number-of-words-found-in-sentences",
+      "title": "Maximum Number Of Words Found In Sentences",
+      "url": "https://leetcode.com/problems/maximum-number-of-words-found-in-sentences/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-030",
+      "order": 30,
+      "categoryId": "array",
+      "sourceSlug": "final-value-of-variable-after-performing-operations",
+      "title": "Final Value Of Variable After Performing Operations",
+      "url": "https://leetcode.com/problems/final-value-of-variable-after-performing-operations/",
+      "variant": null,
+      "sameSourceAs": "lc-004"
+    },
+    {
+      "id": "lc-031",
+      "order": 31,
+      "categoryId": "array",
+      "sourceSlug": "shuffle-the-array",
+      "title": "Shuffle The Array",
+      "url": "https://leetcode.com/problems/shuffle-the-array/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-032",
+      "order": 32,
+      "categoryId": "array",
+      "sourceSlug": "shuffle-string",
+      "title": "Shuffle String",
+      "url": "https://leetcode.com/problems/shuffle-string/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-033",
+      "order": 33,
+      "categoryId": "array",
+      "sourceSlug": "cells-in-a-range-on-an-excel-sheet",
+      "title": "Cells In A Range On An Excel Sheet",
+      "url": "https://leetcode.com/problems/cells-in-a-range-on-an-excel-sheet/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-034",
+      "order": 34,
+      "categoryId": "array",
+      "sourceSlug": "minimum-sum-of-four-digit-number-after-splitting-digits",
+      "title": "Minimum Sum Of Four Digit Number After Splitting Digits",
+      "url": "https://leetcode.com/problems/minimum-sum-of-four-digit-number-after-splitting-digits/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-035",
+      "order": 35,
+      "categoryId": "array",
+      "sourceSlug": "decompress-run-length-encoded-list",
+      "title": "Decompress Run Length Encoded List",
+      "url": "https://leetcode.com/problems/decompress-run-length-encoded-list/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-036",
+      "order": 36,
+      "categoryId": "matrix",
+      "sourceSlug": "richest-customer-wealth",
+      "title": "Richest Customer Wealth",
+      "url": "https://leetcode.com/problems/richest-customer-wealth/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-037",
+      "order": 37,
+      "categoryId": "matrix",
+      "sourceSlug": "flipping-an-image",
+      "title": "Flipping An Image",
+      "url": "https://leetcode.com/problems/flipping-an-image/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-038",
+      "order": 38,
+      "categoryId": "matrix",
+      "sourceSlug": "lucky-numbers-in-a-matrix",
+      "title": "Lucky Numbers In A Matrix",
+      "url": "https://leetcode.com/problems/lucky-numbers-in-a-matrix/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-039",
+      "order": 39,
+      "categoryId": "matrix",
+      "sourceSlug": "shift-2d-grid",
+      "title": "Shift 2D Grid",
+      "url": "https://leetcode.com/problems/shift-2d-grid/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-040",
+      "order": 40,
+      "categoryId": "matrix",
+      "sourceSlug": "available-captures-for-rook",
+      "title": "Available Captures For Rook",
+      "url": "https://leetcode.com/problems/available-captures-for-rook/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-041",
+      "order": 41,
+      "categoryId": "hash",
+      "sourceSlug": "jewels-and-stones",
+      "title": "Jewels And Stones",
+      "url": "https://leetcode.com/problems/jewels-and-stones/",
+      "variant": null,
+      "sameSourceAs": "lc-018"
+    },
+    {
+      "id": "lc-042",
+      "order": 42,
+      "categoryId": "hash",
+      "sourceSlug": "decode-the-message",
+      "title": "Decode The Message",
+      "url": "https://leetcode.com/problems/decode-the-message/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-043",
+      "order": 43,
+      "categoryId": "hash",
+      "sourceSlug": "unique-morse-code-words",
+      "title": "Unique Morse Code Words",
+      "url": "https://leetcode.com/problems/unique-morse-code-words/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-044",
+      "order": 44,
+      "categoryId": "hash",
+      "sourceSlug": "check-if-the-sentence-is-pangram",
+      "title": "Check If The Sentence Is Pangram",
+      "url": "https://leetcode.com/problems/check-if-the-sentence-is-pangram/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-045",
+      "order": 45,
+      "categoryId": "hash",
+      "sourceSlug": "first-letter-to-appear-twice",
+      "title": "First Letter To Appear Twice",
+      "url": "https://leetcode.com/problems/first-letter-to-appear-twice/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-046",
+      "order": 46,
+      "categoryId": "hash",
+      "sourceSlug": "sum-of-unique-elements",
+      "title": "Sum Of Unique Elements",
+      "url": "https://leetcode.com/problems/sum-of-unique-elements/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-047",
+      "order": 47,
+      "categoryId": "hash",
+      "sourceSlug": "merge-similar-items",
+      "title": "Merge Similar Items",
+      "url": "https://leetcode.com/problems/merge-similar-items/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-048",
+      "order": 48,
+      "categoryId": "hash",
+      "sourceSlug": "divide-array-into-equal-pairs",
+      "title": "Divide Array Into Equal Pairs",
+      "url": "https://leetcode.com/problems/divide-array-into-equal-pairs/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-049",
+      "order": 49,
+      "categoryId": "hash",
+      "sourceSlug": "destination-city",
+      "title": "Destination City",
+      "url": "https://leetcode.com/problems/destination-city/",
+      "variant": null,
+      "sameSourceAs": null
+    },
+    {
+      "id": "lc-050",
+      "order": 50,
+      "categoryId": "hash",
+      "sourceSlug": "number-of-good-pairs",
+      "title": "Number Of Good Pairs",
+      "url": "https://leetcode.com/problems/number-of-good-pairs/",
+      "variant": null,
+      "sameSourceAs": null
+    }
+  ],
+  "complementaryResources": [
+    "https://github.com/Compile-N-Run/Compile-N-Run",
+    "https://github.com/MaycolMD/LeetCode_Exercises"
+  ]
+}

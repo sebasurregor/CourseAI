@@ -10,3 +10,14 @@ dist/
 coverage/
 playwright-report/
 test-results/
+
+# Material de lectura e índices privados del propietario
+/Books-Collection-main/
+/.private-library/
+*.epub
+*.pdf
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+/backup/*.zip

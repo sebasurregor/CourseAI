@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 448" preserveAspectRatio="xMidYMid slice">
+<title>Rust · Taller en las colinas</title><defs><linearGradient id="sky" x2=".8" y2="1"><stop stop-color="#f6e6d6"/><stop offset="1" stop-color="#fff1d8"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h1200v448H0z"/>
+<circle cx="910" cy="78" r="34" fill="#f6d09f"/><path fill="#d8bca6" d="M0 236 152 126l77 51 126-54 131 74 130-65 78 25 135-89 134 94 98-49 139 65v270H0z"/>
+<path fill="#c19478" d="M0 253q220-89 417-11t340-11 443-64v281H0z"/>
+<path fill="#e2c3a0" d="M675 302v-94l112-56 91 56v94z"/><path fill="#886b5f" d="m662 207 124-68 104 66-9 11-95-60-116 62z"/>
+<path fill="#a88069" d="M717 302v-62h37v62zm76-91h31v30h-31z"/><g transform="translate(889 283)" fill="none" stroke="#765f53" stroke-width="9"><circle r="48"/><circle r="8" fill="#765f53"/><path d="M-48 0h96M0-48v96m-34-82 68 68m0-68-68 68"/></g>
+<path fill="#9fb7b2" d="M0 448q342-119 587-111t613-48v159z"/><path fill="#a78369" d="M412 448q195-61 345-59t443-66v125z"/>
+
+</svg>

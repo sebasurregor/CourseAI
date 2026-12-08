@@ -1,9 +1,10 @@
 (function () {
   'use strict';
 
+  const catalog = typeof module !== 'undefined' && module.exports ? require('./practice-catalog.js') : practiceCatalog;
   const constants = Object.freeze({
     STORAGE_KEY: 'miRoadmapProgramacionV1',
-    SCHEMA_VERSION: 2,
+    SCHEMA_VERSION: 3,
     SUPPORTED_LANGUAGES: Object.freeze(['python', 'javascript', 'go', 'rust']),
     GOALS: Object.freeze(['fundamentos', 'materias_universitarias', 'ejercicios_sin_tutoriales',
       'proyecto_de_portafolio', 'explorar_especializaciones']),
@@ -20,6 +21,7 @@
   function createDefaultState() {
     return {
       schemaVersion: SCHEMA_VERSION, checks: {}, quizPassed: {}, quizScores: {}, diagnosis: {}, notes: '',
+      lessons: {}, drafts: {}, externalPractice: {}, diagnosticAnswers: {},
       profile: {
         status: 'not_started', updatedAt: null, declaredLevel: null, languages: [],
         priorityLanguages: [], goals: [], goalsStatus: 'undecided', weeklyAvailability: null,
@@ -125,17 +127,58 @@
     }
   }
 
+  function validateLearning(input) {
+    for (const id of keysOf(input.lessons,'lessons')) {
+      const topic = catalog.course.topics.find(t => t.id === id);
+      const lesson = input.lessons[id];
+      requireValue(topic,'lessons.id');
+      exactFields(lesson,['lastActivity','visited','updatedAt','evidence','choice','prediction'],'lessons');
+      uniqueChoices(lesson.visited,catalog.activities,catalog.activities.length,'lessons.visited');
+      requireValue(lesson.visited.includes(lesson.lastActivity) && lesson.updatedAt !== null && timestamp(lesson.updatedAt),'lessons.lastActivity');
+      uniqueChoices(lesson.evidence,['comprehension','prediction'],2,'lessons.evidence');
+      requireValue(lesson.evidence.every(key => lesson.visited.includes(key)),'lessons.evidence');
+      requireValue(lesson.choice === null || topic.options.includes(lesson.choice),'lessons.choice');
+      requireValue(typeof lesson.prediction === 'string','lessons.prediction');
+    }
+    for (const id of keysOf(input.drafts,'drafts')) {
+      const p = catalog.exercises.get(id);
+      requireValue(p,'drafts.id');
+      for (const lang of keysOf(input.drafts[id],'drafts.languages')) {
+        requireValue(catalog.languagesFor(p).includes(lang),'drafts.language');
+        const draft = input.drafts[id][lang];
+        exactFields(draft,['code','manualCases'],'drafts');
+        requireValue(typeof draft.code === 'string','drafts.code');
+        for (const key of keysOf(draft.manualCases,'manualCases')) {
+          const pair = p.cases.find(c => catalog.caseId(c) === key);
+          const result = draft.manualCases[key];
+          exactFields(result,['output','matches'],'manualCases');
+          requireValue(pair && typeof result.output === 'string' && typeof result.matches === 'boolean','manualCases');
+          requireValue(!result.matches || (catalog.matchesOutput(p,pair[1],result.output) && draft.code.trim() &&
+            draft.code.trim() !== catalog.starterFor(p,lang).trim()),'manualCases.matches');
+        }
+      }
+    }
+    validateMap(input.externalPractice,'externalPractice',id => catalog.external.some(p => p.id === id),
+      value => typeof value === 'string' && value !== 'new' && Object.hasOwn(catalog.statuses,value));
+    for (const id of keysOf(input.diagnosticAnswers,'diagnosticAnswers')) {
+      const q = catalog.course.diagnostic.find(item => item.id === id);
+      requireValue(q && q.options.includes(input.diagnosticAnswers[id]),'diagnosticAnswers');
+    }
+  }
+
   function validateImportPayload(input) {
     const keys = keysOf(input, 'respaldo');
     const versioned = keys.includes('schemaVersion');
     const version = versioned ? input.schemaVersion : 1;
-    if (version !== 1 && version !== SCHEMA_VERSION) {
+    if (![1, 2, SCHEMA_VERSION].includes(version)) {
       const error = new Error('La versión de este respaldo es incompatible.');
       error.reason = 'version';
       throw error;
     }
     const fields = versioned ? [...legacyFields, 'schemaVersion'] : legacyFields;
-    exactFields(input, version === SCHEMA_VERSION ? [...fields, 'profile', 'competencyAssessment'] : fields, 'respaldo');
+    if (version >= 2) fields.push('profile','competencyAssessment');
+    if (version === 3) fields.push('lessons','drafts','externalPractice','diagnosticAnswers');
+    exactFields(input, fields, 'respaldo');
     const bool = value => typeof value === 'boolean';
     const phaseId = key => /^[0-7]$/.test(key);
     validateMap(input.checks, 'checks', checkKey, bool);
@@ -149,10 +192,11 @@
     }
     validateMap(input.diagnosis, 'diagnosis', key => /^(?:\d|1[01])$/.test(key), value => ['', 'si', 'medio', 'no'].includes(value));
     requireValue(typeof input.notes === 'string', 'notes');
-    if (version === SCHEMA_VERSION) {
+    if (version >= 2) {
       validateProfile(input.profile);
       validateAssessment(input.competencyAssessment);
     }
+    if (version === 3) validateLearning(input);
     return true;
   }
 

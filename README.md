@@ -2,7 +2,11 @@
 
 > **Inicio de sesión actualizado:** para cuentas Google personales utiliza Google Antigravity, no el antiguo inicio de sesión personal de Gemini CLI. Consulta primero `MIGRACION_ANTIGRAVITY.md` o `CONFIGURACION_WINDOWS.md`.
 
-Aplicación web estática en español para organizar el aprendizaje de programación. Incluye roadmap por fases, diagnóstico, preguntas de comprobación, plan semanal, ejercicios, biblioteca de recursos y seguimiento del progreso.
+Plataforma estática en español con cinco vistas educativas y acceso a Perfil. En **Aprender** puedes recorrer cuatro lecciones de Python y explorar ocho unidades con sus objetivos semanales. **Laboratorio** ofrece ejercicios para resolver localmente, **Diagnóstico** se adapta a tus respuestas y contrasta comprensión con autopercepción, y **Biblioteca** filtra los recursos por categoría, lenguaje y tema.
+
+Cada unidad tiene un mundo ilustrado con ocho estaciones. Inicio recorre 50 paisajes automáticamente. En el mapa puedes desplegar el selector para cambiar de lenguaje. Para iniciar el diagnóstico, finaliza tu perfil y elige «Empezar diagnóstico». En Perfil eliges cómo se mueven las animaciones (Automático, Siempre o Desactivadas), consultas tus insignias y ajustas tus preferencias académicas. Las cuentas en la nube están pendientes de activar. Los talleres separan enunciado, programación y evaluación: el editor queda arriba, la terminal debajo y las pistas se abren con la bombilla. Los casos locales ejecutan Python; los retos externos conservan su seguimiento declarado.
+
+El [inventario bibliográfico y la propuesta FTS5](docs/catalogs/KNOWLEDGE_LIBRARY.md) corresponden a la colección local del propietario.
 
 ## 1. Estructura
 
@@ -11,10 +15,17 @@ Mi_Roadmap_Gemini_Ready/
 ├── index.html                           # Estructura y contenido de la interfaz
 ├── assets/
 │   ├── css/
-│   │   └── styles.css                   # Diseño visual y responsive
+│   │   ├── styles.css                   # Estilos base y vistas de estudio
+│   │   ├── studio.css                   # Aprender, Laboratorio, Diagnóstico y Biblioteca
+│   │   └── design.css                   # Tokens, navegación, Inicio y perfil
+│   ├── img/relieve.svg                  # Ilustración de la siguiente actividad
 │   └── js/
 │       ├── storage.js                   # Esquema, migración y acceso al progreso local
 │       ├── profile.js                   # Asistente y revisión del perfil académico
+│       ├── curriculum.js, problems.js   # Lecciones, preguntas y ejercicios originales
+│       ├── study-session.js             # Evidencias y borradores de aprendizaje v3
+│       ├── studio-navigation.js          # Transiciones, foco y posición de lectura
+│       ├── studio.js y módulos de vista # Integración y renderizado de los talleres
 │       └── app.js                       # Datos, navegación, preguntas y progreso
 ├── tests/storage.test.js                # Pruebas con almacenamiento simulado
 ├── tests/profile.test.js                # Flujo del perfil y conservación del progreso
@@ -87,14 +98,24 @@ Este proyecto está configurado para trabajarse con **Google Antigravity** (exte
 
 ## 4. Dónde modificar cada cosa
 
-- Cambiar colores, espaciados, tarjetas y diseño adaptable: `assets/css/styles.css`.
-- Cambiar fases, temas, criterios, preguntas, ejercicios, libros, cursos y enlaces: `assets/js/app.js`.
+- Para ajustar Inicio, navegación y perfil, consulta el [sistema visual](docs/design/DESIGN_SYSTEM.md) y edita los tokens en `assets/css/soft-light.css`. Para las vistas de aprendizaje, edita `assets/css/studio.css`.
+- Cambiar fases, temas, criterios, preguntas, ejercicios, libros, cursos y enlaces: `assets/js/heritage.js`.
 - Cambiar la estructura de la página, menús o contenedores: `index.html`.
 - Consultar la versión autónoma original: `backup/roadmap_original_autonomo.html`.
 
-En `assets/js/app.js`, busca las constantes y arreglos principales como `phases`, `weeks`, `exercises`, `books`, `platforms`, `skillshare`, `languages` y `specializations`.
+En `assets/js/heritage.js`, busca las constantes y arreglos principales como `phases`, `weeks`, `exercises`, `books`, `platforms`, `skillshare`, `languages` y `specializations`.
+
+Las lecciones nuevas viven en `assets/js/curriculum.js` y los problemas en `assets/js/problems.js`. El Laboratorio ejecuta los ejercicios originales con Pyodide 0.27.7 servido desde el proyecto mediante HTTP. Cada ejecución usa un Worker nuevo en un iframe de origen opaco con conexiones bloqueadas. El límite del programa es de 4 segundos y 16 KiB de salida. Bajo `file://` puedes editar y comparar manualmente. Completar una lección requiere revisar sus actividades, declarar la lectura, responder y predecir correctamente y superar los casos del reto en Python.
+
+El Laboratorio incluye 50 actividades de LeetCode agrupadas en cinco categorías y 12 ejercicios originales. Los filtros actúan sobre el catálogo completo y cada página muestra hasta seis resultados. Cada ficha enlaza su problema y playlist. La dificultad publicada en LeetCode y el nivel pedagógico del taller aparecen por separado. Los borradores de Python y JavaScript son plantillas locales.
+
+La selección y el orden proceden de [leetcode_catalog.json](docs/catalogs/leetcode_catalog.json). Si se actualiza, regenera la proyección compatible con `file://` mediante `node tools/sync-leetcode.cjs`. El material didáctico propio está en `assets/js/leetcode-guides.js`. Las variantes comparten la fuente y tienen progreso independiente.
+
+La Biblioteca y las lecciones enlazan los repositorios complementarios. En la raíz y el README consultados de ambos no se identificó una licencia explícita para reutilizar su contenido. La aplicación utiliza atribución y enlaces. [Compile N Run](https://github.com/Compile-N-Run/Compile-N-Run) · [LeetCode Exercises de MaycolMD](https://github.com/MaycolMD/LeetCode_Exercises)
 
 ## 5. Cómo se guarda el avance
+
+Los respaldos v3 incluyen las lecciones visitadas y su última actividad, las evidencias de comprensión, las respuestas del diagnóstico, los borradores separados por actividad y lenguaje, los casos manuales y el estado de práctica declarado. Visitar un paso permite retomarlo. Las ejecuciones verificadas, las lecturas y los cursos declarados se cuentan en memoria durante la sesión. El respaldo v3 conserva su formato.
 
 El proyecto utiliza `localStorage` del navegador con la clave:
 
@@ -102,15 +123,15 @@ El proyecto utiliza `localStorage` del navegador con la clave:
 miRoadmapProgramacionV1
 ```
 
-El avance se guarda en el navegador y perfil donde se utiliza. No se sincroniza automáticamente entre equipos ni entre navegadores. Usa los botones **Exportar** e **Importar** de la aplicación para crear y restaurar una copia JSON de tu progreso.
+El avance se guarda en el navegador y perfil donde se utiliza. No se sincroniza automáticamente entre equipos ni entre navegadores. Abre **Respaldos** y elige **Exportar avance** o **Importar respaldo** para crear o restaurar una copia JSON de tu progreso.
 
-El esquema v2 conserva `checks`, `quizPassed`, `quizScores`, `diagnosis` y el texto de `notes`. Añade `schemaVersion: 2`, un perfil vacío y una evaluación de competencias vacía. Al abrir un progreso v1 válido, la aplicación lo migra en memoria y escribe v2 en el siguiente guardado. **Exportar** descarga el avance actual de la sesión, incluso si el último guardado falló.
+La carga conserva los campos históricos de v1 y v2 y migra en memoria. Los mapas nuevos de v3 comienzan vacíos. La primera escritura se hace al guardar una acción del estudiante. **Exportar** descarga el avance actual de la sesión, incluso si el último guardado falló.
 
-**Importar** acepta respaldos completos v1 (sin versión o con versión 1) y v2, incluido JSON con una marca UTF-8 inicial (BOM). Cada quiz intentado debe tener puntuación y aprobación concordantes, como los guardaba v1. Un archivo inválido se rechaza antes de pedir confirmación. Si el avance guardado resulta ilegible o incompatible, la copia original queda protegida hasta que confirmes su reemplazo o reinicio.
+**Importar** acepta respaldos completos v1 (sin versión o con versión 1), v2 y v3, incluido JSON con una marca UTF-8 inicial (BOM). Cada quiz intentado debe tener puntuación y aprobación concordantes, como los guardaba v1. Un archivo inválido se rechaza antes de pedir confirmación. Si el avance guardado resulta ilegible o incompatible, la copia original queda protegida hasta que confirmes su reemplazo o reinicio.
 
 Si dos pestañas comparten el avance, **Importar** y **Reiniciar** comprueban la copia antes de pedir confirmación y vuelven a leerla antes de escribir o borrar. Si cambió durante la confirmación, la operación se cancela y debes revisar la copia otra vez. La última lectura y la escritura son operaciones separadas en `localStorage`. Si ves un aviso de conflicto o de fallo de guardado, usa **Exportar antes de recargar o cerrar** para conservar los cambios que solo están en memoria. Si falla la descarga, mantén abierta la pestaña para reintentar.
 
-La compatibilidad con v1 es hacia delante. El importador antiguo solo copia los cinco campos originales y pierde los campos nuevos al restaurar un respaldo v2. Conserva una exportación v2 antes de usar una copia antigua. En `file://`, el acceso al almacenamiento depende del navegador. Si cambias de archivo, dirección o puerto, usa exportación e importación para trasladar el avance.
+La compatibilidad con v1 es hacia delante. El importador antiguo solo copia los cinco campos originales y pierde los campos nuevos al restaurar un respaldo v2. Conserva una exportación v3 antes de usar una copia antigua. En `file://`, el acceso al almacenamiento depende del navegador. Si cambias de archivo, dirección o puerto, usa exportación e importación para trasladar el avance.
 
 Para futuras integraciones, consulta `window.RoadmapApp.storage.constants`. El objeto y sus listas son de solo lectura. El perfil admite hasta dos de los cinco objetivos de `GOALS` y requiere nivel declarado para marcarlo como completado. La duración opcional se guarda en minutos como `30`, `45`, `60`, `75` o `null`, con 45 y 60 como opciones independientes. En esta iteración las respuestas de competencias se validan por su estructura y conservan sus identificadores hasta que exista el banco versionado.
 
@@ -118,7 +139,7 @@ Para futuras integraciones, consulta `window.RoadmapApp.storage.constants`. El o
 
 En **Inicio → Mi perfil académico**, puedes configurar u omitir el perfil. Los cuatro pasos recogen el nivel que declaras, tus lenguajes y prioridades, hasta dos objetivos y tu disponibilidad. Elegir un lenguaje deja su experiencia en «No estoy seguro» hasta que indiques otra opción. Las prioridades y los tiempos pueden quedar sin definir.
 
-Las respuestas se guardan al elegirlas. **Continuar más tarde** cierra el asistente. Al reabrirlo, retoma el primer bloque sin responder o muestra la revisión si todos tienen respuesta. Los bloques opcionales pueden seguir vacíos. Solo se guarda el perfil, sin registrar el número de paso.
+Las respuestas se guardan al elegirlas. **Más opciones → Continuar más tarde** cierra el asistente. Al reabrirlo, retoma el primer bloque sin responder o muestra la revisión si todos tienen respuesta. Los bloques opcionales pueden seguir vacíos. Solo se guarda el perfil, sin registrar el número de paso.
 
 En la revisión, **Editar** abre el bloque elegido y **Revisar perfil** vuelve al resumen. **Finalizar perfil** requiere nivel declarado. Después puedes consultar y editar el perfil desde el mismo punto de Inicio. Si cambias una respuesta, vuelve a quedar como borrador hasta que finalices otra vez. El perfil describe tus preferencias y tu experiencia declarada. La evaluación de competencias es independiente.
 
@@ -127,7 +148,7 @@ En la revisión, **Editar** abre el bloque elegido y **Revisar perfil** vuelve a
 Desde la raíz, ejecuta la suite con el comando siguiente. Se verificó con Node.js v25.6.1 y su ejecutor integrado de pruebas.
 
 ```powershell
-node --test tests/storage.test.js tests/profile.test.js
+node --test tests/*.test.js
 ```
 
 La suite usa datos sintéticos y un almacenamiento en memoria. Para probar la interfaz, abre la aplicación en un perfil de navegador de prueba, marca una actividad, escribe una nota, recarga y comprueba que ambas persisten. Exporta el JSON, confirma un reinicio e importa la copia para verificar la restauración.
