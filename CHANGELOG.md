@@ -1,5 +1,9 @@
 # Changelog
 
+## Perfil · Bienvenida guiada
+
+- El asistente del perfil académico adopta el formato de bienvenida: barra de progreso con paso actual, botón para volver, «Continuar más tarde», la mascota de la cima formulando cada pregunta en un globo de diálogo y opciones en tarjetas amplias. Se conservan los pasos, las validaciones y el guardado v3.
+
 ## Experiencia guiada · Diagnóstico adaptativo, taller tipo editor y cuenta
 
 - Movimiento con tres niveles en Perfil (Automático, Siempre, Desactivadas). Si el sistema pide reducir el movimiento, Automático mantiene fundidos suaves y «Siempre» activa todas las animaciones.

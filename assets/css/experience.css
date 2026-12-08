@@ -341,3 +341,38 @@ html[data-motion=full] .account-submit:active,html[data-motion=full] .pw-toggle:
   .segmented label {padding:6px 4px;font-size:12.5px;text-align:center;white-space:normal}
   .segmented label:has(input:checked)::before {margin-right:3px}
 }
+
+/* ---------- Perfil académico: bienvenida guiada ---------- */
+.onb-top {display:flex;align-items:center;gap:12px;margin:0 0 22px}
+.onb-bar {flex:1;min-width:80px;height:12px;border-radius:99px;background:#e6eaef;overflow:hidden}
+.onb-bar i {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5fbf7a,#2f9e5b);transition:width 400ms ease-out}
+.onb-count {font-size:13px;color:var(--secondary);white-space:nowrap}
+.onb-later {min-height:36px;padding:6px 4px;border:0;background:none;color:var(--accent);font:600 13px var(--font-ui);cursor:pointer}
+.onb-later:focus-visible {outline:3px solid #0066c5;outline-offset:2px;border-radius:6px}
+.onb-guide {display:flex;align-items:flex-end;gap:18px;margin:0 0 6px}
+.onb-mascot .mascot {width:112px;height:102px}
+html[data-motion=full] .onb-mascot .mascot {animation:mascot-float 3.2s ease-in-out infinite alternate}
+.onb-bubble {position:relative;flex:1;max-width:62ch;margin-bottom:26px;padding:16px 20px;border-radius:20px;background:#f1f6fb;border:1px solid #d4e4f2}
+.onb-bubble::before {content:"";position:absolute;left:-8px;bottom:22px;width:14px;height:14px;background:inherit;border-left:1px solid #d4e4f2;border-bottom:1px solid #d4e4f2;transform:rotate(45deg)}
+.onb-greeting {display:block;font-size:13px;font-weight:600;color:var(--accent)}
+.profile-open .onb-bubble #profileHeading {margin:4px 0 6px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;line-height:1.2}
+.profile-open .onb-bubble .profile-hint {margin:0;color:#3d4652;font-size:14px}
+.profile-open .profile-choice {min-height:72px;padding:16px 18px;border:1.5px solid var(--edge);border-radius:16px;background:#fff;cursor:pointer;transition:border-color 150ms,background-color 150ms}
+.profile-open .profile-choice:hover {border-color:#9cc3e8}
+.profile-open .profile-choice strong {font-size:15px}
+.profile-open .profile-choice:has(input:checked) {background:#eef6ff;border-color:#4a8fd0;box-shadow:inset 0 0 0 1px #4a8fd0}
+.profile-open .profile-choice input {width:18px;height:18px}
+html[data-motion=full] .profile-open .profile-choice:active {scale:.97;transition:scale 150ms ease-out}
+.profile-open .profile-actions .btn.primary {margin-left:auto;min-width:160px}
+.profile-open .profile-options {margin-left:0}
+@media (max-width:640px) {
+  .onb-top {flex-wrap:wrap}
+  .onb-bar {order:3;flex-basis:100%}
+  .onb-later {margin-left:auto}
+  .onb-guide {align-items:flex-start;gap:10px}
+  .onb-mascot .mascot {width:64px;height:60px}
+  .onb-bubble {margin-bottom:16px;padding:14px 16px}
+  .onb-bubble::before {bottom:auto;top:22px}
+  .profile-open .profile-actions .btn.primary {margin-left:0;flex:1}
+}
+.profile-open .visual-prefs {display:none}

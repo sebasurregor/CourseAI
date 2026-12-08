@@ -22,6 +22,7 @@
   const topics = ['Nivel declarado', 'Lenguajes', 'Objetivos', 'Disponibilidad'];
   const titles = ['¿Cómo describes tu nivel actual?', '¿Qué lenguajes quieres practicar?',
     '¿Qué te gustaría conseguir?', '¿Cuánto tiempo quieres dedicar?'];
+  const greetings = ['¡Hola! Empecemos por conocerte.', 'Ahora, tus lenguajes.', 'Hablemos de tus metas.', 'Último paso.'];
   const hints = ['Elige la descripción que más se parece a tu experiencia. Puedes decidirlo al final.',
     'Selecciona los que te interesan. Puedes dejar su experiencia o prioridad sin definir.',
     'Elige hasta dos objetivos. Puedes dejar la selección vacía y decidirlo después.',
@@ -106,6 +107,16 @@
     if (className) item.className = className;
     if (text !== undefined) item.textContent = text;
     return item;
+  }
+
+  function icon(path) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', path);
+    svg.append(line);
+    return svg;
   }
 
   function button(action, label, primary = false) {
@@ -261,18 +272,39 @@
         fragment.append(title, summary(p), actions);
       } else {
         const editing = step <= 4;
-        const meta = element('div', 'profile-meta');
-        meta.append(element('span', '', 'Mi perfil académico'), element('span', '', editing ? 'Paso ' + step + ' de 4' : done ? 'Completado' : 'Revisión'));
-        fragment.append(meta);
-        if (editing) {
-          const track = element('div', 'profile-track');
-          track.setAttribute('aria-hidden', 'true');
-          for (let i = 1; i <= 4; i++) track.append(element('span', i <= step ? 'filled' : ''));
-          fragment.append(track);
+        // Barra superior: volver, progreso, paso actual y salida para continuar más tarde.
+        const top = element('div', 'onb-top');
+        const back = button(done && !editing ? 'close' : 'back', '');
+        back.className = 'icon-btn';
+        back.setAttribute('aria-label', done && !editing ? 'Volver a mi perfil' : 'Paso anterior');
+        back.append(icon('M15 5l-7 7 7 7'));
+        const bar = element('div', 'onb-bar');
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-label', 'Progreso del perfil académico');
+        bar.setAttribute('aria-valuemin', '0');
+        bar.setAttribute('aria-valuemax', '4');
+        bar.setAttribute('aria-valuenow', String(editing ? step - 1 : 4));
+        const fill = element('i');
+        fill.style.width = (editing ? (step - 1) / 4 * 100 + 6 : 100) + '%';
+        bar.append(fill);
+        top.append(back, bar, element('span', 'onb-count', editing ? 'Paso ' + step + ' de 4' : done ? 'Completado' : 'Revisión'));
+        if (!done) {
+          const later = button('close', 'Continuar más tarde');
+          later.className = 'onb-later';
+          top.append(later);
         }
+        fragment.append(top);
         title.textContent = editing ? titles[step - 1] : done ? 'Tu perfil académico' : 'Revisa tu perfil';
         const hint = editing ? hints[step - 1] : 'Estas respuestas describen cómo te ves y qué quieres estudiar. El diagnóstico de competencias será independiente.';
-        fragment.append(title, element('p', 'profile-hint', hint));
+        // La guía formula la pregunta dentro de un globo de diálogo (SVG estático, sin datos del estudiante).
+        const guide = element('div', 'onb-guide');
+        const mascot = element('span', 'onb-mascot');
+        mascot.setAttribute('aria-hidden', 'true');
+        if (typeof guideMascot === 'function') mascot.innerHTML = guideMascot('happy');
+        const bubble = element('div', 'onb-bubble');
+        bubble.append(element('span', 'onb-greeting', editing ? greetings[step - 1] : done ? '¡Perfil listo!' : 'Casi terminamos'), title, element('p', 'profile-hint', hint));
+        guide.append(mascot, bubble);
+        fragment.append(guide);
         if (error) {
           const message = element('p', 'profile-error', error);
           message.id = 'profileError';
@@ -284,11 +316,9 @@
           actions.append(button('close', 'Volver a mi perfil'));
         } else {
           const nextLabel = step === 4 || editingFromReview ? 'Revisar perfil' : 'Continuar';
-          actions.append(button(editing ? 'next' : 'finish', editing ? nextLabel : 'Finalizar perfil', true));
-          actions.append(button('back', 'Anterior'));
           const secondary = element('details', 'profile-options');
-          secondary.append(element('summary', '', 'Más opciones'), button('close', 'Continuar más tarde'), button('skip', 'Omitir perfil'));
-          actions.append(secondary);
+          secondary.append(element('summary', '', 'Más opciones'), button('back', 'Paso anterior'), button('skip', 'Omitir perfil'));
+          actions.append(secondary, button(editing ? 'next' : 'finish', editing ? nextLabel + ' →' : 'Finalizar perfil', true));
         }
         fragment.append(actions);
         if (done && !editing) {
