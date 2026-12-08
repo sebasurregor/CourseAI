@@ -16,3 +16,5 @@ description: Diseña y revisa experiencias de aprendizaje para estudiantes princ
 - Usa indicadores reales y explica cómo se calculan.
 - Evita presión, vergüenza, rachas punitivas y recompensas que distraigan del aprendizaje.
 - Mantén siempre visible la siguiente acción concreta sin ocultar que existe una ruta completa.
+
+- Para diseñar una pantalla o un flujo de aprendizaje, aplica las [reglas de interacción](../../../docs/design/UI_UX_RULES.md) y el [sistema visual](../../../docs/design/DESIGN_SYSTEM.md).

@@ -27,6 +27,8 @@ Lee y respeta `GEMINI.md`, `PROJECT_CONTEXT.md`, `GEMINI_PROMPT.md`, `README.md`
 
 ## Experiencia educativa y skills
 
+Al diseñar o revisar interfaces, aplica las [reglas de interfaz y movimiento](docs/design/UI_UX_RULES.md) y utiliza los [tokens y patrones visuales](docs/design/DESIGN_SYSTEM.md).
+
 - Mantén la interfaz en español, moderna, accesible y adaptable a móvil y escritorio. Presenta la información en pasos breves y progresivos para evitar la saturación visual y los bloques extensos de texto.
 - Distingue la autopercepción, la comprensión demostrada y la práctica autónoma. Favorece la resolución independiente con pistas graduales. Evita la gamificación punitiva.
 - Utiliza las skills pertinentes de `.agents/skills/`: `roadmap-maintainer` para mantenimiento, `learning-experience-designer` para diseño pedagógico y `frontend-quality-review` para revisión de interfaz y regresiones. Conserva las copias de compatibilidad de `.gemini/skills/`.

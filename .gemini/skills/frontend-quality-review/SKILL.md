@@ -17,3 +17,5 @@ description: Revisa la calidad de la interfaz de Mi Roadmap de Programación. Ú
 
 ## Informe
 Ordena los hallazgos por severidad. Para cada uno indica archivo/línea, impacto, cómo reproducir y solución mínima. Diferencia defectos comprobados de sugerencias. No declares cumplimiento WCAG o pruebas pasadas sin evidencia.
+
+- Verifica la interfaz en escritorio y móvil con las [reglas de interacción y su comprobación de entrega](../../../docs/design/UI_UX_RULES.md) y los [tokens del sistema visual](../../../docs/design/DESIGN_SYSTEM.md).
