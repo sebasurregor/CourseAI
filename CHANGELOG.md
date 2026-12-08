@@ -9,6 +9,7 @@
 - **Tutor IA con Ollama**, desactivado por defecto: seis modos de ayuda para cuando no recuerdas algo de una lección, «Revisar con IA» en la evaluación del Laboratorio con pistas graduales sin dar la solución, aviso de que la IA puede equivocarse y conversaciones sin guardar. Solo responde a este equipo. Paso a paso en [CUENTAS_Y_OLLAMA.md](docs/CUENTAS_Y_OLLAMA.md).
 - **Biblioteca personal.** `npm run library:index` crea un índice SQLite FTS5 privado fuera del repositorio con los 174 libros de la colección, leídos en modo de solo lectura. Las lecciones añaden «Profundiza con tus libros» con libro, capítulo, página y qué mirar, y la Biblioteca muestra «Tu colección». El tutor cita páginas sin reproducir capítulos.
 - **Rutas de JavaScript y SQL** con cuatro lecciones interactivas cada una, como las de Python, y 32 ejercicios nuevos con casos de prueba. JavaScript se ejecuta en un Worker aislado (sin red ni `eval`) con errores explicados en español. SQL se ejecuta en el servidor con SQLite en memoria, sin ATTACH ni PRAGMA y con un límite de 3 segundos. SQL Cookbook se suma a la Biblioteca. Dos insignias nuevas: «Costa explorada» e «Islas conectadas».
+- **Arranque seguro:** `npm start` reserva el puerto antes de abrir la base de datos. Si la academia ya está abierta en otra terminal, avisa en español y termina sin tocar la carpeta de datos que usa la otra instancia.
 - **Alineación revisada** en 7 vistas a 4 anchuras: portadas con monograma, selector segmentado en rejilla y migas de pan que no se parten en móvil.
 
 ## Perfil · Bienvenida guiada
