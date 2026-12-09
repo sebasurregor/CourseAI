@@ -38,6 +38,11 @@ export function loadConfig(env = process.env) {
       url: (env.OLLAMA_URL || 'http://127.0.0.1:11434').replace(/\/$/, ''),
       model: env.OLLAMA_MODEL || 'qwen2.5-coder:7b',
       timeoutMs: number(env.OLLAMA_TIMEOUT_MS, 120000),
+      // Tiempo que el modelo sigue en memoria tras usarse: evita la carga en frío (unos 5 s).
+      keepAlive: /^(-1|0|\d{1,5}[smh]?)$/.test(env.AI_KEEP_ALIVE || '') ? env.AI_KEEP_ALIVE : '30m',
+      // Peticiones simultáneas al modelo (igual que OLLAMA_NUM_PARALLEL) y cola máxima antes de responder 503.
+      concurrency: Math.min(8, Math.max(1, Math.trunc(number(env.AI_CONCURRENCY, 2)))),
+      maxQueue: Math.min(100, Math.max(0, Math.trunc(number(env.AI_MAX_QUEUE, 8)))),
       allowRemote: flag(env.AI_ALLOW_REMOTE, false)
     },
     library: {
@@ -45,6 +50,12 @@ export function loadConfig(env = process.env) {
     },
     sql: {
       enabled: flag(env.SQL_RUNNER, true)
+    },
+    // Análisis estático del Reviewer (Python ast; Ruff solo si ya está instalado y se indica su ruta).
+    analysis: {
+      enabled: flag(env.STATIC_ANALYSIS, true),
+      python: env.PYTHON_PATH || null,
+      ruff: env.RUFF_PATH || null
     }
   };
 }

@@ -30,8 +30,11 @@ function createCourse(root, app, openChallenge) {
     for (const source of depth.sources) {
       const item = node('li');
       const head = node('p', 'depth-book');
-      head.append(node('strong', '', source.title), node('span', '', ' · ' + source.author));
-      item.append(head, node('p', 'depth-where', source.where + ' · pág. ' + source.page + ' del PDF'), node('p', 'depth-focus', 'Qué mirar: ' + source.focus));
+      head.append(node('strong', '', source.title), node('span', '', ' · ' + source.author + (source.edition ? ' · ' + source.edition : '')));
+      const place = source.unit === 'sección' ? 'sección ' + source.page + ' del cuaderno'
+        : source.printed ? 'pág. ' + source.printed + ' (PDF ' + source.page + ')' : 'pág. ' + source.page + ' del PDF';
+      item.append(head, node('p', 'depth-where', source.where + ' · ' + place), node('p', 'depth-focus', 'Qué mirar: ' + source.focus));
+      if (source.license || source.id) item.append(node('p', 'depth-id', [source.license, source.id ? 'Fuente ' + source.id : ''].filter(Boolean).join(' · ')));
       sources.append(item);
     }
     const question = node('p', 'depth-question');
@@ -51,7 +54,8 @@ function createCourse(root, app, openChallenge) {
         const list = node('ul', 'depth-hits');
         for (const hit of items.slice(0, 4)) {
           const row = node('li');
-          row.append(node('strong', '', hit.titulo), node('span', 'depth-where', (hit.capitulo ? hit.capitulo + ' · ' : '') + 'pág. ' + hit.pagina), node('p', '', hit.fragmento));
+          row.append(node('strong', '', hit.titulo), node('span', 'depth-where', (hit.capitulo ? hit.capitulo + ' · ' : '') + (hit.formato === 'IPYNB' ? 'sección ' : 'pág. ') + hit.pagina +
+            (hit.licencia ? ' · ' + hit.licencia : '')), node('p', '', hit.fragmento));
           list.append(row);
         }
         results.replaceChildren(node('p', 'depth-note', 'Páginas de tu colección (solo en este equipo):'), list);
@@ -64,6 +68,71 @@ function createCourse(root, app, openChallenge) {
     };
     section.append(ideas, node('h4', '', 'Dónde leer más'), sources, question, more, results);
     return section;
+  }
+  /* Visualización paso a paso (lesson-traces.js): resalta la línea que va a ejecutarse y muestra
+     variables, índices de las listas, llamadas en curso, valor devuelto y salida acumulada. */
+  const traceSteps = new Map();
+  function traceView(t) {
+    const trace = typeof lessonTraces === 'undefined' ? null : lessonTraces[t.id];
+    if (!trace) return null;
+    const index = Math.min(traceSteps.get(t.id) ?? 0, trace.steps.length - 1);
+    const step = trace.steps[index];
+    const before = trace.steps[index - 1];
+    const box = node('div', 'trace');
+    const listing = node('pre', 'trace-code');
+    const lines = node('code');
+    trace.code.split('\n').forEach((text, i) => {
+      // Amarillo: la línea que va a ejecutarse. Verde: la que acaba de ejecutarse (su efecto ya se ve en las variables).
+      const row = node('span', 'trace-line' + (step.line === i + 1 ? ' is-current' : before?.line === i + 1 ? ' is-previous' : ''));
+      if (step.line === i + 1) row.setAttribute('aria-current', 'step');
+      row.append(node('span', 'trace-ln', String(i + 1)), node('span', '', text || ' '));
+      lines.append(row);
+    });
+    listing.append(lines);
+    listing.setAttribute('aria-label', 'Código del ejemplo; la línea resaltada es la siguiente en ejecutarse');
+    const legend = node('p', 'trace-legend');
+    legend.append(node('span', 'trace-key is-current', 'Siguiente línea'), node('span', 'trace-key is-previous', 'Recién ejecutada'));
+    const state = node('div', 'trace-state');
+    if (step.stack) state.append(node('p', 'trace-stack', 'Llamadas en curso: ' + step.stack.join(' → ')));
+    const names = Object.entries(step.vars).filter(([name]) => !step.lists?.[name]);
+    const vars = node('dl', 'trace-vars');
+    for (const [name, value] of names) {
+      const changed = before && before.vars[name] !== value && !step.stack === !before.stack;
+      const pair = node('div', changed ? 'is-changed' : '');
+      pair.append(node('dt', '', name), node('dd', '', value));
+      vars.append(pair);
+    }
+    if (!names.length && !step.lists) vars.append(node('div', 'trace-empty', 'Aún no hay variables.'));
+    state.append(node('h3', '', step.stack ? 'Variables de ' + step.stack.at(-1) : 'Variables'), vars);
+    for (const [name, items] of Object.entries(step.lists || {})) {
+      const old = before?.lists?.[name] || [];
+      const strip = node('ol', 'trace-list');
+      strip.setAttribute('aria-label', 'Lista ' + name + ' con ' + items.length + ' elementos');
+      items.forEach((value, i) => {
+        const cell = node('li', old[i] !== value ? 'is-changed' : '');
+        cell.append(node('small', '', String(i)), node('span', '', value));
+        strip.append(cell);
+      });
+      state.append(node('p', 'trace-list-name', name), strip);
+    }
+    if (step.returns !== undefined) state.append(node('p', 'trace-return', step.stack.at(-1) + ' devuelve ' + step.returns));
+    state.append(node('h3', '', 'Salida'), node('pre', 'trace-out', step.out || ' '));
+    const note = node('p', 'trace-note', step.note);
+    note.setAttribute('role', 'status');
+    const controls = node('div', 'trace-controls');
+    const control = (key, label, disabled) => {
+      const item = node('button', 'btn' + (key === 'trace-next' ? ' primary' : ''), label);
+      item.type = 'button';
+      item.dataset.key = key;
+      item.disabled = disabled;
+      return item;
+    };
+    controls.append(control('trace-prev', '← Paso anterior', index === 0), node('span', 'trace-count', 'Paso ' + (index + 1) + ' de ' + trace.steps.length),
+      control('trace-next', 'Paso siguiente →', index === trace.steps.length - 1), control('trace-reset', 'Reiniciar', index === 0));
+    const code = node('div', 'trace-source');
+    code.append(listing, legend);
+    box.append(code, state, note, controls);
+    return box;
   }
   function evidence(t) { return academy.evidence(t,app.session()); }
   const routeNames = {Python:'Fundamentos',JavaScript:'Desarrollo web',SQL:'Bases de datos'};
@@ -81,7 +150,8 @@ function createCourse(root, app, openChallenge) {
     const record = app.currentState();
     const unit = u && phases[u.phase];
     const weekText = u?.weeks.length ? (u.weeks.length===1?'Semana '+(u.weeks[0]+1):'Semanas '+(u.weeks[0]+1)+'–'+(u.weeks.at(-1)+1)):'Ritmo flexible';
-    const finished = u?.topics.length && u.topics.every(id=>academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'];
+    // Una unidad con lecciones aún en preparación (u.pending) nunca se presenta como completada.
+    const finished = u?.topics.length && !u.pending?.length && u.topics.every(id=>academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'];
     const lessonId=u?.topics.find(id=>!academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) || u?.topics[0];
     const tags = ['Teoría','Visualización','Ejemplo','Lectura','Evaluación','Ejercicio','Taller','Resumen'];
     const suggested = academy.route().find(t=>!academy.complete(t,app.session(),record));
@@ -96,7 +166,8 @@ function createCourse(root, app, openChallenge) {
         const status=academy.complete(t,app.session(),record)?'✓ Completado':record.lessons[id]?'◐ En progreso':suggested===t?'★ Recomendado':'○ Por comenzar';
         return '<button class="trail-node" data-key="'+id+'"><span class="node-icon">'+esc(t.symbol)+'</span><span><small>'+status+'</small><strong>'+esc(t.short)+'</strong><span>Lección interactiva</span></span></button>';
       }).join('')+'</div>'+
-      (u.topics.length ? '' :
+      (u.topics.length ? (u.pending?.length ? '<p class="session-note unit-pending">◐ ' + u.topics.length + ' de ' + (u.topics.length + u.pending.length) +
+        ' lecciones disponibles. En preparación: ' + esc(u.pending.join(', ')) + '.</p>' : '') :
        '<p class="session-note">○ Lecciones interactivas pendientes. Puedes explorar el objetivo y los desafíos de esta unidad.</p>')+
       '</div><aside class="unit-preview"><img src="assets/icons/repository.png" width="28" height="28" alt=""><h3>Proyecto de unidad</h3><p>'+esc(unit.project)+'</p><div class="unit-actions">'+button('project',record.checks['p'+u.phase+'_project']?'✓ Entrega declarada':'Abrir proyecto →')+button('quiz',record.quizScores[u.phase]!==undefined?'Evaluación · '+record.quizScores[u.phase]+'/3':'Evaluar esta unidad')+button('materials','Explorar temario')+'</div>'+(finished?'<p class="unit-complete">✓ Unidad completada</p>':'')+'</aside>':
       resourceWorld(language,app.languages.find(l=>l[0].startsWith(language))));
@@ -237,9 +308,12 @@ function createCourse(root, app, openChallenge) {
     const book = app.books.find(b => b[0].startsWith(t.book));
     const content = [
       () => '<h2>' + esc(t.title) + '</h2><p class="reading">' + esc(t.concept) + '</p><div class="objective-strip"><strong>Al terminar</strong><p>' + esc(t.objective) + '</p></div>',
-      () => '<h2>Sigue los valores</h2>' + diagram(t,Boolean(record.alt)) + button('switch',record.alt ? 'Ver primer ejemplo' : 'Cambiar ejemplo'),
+      () => typeof lessonTraces !== 'undefined' && lessonTraces[t.id] ? '<h2>Sigue la ejecución paso a paso</h2><p class="trace-hint">' + esc(t.diagramText) + '</p><div class="trace-slot"></div>'
+        : '<h2>Sigue los valores</h2>' + diagram(t,Boolean(record.alt)) + button('switch',record.alt ? 'Ver primer ejemplo' : 'Cambiar ejemplo'),
       () => '<h2>Lee el código</h2>' + code(t.code) + '<details class="reveal"><summary>Ver salida explicada</summary>' + code(t.output) + '<p>' + esc(t.explanation) + '</p></details>',
-      () => '<h2>Conecta con la lectura</h2><div class="reference-tile"><span class="book-icon" aria-hidden="true">Aa</span><div><strong>' + esc(book[0]) + '</strong><p>' + esc(t.reading) + '</p><a href="' + esc(t.chapter || book[2]) + '" target="_blank" rel="noopener">Consultar obra ↗</a></div></div>',
+      () => '<h2>Conecta con la lectura</h2><div class="reference-tile"><span class="book-icon" aria-hidden="true">Aa</span><div><strong>' + esc(t.source ? t.source.title : book[0]) + '</strong>' +
+        (t.source ? '<small class="reference-credit">' + esc(t.source.author + ' · ' + t.source.license) + '</small>' : '') +
+        '<p>' + esc(t.reading) + '</p><a href="' + esc(t.source ? t.source.url : t.chapter || book[2]) + '" target="_blank" rel="noopener">' + (t.source ? 'Abrir cuaderno ↗' : 'Consultar obra ↗') + '</a></div></div>',
       () => '<h2>' + esc(t.question) + '</h2>' + choices('lesson-option-',t.options,record.choice,'Elige una respuesta') + button('grade','Comprobar respuesta',true),
       () => '<h2>Predice la salida</h2><p>' + esc(t.practice) + '</p>' + code(t.practiceCode) + '<label class="field-label" for="prediction">Tu predicción</label><textarea id="prediction" rows="2" spellcheck="false"></textarea>' + button('predict','Comprobar predicción',true),
       () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">' + (lessonLanguage(t) === 'SQL' ? 'Escribe tu consulta' : 'Escribe tu programa') + ' y usa «Probar casos» en el Laboratorio.</p>' + button('challenge','Resolver en Laboratorio →',true),
@@ -248,6 +322,8 @@ function createCourse(root, app, openChallenge) {
     root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(lessonLanguage(t) + ' / ' + routeNames[lessonLanguage(t)]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
       '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
       button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
+    const slot = root.querySelector('.trace-slot');
+    if (slot) slot.replaceWith(traceView(t));
     if (step === 5 && (t.id !== 'entorno')) {
       const practice = problems.filter(p => p.topic === t.id && p.id !== t.challenge);
       const list = document.createElement('details');
@@ -308,6 +384,13 @@ function createCourse(root, app, openChallenge) {
         render(t); app.nav.enter('roadmap',root,key === 'next' ? 1 : -1);
       } else if (key === 'switch') {
         record.alt = !record.alt; render(t); root.querySelector('[data-key=switch]').focus({preventScroll:true});
+      } else if (key.startsWith('trace-')) {
+        const total = lessonTraces[t.id].steps.length;
+        const current = traceSteps.get(t.id) ?? 0;
+        traceSteps.set(t.id, key === 'trace-reset' ? 0 : Math.max(0, Math.min(total - 1, current + (key === 'trace-next' ? 1 : -1))));
+        root.querySelector('.trace').replaceWith(traceView(t));
+        const again = root.querySelector('[data-key=' + key + ']');
+        (again && !again.disabled ? again : root.querySelector('.trace-controls button:not(:disabled)'))?.focus({preventScroll:true});
       } else if (key === 'all-external') app.practiceTopic(t.id);
       else if (key === 'challenge' || key.startsWith('practice-') || key.startsWith('external-')) {
         app.nav.remember('lesson-lab',key);

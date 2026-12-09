@@ -7,9 +7,9 @@ const smartDiagnostic = (() => {
     {id:'variables_tipos', name:'Variables y tipos', self:0, start:{lesson:'variables'}},
     {id:'operadores_expresiones', name:'Operadores y expresiones', self:null, start:{lesson:'operadores'}},
     {id:'condicionales', name:'Condicionales', self:1, start:{lesson:'condicionales'}},
-    {id:'ciclos', name:'Ciclos', self:null, start:{phase:1}},
-    {id:'funciones', name:'Funciones', self:2, start:{phase:1}},
-    {id:'estructuras_datos', name:'Estructuras de datos', self:3, start:{phase:2}},
+    {id:'ciclos', name:'Ciclos', self:null, start:{lesson:'ciclo-while'}},
+    {id:'funciones', name:'Funciones', self:2, start:{lesson:'funciones'}},
+    {id:'estructuras_datos', name:'Estructuras de datos', self:3, start:{lesson:'listas'}},
     {id:'algoritmos_logica', name:'Algoritmos y lógica', self:4, start:{phase:2}},
     {id:'depuracion_lectura', name:'Depuración y lectura de errores', self:5, start:{phase:3}},
     {id:'poo', name:'Programación orientada a objetos', self:null, start:{phase:4}}

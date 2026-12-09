@@ -18,11 +18,14 @@
     const offline = error?.status === 0 || (error?.status === 404 && !error?.data?.error);
     return offline ? OFFLINE : (error?.message || OFFLINE);
   }
+  /* Los cuadernos (IPYNB) se citan por sección y con su licencia; los libros, por página. */
+  const place = (formato, numero) => (formato === 'IPYNB' ? 'sección ' : 'pág. ') + numero;
   function hits(items) {
     const list = node('ul', 'depth-hits');
     for (const hit of items) {
       const row = node('li');
-      row.append(node('strong', '', hit.titulo), node('span', 'depth-where', (hit.capitulo ? hit.capitulo + ' · ' : '') + 'pág. ' + hit.pagina), node('p', '', hit.fragmento));
+      row.append(node('strong', '', hit.titulo), node('span', 'depth-where', (hit.capitulo ? hit.capitulo + ' · ' : '') + place(hit.formato, hit.pagina) +
+        (hit.licencia ? ' · ' + hit.licencia : '')), node('p', '', hit.fragmento));
       list.append(row);
     }
     return list;
@@ -66,7 +69,7 @@
   function bookItem(book) {
     const item = node('details', 'collection-book');
     const summary = node('summary');
-    const pages = book.estado === 'texto' ? book.paginas + ' págs.' : book.estado === 'escaneado' ? 'escaneado, sin texto buscable' : 'no se pudo leer';
+    const pages = book.estado === 'texto' ? book.paginas + (book.formato === 'IPYNB' ? ' secciones' : ' págs.') + (book.licencia ? ' · ' + book.licencia : '') : book.estado === 'escaneado' ? 'escaneado, sin texto buscable' : 'no se pudo leer';
     summary.append(node('strong', '', book.titulo), node('span', 'depth-where', (book.autor ? book.autor + ' · ' : '') + (book.formato ? book.formato + ' · ' : '') + pages));
     const chapters = node('div', 'collection-chapters');
     item.append(summary, chapters);
@@ -81,7 +84,7 @@
         const list = node('ol', 'collection-toc');
         for (const chapter of top) {
           const entry = node('li');
-          entry.append(node('span', '', chapter.titulo), node('span', 'depth-where', 'pág. ' + chapter.pagina));
+          entry.append(node('span', '', chapter.titulo), node('span', 'depth-where', place(book.formato, chapter.pagina)));
           list.append(entry);
         }
         chapters.replaceChildren(list);

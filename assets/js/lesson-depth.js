@@ -2,7 +2,34 @@
    la colección personal (libro, capítulo o apartado y página del PDF), elegidas con el índice local.
    Aquí no hay texto de los libros: solo referencias para ir a leer y una pregunta para pensar.
    `search` y `temas` alimentan la búsqueda opcional en el índice privado (/api/library/search). */
-const lessonDepth = Object.freeze({
+const lessonDepth = (() => {
+  /* Obras citadas con datos comprobados en sus páginas de créditos o cabeceras (índice privado).
+     `id` es el inicio del SHA-256 del archivo de la colección: identifica la copia exacta citada.
+     `offset` convierte la página del PDF en la página impresa cuando se comprobó en varias páginas.
+     tools/verify-references.mjs vuelve a comprobar cada cita contra el índice. */
+  const BOOKS = {
+    lpthw5: {title: 'Learn Python the Hard Way', author: 'Zed A. Shaw', edition: '5.ª ed. (2024)', id: 'sha256:5ac88a52001c', offset: 21},
+    distilled: {title: 'Python Distilled', author: 'David M. Beazley', edition: 'Pearson, © 2022', id: 'sha256:0bbc325c8a46', offset: 15},
+    fluent2: {title: 'Fluent Python', author: 'Luciano Ramalho', edition: '2.ª ed. (2022)', id: 'sha256:db97c77518c6'},
+    cleancode: {title: 'Clean Code', author: 'Robert C. Martin', edition: 'Pearson, © 2009', id: 'sha256:e4b6946bf0b8'},
+    pa04: {title: 'Pensamiento Algorítmico · Módulo 04: Estructuras de control de flujo', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
+      id: 'sha256:077aa20c1af6', unit: 'sección', license: 'Texto CC BY · código MIT'},
+    pa05: {title: 'Pensamiento Algorítmico · Módulo 05: Funciones y Módulos', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
+      id: 'sha256:f8ff9a9abfaf', unit: 'sección', license: 'Texto CC BY · código MIT'},
+    pa06: {title: 'Pensamiento Algorítmico · Módulo 06: Tuplas y Listas', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
+      id: 'sha256:102d0ad547ef', unit: 'sección', license: 'Texto CC BY · código MIT'},
+    eda1pilas: {title: 'Estructura de Datos y Algoritmos I · Pilas y Colas', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024',
+      id: 'sha256:eceb3ca7ccb5', unit: 'sección', license: 'Texto CC BY · código MIT'}
+  };
+  /* Las páginas que abren un capítulo no llevan número impreso: ahí se omite (printed: false). */
+  function cite(key, where, page, focus, {printed = true} = {}) {
+    const book = BOOKS[key];
+    const source = {title: book.title, author: book.author, edition: book.edition, id: book.id, unit: book.unit || 'página', where, page, focus};
+    if (book.offset && printed) source.printed = page - book.offset;
+    if (book.license) source.license = book.license;
+    return Object.freeze(source);
+  }
+  return Object.freeze({
   entorno: {
     ideas: [
       'El intérprete lee tu archivo de arriba abajo y ejecuta cada línea en orden; si una falla, las siguientes no llegan a ejecutarse.',
@@ -10,8 +37,8 @@ const lessonDepth = Object.freeze({
       'El mensaje de error indica el archivo y la línea: es la primera pista, no un castigo.'
     ],
     sources: [
-      {title: 'Python Distilled', author: 'David M. Beazley', where: 'Cap. 1 «Python Basics», §1.1 «Running Python»', page: 16, focus: 'Compara el intérprete interactivo con la ejecución de un archivo.'},
-      {title: 'Learn Python the Hard Way', author: 'Zed A. Shaw', where: 'Ejercicio 0 «The Setup»', page: 23, focus: 'Sigue la preparación del editor y la terminal en tu sistema.'}
+      cite('distilled', 'Cap. 1 «Python Basics», §1.1 «Running Python»', 16, 'Compara el intérprete interactivo con la ejecución de un archivo.'),
+      cite('lpthw5', 'Ejercicio 0 «Gearing Up»', 23, 'Sigue la preparación del editor y la terminal en tu sistema.')
     ],
     question: '¿Qué cambia entre escribir una línea en el intérprete interactivo y ejecutarla dentro de un archivo?',
     search: 'running python interpreter terminal program', temas: ['python']
@@ -23,9 +50,9 @@ const lessonDepth = Object.freeze({
       'Un buen nombre explica para qué sirve el dato; si necesitas un comentario para entenderlo, prueba a renombrarlo.'
     ],
     sources: [
-      {title: 'Fluent Python', author: 'Luciano Ramalho', where: 'Cap. 6 «Object References, Mutability, and Recycling»', page: 233, focus: 'La imagen de las etiquetas frente a las cajas.'},
-      {title: 'Clean Code', author: 'Robert C. Martin', where: 'Cap. 2 «Meaningful Names», «Use Intention-Revealing Names»', page: 49, focus: 'Nombres que revelan la intención y distinciones con sentido.'},
-      {title: 'Learn Python the Hard Way', author: 'Zed A. Shaw', where: 'Ejercicio 4 «Variables and Names»', page: 44, focus: 'Practica nombrando cada cálculo intermedio.'}
+      cite('fluent2', 'Cap. 6 «Object References, Mutability, and Recycling», «Variables Are Not Boxes»', 232, 'La imagen de las etiquetas frente a las cajas.'),
+      cite('cleancode', 'Cap. 2 «Meaningful Names», «Use Intention-Revealing Names»', 49, 'Nombres que revelan la intención y distinciones con sentido.'),
+      cite('lpthw5', 'Ejercicio 4 «Variables and Names»', 37, 'Practica nombrando cada cálculo intermedio.')
     ],
     question: 'Después de x = 5 y y = x, si haces x = 8, ¿cuánto vale y? Explícalo con la idea de etiquetas.',
     search: 'variables names assignment values', temas: ['python']
@@ -37,9 +64,9 @@ const lessonDepth = Object.freeze({
       'Las comparaciones producen True o False; == compara valores y is compara si es el mismo objeto.'
     ],
     sources: [
-      {title: 'Python Distilled', author: 'David M. Beazley', where: 'Cap. 1, §1.4 «Arithmetic Operators»', page: 20, focus: 'La división entera y su comportamiento con negativos.'},
-      {title: 'Python Distilled', author: 'David M. Beazley', where: 'Cap. 2 «Operators, Expressions, and Data Manipulation», §2.3 y §2.5', page: 55, focus: 'La tabla de operadores y la diferencia entre igualdad e identidad.'},
-      {title: 'Learn Python the Hard Way', author: 'Zed A. Shaw', where: 'Ejercicio 37 «Symbol Review»', page: 176, focus: 'Repasa todos los operadores con un ejemplo propio de cada uno.'}
+      cite('distilled', 'Cap. 1, §1.4 «Arithmetic Operators»', 20, 'La división entera y su comportamiento con negativos.'),
+      cite('distilled', 'Cap. 2, §2.3 «Standard Operators» y §2.5 «Object Comparison»', 54, 'La tabla de operadores y la diferencia entre igualdad e identidad.'),
+      cite('lpthw5', 'Ejercicio 37 «Symbol Review»', 173, 'Repasa todos los operadores con un ejemplo propio de cada uno.')
     ],
     question: '¿Por qué -7 // 2 da -4 y no -3? Compruébalo en el taller y relaciónalo con el resultado de -7 % 2.',
     search: 'floor division modulo operators comparison', temas: ['python']
@@ -51,9 +78,9 @@ const lessonDepth = Object.freeze({
       'Ordena las condiciones de la más específica a la más general para que ninguna rama quede inalcanzable.'
     ],
     sources: [
-      {title: 'Python Distilled', author: 'David M. Beazley', where: 'Cap. 3 «Program Structure and Control Flow», §3.2 «Conditional Execution»', page: 74, focus: 'La forma general de if, elif y else.'},
-      {title: 'Learn Python the Hard Way', author: 'Zed A. Shaw', where: 'Ejercicios 30 «Else and If» y 31 «Making Decisions»', page: 120, focus: 'Traza a mano qué rama se ejecuta al cambiar los números.'},
-      {title: 'Fluent Python', author: 'Luciano Ramalho', where: 'Cap. 1 «The Python Data Model»', page: 43, focus: 'Cómo decide Python si un valor es verdadero o falso.'}
+      cite('distilled', 'Cap. 3 «Program Structure and Control Flow», §3.2 «Conditional Execution»', 74, 'La forma general de if, elif y else.', {printed: false}),
+      cite('lpthw5', 'Ejercicios 31 «Else and If» y 32 «Making Decisions»', 147, 'Traza a mano qué rama se ejecuta al cambiar los números.'),
+      cite('fluent2', 'Cap. 1 «The Python Data Model», «Boolean Value of a Custom Type»', 43, 'Cómo decide Python si un valor es verdadero o falso.')
     ],
     question: 'Si cambias una cadena de if / elif por varios if separados, ¿qué entradas cambian de resultado? Busca un ejemplo.',
     search: 'if elif else conditional execution boolean', temas: ['python']
@@ -163,8 +190,67 @@ const lessonDepth = Object.freeze({
     ],
     question: '¿Qué clientes aparecen con INNER JOIN pedidos y desaparecen con LEFT JOIN … WHERE pedidos.id IS NULL? Explica por qué.',
     search: 'join foreign key primary key tables', temas: ['Databases']
+  },
+  'ciclo-while': {
+    ideas: [
+      'Un while necesita tres piezas: un valor inicial, una condición y una línea dentro del bloque que acerque la condición a False.',
+      'Si no sabes cuántas vueltas habrá (leer hasta un 0, ahorrar hasta una meta), while expresa mejor la idea que for.',
+      'Para encontrar un ciclo infinito, anota en una tabla el valor de la condición al empezar cada vuelta.'
+    ],
+    sources: [
+      cite('lpthw5', 'Ejercicio 34 «While Loops»', 159, 'Sus reglas para evitar ciclos que nunca terminan.'),
+      cite('distilled', 'Cap. 3, §3.3 «Loops and Iteration»', 75, 'La forma general de while y el uso de break y continue.'),
+      cite('pa04', '«Ciclos (Bucles o Loops)» → «Ciclo mientras (while)»', 12, 'Ejemplos en español de contadores y de salida anticipada de un ciclo.')
+    ],
+    question: '¿Qué valor debe tener la variable de control para que el bloque no se ejecute ni una vez? Pruébalo en el ejemplo.',
+    search: 'while ciclo condición loop iteration', temas: ['python']
+  },
+  'ciclo-for': {
+    ideas: [
+      'for pide los elementos uno a uno a la colección: no necesitas índices ni una condición de parada.',
+      'Un acumulador se crea antes del ciclo, se actualiza dentro y se usa después; si lo creas dentro, se reinicia en cada vuelta.',
+      'range(inicio, fin, paso) nunca incluye fin: range(1, 6) produce cinco números.'
+    ],
+    sources: [
+      cite('lpthw5', 'Ejercicio 33 «Loops and Lists»', 155, 'Construye y recorre listas con for y range.'),
+      cite('distilled', 'Cap. 1, §1.12 «Iteration and Looping»', 36, 'El recorrido de listas, textos y rangos en pocas líneas.'),
+      cite('pa04', '«Ciclo hasta (for)» y «La función range()»', 13, 'range con uno, dos y tres argumentos, con ejemplos en español.')
+    ],
+    question: '¿Qué cambia en la salida si mueves print(total) dentro del bloque del for? Predícelo antes de probarlo.',
+    search: 'for range iteración recorrido loop', temas: ['python']
+  },
+  funciones: {
+    ideas: [
+      'Los parámetros son nombres locales que se llenan con los argumentos en cada llamada; fuera de la función no existen.',
+      'return entrega un valor y termina la llamada; print solo lo muestra. Si no hay return, la función devuelve None.',
+      'Una función pequeña con un nombre claro se puede probar por separado: dale datos y compara lo que devuelve.'
+    ],
+    sources: [
+      cite('lpthw5', 'Ejercicio 21 «Functions Can Return Something»', 97, 'Cómo usar el valor devuelto dentro de otra expresión.'),
+      cite('distilled', 'Cap. 5, §5.1 «Function Definitions»', 116, 'Parámetros, argumentos por posición y valores por defecto.', {printed: false}),
+      cite('distilled', 'Cap. 5, §5.10 «Return Values»', 124, 'Devolver varios valores y qué ocurre si no hay return.'),
+      cite('pa05', '«Funciones» → «Retorno de Valores»', 7, 'Funciones con y sin parámetros y con y sin retorno, en español.')
+    ],
+    question: 'Si una función imprime su resultado en lugar de devolverlo, ¿qué no puedes hacer con ese resultado? Pon un ejemplo.',
+    search: 'funciones parámetros return retorno function', temas: ['python']
+  },
+  listas: {
+    ideas: [
+      'El índice de un elemento es su distancia al principio: por eso el primero es 0 y el último es len(lista) − 1.',
+      'append y pop modifican la lista que ya existe; si dos nombres apuntan a ella, ambos ven el cambio.',
+      'Una lista con append y pop() funciona como una pila: el último elemento que entra es el primero que sale.'
+    ],
+    sources: [
+      cite('lpthw5', 'Ejercicio 42 «Doing Things to Lists»', 215, 'append, pop y otras operaciones paso a paso.'),
+      cite('distilled', 'Cap. 1, §1.8 «Lists»', 28, 'Índices, cortes y listas que se modifican.'),
+      cite('pa06', '«Listas» → «Operaciones Básicas con Listas»', 8, 'Recorrido, métodos y particionado con ejemplos en español.'),
+      cite('eda1pilas', '«Pilas (Stacks)» → «Funcionamiento de una Pila»', 7, 'push y pop con una lista: base del reto «Deshacer con una pila».')
+    ],
+    question: 'Después de a = [1, 2] y b = a, haces b.append(3). ¿Qué contiene a? Explícalo con la idea de mutabilidad.',
+    search: 'listas índices append pop lista list', temas: ['python']
   }
-});
+  });
+})();
 if (typeof window !== 'undefined') {
   window.RoadmapApp = window.RoadmapApp || {};
   window.RoadmapApp.lessonDepth = lessonDepth;

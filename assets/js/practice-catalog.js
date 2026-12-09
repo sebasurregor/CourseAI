@@ -42,7 +42,48 @@ const practiceCatalog = (() => {
       return JSON.stringify(result) === expected;
     } catch { return false; }
   }
+  /* Informe de los casos tal como lo muestra el Laboratorio. El mismo texto llega al revisor con IA,
+     a la verificación del servidor y al benchmark: un único formato para todos. */
+  /* Una salida enorme (por ejemplo, un ciclo que imprime sin parar) se muestra recortada: las primeras
+     líneas, cuántas se omiten y las últimas. Solo afecta a lo que se muestra; la comparación usa la salida real. */
+  function clipOutput(text, head = 40, tail = 10) {
+    const lines = String(text || '').split('\n');
+    if (lines.length <= head + tail + 1) return String(text || '');
+    return [...lines.slice(0, head), '… ' + (lines.length - head - tail) + ' líneas omitidas …', ...lines.slice(-tail)].join('\n');
+  }
+  /* Motivo breve de un error para la línea de estado: la última línea del mensaje, hasta su primer punto. */
+  function errorHeadline(result) {
+    const last = String(result?.error || '').trim().split('\n').filter(line => line.trim()).pop() || '';
+    const sentence = last.length > 100 && last.indexOf('. ') > 0 ? last.slice(0, last.indexOf('. ') + 1) : last;
+    return sentence.trim().slice(0, 140);
+  }
+  function runTranscript(result) {
+    const notes=result.notes?.length?(result.output?'\n':'')+result.notes.map(n=>'· '+n).join('\n')+'\n':'';
+    return clipOutput(result.output)+notes+(result.stderr?'\nSalida de error:\n'+clipOutput(result.stderr):'');
+  }
+  function errorReport(result) {
+    const userFrame=result.error.indexOf('  File "<exec>"');
+    return runTranscript(result)+(userFrame<0?result.error:result.error.slice(userFrame));
+  }
+  function caseReport(number,ok,input,expected,result) {
+    return (ok?'✓ ':'✗ ')+'Caso '+number+(ok?' · Correcto':' · Revisa la salida')+'\n'+(ok?'':'Entrada:\n'+input+'\nSalida esperada:\n'+expected+'\nTu salida:\n')+runTranscript(result)+'\n';
+  }
+  /* Resultado de probar los casos en orden: se detiene en el primer error o diferencia, como el Laboratorio. */
+  function testReport(p,results) {
+    let passed=0, detail='';
+    for (const [index,[input,expected]] of p.cases.entries()) {
+      const result=results[index];
+      if(!result)break;
+      if(result.error){detail+=errorReport(result);break;}
+      const ok=matchesOutput(p,expected,String(result.output || '').trimEnd());
+      detail+=caseReport(passed+1,ok,input,expected,result);
+      if(!ok)break;
+      passed++;
+    }
+    return {passed,total:p.cases.length,detail};
+  }
   const exercises = new Map([...original,...external].map(p => [p.id,p]));
-  return {course, owner, original, external, sources, exercises, activities, statuses, languagesFor, starterFor, caseId, matchesOutput};
+  return {course, owner, original, external, sources, exercises, activities, statuses, languagesFor, starterFor, caseId, matchesOutput,
+    runTranscript, errorReport, errorHeadline, clipOutput, caseReport, testReport};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = practiceCatalog;

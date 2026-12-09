@@ -182,7 +182,13 @@ function createLaboratory(root, app, returnToLesson) {
           : 'Revisa la entrada del caso, los espacios y las mayúsculas. Pega la salida completa y vuelve a comparar.');
         progress(); app.refreshHome();
       } else if (key === 'ai-review') {
-        window.RoadmapApp?.tutor?.review(root.querySelector('.ai-review'), {exerciseId:p.id, code:editor.value, results:lastResult});
+        // Desde la revisión se vuelve al editor, se revisa de nuevo el código actual o se abre la actividad recomendada.
+        window.RoadmapApp?.tutor?.review(root.querySelector('.ai-review'), {exerciseId:p.id, code:editor.value, results:lastResult, actions:{
+          edit:()=>{stage(1);view.refresh();editor.focus({preventScroll:true});},
+          current:()=>({code:editor.value, results:lastResult}),
+          openLesson:id=>{stopRuntimes();app.openLesson?.(id);},
+          openExercise:id=>{const next=practiceCatalog.exercises.get(id);if(next){stopRuntimes();open(next);}}
+        }});
       } else if (key === 'copy') {
         try { await navigator.clipboard.writeText(editor.value); app.toast('Código copiado.'); }
         catch { editor.focus(); editor.select(); app.toast('Código seleccionado. Usa el comando Copiar de tu dispositivo.'); }

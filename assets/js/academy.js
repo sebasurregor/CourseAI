@@ -1,9 +1,11 @@
 const academy = (() => {
   const languages = ['Python','JavaScript','SQL','Go','Rust'];
   const units = [
-    {language:'Python',phase:0,weeks:[0],topics:['entorno']},
-    {language:'Python',phase:1,weeks:[1,2,3],topics:['variables','operadores','condicionales']},
-    {language:'Python',phase:2,weeks:[4,5,6],topics:[]},
+    /* Las lecciones nuevas se añaden al final de su unidad: los identificadores y el orden de las
+       existentes no cambian. `pending` nombra lo que falta para que la unidad esté completa. */
+    {language:'Python',phase:0,weeks:[0],topics:['entorno'],pending:['Terminal y rutas','Git: commits e historial']},
+    {language:'Python',phase:1,weeks:[1,2,3],topics:['variables','operadores','condicionales','ciclo-while','ciclo-for','funciones']},
+    {language:'Python',phase:2,weeks:[4,5,6],topics:['listas'],pending:['Cadenas','Tuplas','Diccionarios','Conjuntos','Pilas y colas','Búsqueda','Ordenamiento']},
     {language:'Python',phase:3,weeks:[7,8],topics:[]},
     {language:'Python',phase:4,weeks:[9],topics:[]},
     {language:'JavaScript',phase:5,weeks:[10,11],topics:['js-valores','js-decisiones','js-bucles','js-funciones']},

@@ -35,6 +35,10 @@ self.onmessage = async event => {
     for(const key of Object.keys(streams)) streams[key]+=decoders[key].decode();
     channel.postMessage(streams);
   } catch (error) {
-    channel.postMessage({...streams,phase,error:String(error.message || error).slice(-2500)});
+    // Python convierte el corte de salida en «OSError: [Errno 29] I/O error»: se explica con un mensaje propio.
+    const message = bytes > maxBytes
+      ? 'Límite de salida alcanzado (16 KB). Si un ciclo imprime sin parar, revisa que su condición llegue a ser falsa.'
+      : String(error.message || error).slice(-2500);
+    channel.postMessage({...streams,phase,error:message});
   }
 };

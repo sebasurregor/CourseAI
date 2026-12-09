@@ -135,32 +135,30 @@ function mountConsole(panel, editor, problem, verified, feedback, language = 'py
     show('');panel.querySelector('[data-stop]').hidden=false;
     if(!test)feedback('Para evaluar el borrador usa Probar casos.','',false);
     const cases=test?problem.cases:[[stdin.value,null]];
-    let passed=0, failed=false, phase='', transcriptAll='';
+    let passed=0, failed=false, phase='', reason='', transcriptAll='';
     for (const [input,expected] of cases) {
       setStatus(profile.data?'Enviando la consulta…':'Preparando '+profile.name+'…','busy');
       if(test)feedback('Probando caso '+(passed+1)+' de '+cases.length+'…',log.textContent,true);
       const result=await profile.runner.run(source,input,()=>{setStatus('Ejecutando…','busy');});
       if(token!==sequence || !panel.isConnected)return;
       if(!panel.closest('.view.active')){panel.querySelector('[data-stop]').hidden=true;return;}
-      const notes=result.notes?.length?(result.output?'\n':'')+result.notes.map(n=>'· '+n).join('\n')+'\n':'';
-      const transcript=(result.output || '')+notes+(result.stderr?'\nSalida de error:\n'+result.stderr:'');
+      const transcript=practiceCatalog.runTranscript(result);
       if(result.error){
-        failed=true;phase=result.phase || 'ejecución';
-        const userFrame=result.error.indexOf('  File "<exec>"');
-        transcriptAll+=transcript+(userFrame<0?result.error:result.error.slice(userFrame));
+        failed=true;phase=result.phase || 'ejecución';reason=practiceCatalog.errorHeadline(result);
+        transcriptAll+=practiceCatalog.errorReport(result);
         show(transcriptAll);
         break;
       }
       if(test){
         const ok=practiceCatalog.matchesOutput(problem,expected,result.output.trimEnd());
-        transcriptAll+=(ok?'✓ ':'✗ ')+'Caso '+(passed+1)+(ok?' · Correcto':' · Revisa la salida')+'\n'+(ok?'':'Entrada:\n'+input+'\nSalida esperada:\n'+expected+'\nTu salida:\n')+transcript+'\n';
+        transcriptAll+=practiceCatalog.caseReport(passed+1,ok,input,expected,result);
         show(transcriptAll);
         if(!ok)break;
         passed++;
       }else show(transcript || '(El programa terminó sin imprimir nada.)');
     }
     if(test && passed===cases.length && editor.value===source)verified(source);
-    const summary=failed?(phase==='carga'?(profile.data?'No se pudo ejecutar la consulta. ':'No se pudo cargar '+profile.name+'. '):'Error de '+phase+'. '):test?passed+' de '+cases.length+' casos superados.':'Ejecución finalizada.';
+    const summary=failed?(phase==='carga'?(profile.data?'No se pudo ejecutar la consulta. ':'No se pudo cargar '+profile.name+'. '):'Error de '+phase+(reason?': '+reason.replace(/\.$/,''):'')+'. '):test?passed+' de '+cases.length+' casos superados.':'Ejecución finalizada.';
     setStatus(summary.trim(), failed?'bad':test?(passed===cases.length?'good':'bad'):'good');
     // Cuarto argumento: resultado para la revisión con IA (null si el borrador cambió durante la prueba).
     if(test)feedback(editor.value!==source?'El borrador cambió. Vuelve a probar los casos.':status.textContent,log.textContent,false,editor.value!==source?null:{passed,total:cases.length});

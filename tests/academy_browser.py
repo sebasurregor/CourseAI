@@ -33,7 +33,12 @@ def verify_runtime(page):
     assert "SyntaxError" in run("print(")["error"]
     assert "ZeroDivisionError" in run("print(1 / 0)")["error"]
     assert "Tiempo agotado" in run("while True: pass")["error"]
-    assert "error" in run('print("X" * 19000)')
+    # Límite de salida (16 KB): mensaje propio, nunca el «OSError: [Errno 29]» con el que Python lo reporta.
+    for source in ('print("X" * 19000)', "while True:\n    print(1)"):
+        result = run(source)
+        assert "Límite de salida alcanzado (16 KB)" in result["error"], result["error"]
+        assert "OSError" not in result["error"]
+        assert len(result["output"].encode()) <= 16 * 1024 + 64
     for field in ("localStorage", "indexedDB", "fetch", "WebSocket"):
         assert "ImportError" in run("from js import " + field)["error"], field
     assert "error" in run('from urllib.request import urlopen\nurlopen("https://runtime.invalid/prueba")')
@@ -41,6 +46,29 @@ def verify_runtime(page):
         ()=>setTimeout(()=>pythonRuntime.stop(),50))""")
     assert "detenida" in result["error"]
     assert run("print(7)") == {"output": "7\n", "stderr": ""}
+
+
+def verify_lab_limits(page):
+    """Los límites de ejecución y salida tal como los ve la persona en el Laboratorio."""
+    page.click('#mainNav [data-view="ejercicios"]')
+    page.click('#labStudio [data-key="insignia"]')
+    page.click('[data-key="write"]')
+    status, output = page.locator(".ide-status"), page.locator(".ide-output")
+    # Un ciclo que imprime sin parar: el estado dice el motivo y la terminal muestra un extracto, no 8 000 líneas.
+    page.fill("#editor", "while True:\n    print(1)")
+    page.click("[data-test]")
+    expect(status).to_have_text("Error de ejecución: Límite de salida alcanzado (16 KB).", timeout=45000)
+    expect(output).to_contain_text("líneas omitidas")
+    assert output.inner_text().count("\n") < 80
+    expect(page.locator("#labStudio .test-feedback")).to_contain_text("Límite de salida alcanzado")
+    # Un ciclo infinito sin salida: se corta por tiempo y el estado lo explica.
+    page.fill("#editor", "while True:\n    pass")
+    page.click("[data-test]")
+    expect(status).to_contain_text("Error de ejecución: Tiempo agotado", timeout=45000)
+    # Tras los cortes, el entorno sigue funcionando con el mismo borrador corregido.
+    page.fill("#editor", 'nombre = input()\nprint("Taller", nombre)')
+    page.click("[data-test]")
+    expect(status).to_have_text("3 de 3 casos superados.", timeout=45000)
 
 
 def verify_course(page):
@@ -95,6 +123,7 @@ def main():
         assert failure['phase']=='carga' and 'pyodide.asm.wasm' in failure['error']
         page.unroute("**/pyodide.asm.wasm")
         verify_course(page)
+        verify_lab_limits(page)
         assert not [r for r in network if r.startswith(("https:", "http:")) and not r.startswith(url)]
         page.goto((ROOT / "index.html").as_uri())
         page.click('#mainNav [data-view="ejercicios"]')
@@ -104,7 +133,7 @@ def main():
         assert page.locator("[data-run]").count() == 0
         assert not errors, errors
         browser.close()
-    print("OK · ejecución, errores, límites, aislamiento, detención, recuperación, lección y modo archivo")
+    print("OK · ejecución, errores, límites (motor y Laboratorio), aislamiento, detención, recuperación, lección y modo archivo")
 
 
 if __name__ == "__main__":

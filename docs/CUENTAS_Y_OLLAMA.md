@@ -160,9 +160,16 @@ La consola debe decir: `· Tutor con IA: Ollama en http://127.0.0.1:11434 con el
 - **Chat de ayuda**: pulsa **Tutor IA** en cualquier sección y elige un modo:
   - *No me acuerdo*, *Explícamelo*, *Dame una pista*, *Revisa mi idea*, *Entiende un error* o *Pregúntame*.
   - El tutor sabe en qué lección o ejercicio estás. Desmarca **Incluir mi código actual** si no quieres compartir tu borrador.
-- **Revisor de tareas**: en el **Laboratorio**, ve al paso **Evaluación** y pulsa **Revisar con IA**. Revisa tu borrador y el resultado de los casos con pistas graduales, sin entregarte la solución.
+- **Revisor de tareas**: en el **Laboratorio**, ve al paso **Evaluación** y pulsa **Revisar con IA**.
+  - Primero ves el resultado de las pruebas automáticas; después llegan el resumen, lo que va bien, lo que mejorar, el siguiente paso y una pregunta, cada uno en cuanto está completo.
+  - Al final aparece la **rúbrica**: corrección (decidida por las pruebas), requisitos, legibilidad, eficiencia y buenas prácticas. Cada nivel muestra la línea, el fragmento de tu código y una explicación breve; sin esa evidencia, el criterio queda «No evaluable».
+  - El resultado indica su origen: *comprobación en tu navegador* (Python y JavaScript: formativa, no es una certificación) o *verificado por el servidor* (SQL, que el servidor vuelve a ejecutar en su entorno aislado).
+  - **Para seguir aprendiendo** sugiere la lección, ejercicios del mismo tema y páginas de tu biblioteca.
+  - Con una sesión iniciada, **Historial de evaluaciones** muestra tus revisiones anteriores del ejercicio (sin guardar tu código).
+- **Pistas graduales**: *Dame una pista* sube un nivel cada vez sobre el mismo ejercicio: 1, orientación conceptual; 2, la zona del código donde está el problema; 3, una sugerencia técnica más concreta. Ninguna escribe la expresión ni el código corregido.
+  - Tras la tercera pista puedes pedir la solución completa con **Ver una solución completa**. Antes debes confirmarlo, porque verla antes de resolverlo reduce lo que aprendes.
 
-Recuerda: la IA puede equivocarse. Los casos de prueba siguen siendo la verificación oficial del ejercicio. La conversación no se guarda.
+Recuerda: la IA puede equivocarse. La corrección la deciden los casos de prueba, no el modelo. La conversación no se guarda.
 
 ### Si algo falla
 
@@ -174,13 +181,20 @@ El indicador del tutor te dice qué hacer:
 | IA desactivada | `AI_PROVIDER=off` | Pon `AI_PROVIDER=ollama` y reinicia `npm start` |
 | Ollama no responde | Ollama está cerrado | Abre la app Ollama o ejecuta `ollama serve`, y pulsa **Comprobar de nuevo** |
 | Falta el modelo | El nombre no coincide con `ollama list` | Ejecuta `ollama pull <modelo>` o corrige `OLLAMA_MODEL` |
+| En reposo · modelo | El modelo no está en memoria | Nada: la academia lo precarga al abrir el Tutor o un ejercicio (unos 5 s) |
 | Listo · modelo | Todo funciona | — |
 
 Otros ajustes:
 
 - `OLLAMA_TIMEOUT_MS=120000`: tiempo máximo por respuesta. Súbelo si tu equipo es lento.
 - `OLLAMA_URL`: cámbialo solo si Ollama corre en otro puerto.
+- `AI_KEEP_ALIVE=30m`: cuánto tiempo sigue el modelo en memoria tras usarlo. Con `0` libera la VRAM al momento, pero cada consulta volverá a cargarlo.
+- `AI_CONCURRENCY=2` y `AI_MAX_QUEUE=8`: consultas simultáneas y en espera. Con la cola llena, el tutor pide esperar unos segundos.
 - `AI_ALLOW_REMOTE=false`: el tutor solo responde a peticiones de este equipo. Déjalo así.
+- `STATIC_ANALYSIS=true`: la revisión de Python añade un análisis estático (`ast`) que nunca ejecuta el código. Necesita Python 3.9 o posterior. Si no lo encuentra, usa `PYTHON_PATH` con la ruta completa de `python.exe`. Sin Python, la revisión funciona sin análisis.
+- `RUFF_PATH`: ruta de un Ruff ya instalado para ampliar las reglas de estilo. Es opcional y la academia no lo instala. Detalles en [REVIEWER_ANALISIS_ESTATICO.md](REVIEWER_ANALISIS_ESTATICO.md).
+
+Mediciones, configuración recomendada de Ollama y cómo revertirla: [IA_RENDIMIENTO.md](IA_RENDIMIENTO.md).
 
 ---
 

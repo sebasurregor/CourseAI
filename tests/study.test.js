@@ -5,8 +5,8 @@ const problems = require('../assets/js/problems');
 const { createStudySession } = require('../assets/js/study-session');
 
 test('el catálogo vincula cada lección con cuatro problemas y un reto propio', () => {
-  // 12 talleres de Python, 16 de JavaScript y 16 de SQL.
-  assert.equal(new Set(problems.map(p => p.id)).size, 44);
+  // 28 talleres de Python (12 + 16 de ciclos, funciones y listas), 16 de JavaScript y 16 de SQL.
+  assert.equal(new Set(problems.map(p => p.id)).size, 60);
   for (const topic of topics) {
     if (topic.id === 'entorno') {
       assert.ok(problems.some(p=>p.id===topic.challenge && p.level==='Inicial'));

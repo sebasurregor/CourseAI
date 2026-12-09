@@ -8,14 +8,17 @@
  * cambiaron (tamaño o fecha). Los documentos sin texto extraíble quedan como «escaneado» y
  * solo conservan su ficha bibliográfica.
  *
- * Uso: node tools/library-index.mjs [--source <carpeta>] [--db <archivo>] [--only <texto>] [--limit N]
+ * También indexa los cuadernos de los cursos abiertos de Carlos Alberto Álvarez Henao (ZIP de sus
+ * repositorios, sin extraerlos) con su licencia y atribución: ver tools/course-notebooks.mjs.
+ *
+ * Uso: node tools/library-index.mjs [--source <carpeta>] [--courses <carpeta>] [--db <archivo>] [--only <texto>] [--limit N] [--force]
  */
 import {createHash} from 'node:crypto';
 import {createReadStream, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inflateRawSync} from 'node:zlib';
 import {openLibrary, defaultLibraryPath} from '../server/library.mjs';
+import {ALVAREZ_AUTHOR, ALVAREZ_COURSES, courseLicense, notebookSections, readZip} from './course-notebooks.mjs';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
@@ -25,7 +28,10 @@ const option = name => {
 };
 const source = path.resolve(option('source') || process.env.LIBRARY_SOURCE || 'C:\\Personal\\Books-Collection-main');
 const dbPath = path.resolve(option('db') || process.env.LIBRARY_DB || defaultLibraryPath());
+const courses = path.resolve(option('courses') || process.env.LIBRARY_COURSES || path.join(repoRoot, '..', 'Clases_Ejemplos', 'Cursos gratis EAFIT'));
 const only = (option('only') || '').toLowerCase();
+// --force vuelve a leer los cuadernos aunque su ZIP no haya cambiado (p. ej. tras mejorar el lector).
+const force = args.includes('--force');
 const limit = Number(option('limit') || Infinity);
 const inside = (child, parent) => {
   const relative = path.relative(parent, child);
@@ -38,6 +44,7 @@ function fail(message) {
 }
 if (inside(dbPath, repoRoot)) fail('El índice no puede guardarse dentro del repositorio ni de la carpeta servida: ' + dbPath);
 if (inside(dbPath, source)) fail('El índice no puede guardarse dentro de la carpeta de libros, que es de solo lectura.');
+if (inside(dbPath, courses)) fail('El índice no puede guardarse dentro de la carpeta de cursos, que es de solo lectura.');
 try { if (!statSync(source).isDirectory()) throw Error(); } catch { fail('No existe la carpeta de libros: ' + source); }
 
 const inventory = new Map();
@@ -118,37 +125,6 @@ async function readPdf(file) {
 }
 
 /* ---------- EPUB (ZIP leído en memoria, sin escribir nada) ---------- */
-function unzip(buffer) {
-  let eocd = -1;
-  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65557); i--) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
-  }
-  if (eocd < 0) throw Error('ZIP sin directorio central');
-  const count = buffer.readUInt16LE(eocd + 10);
-  let offset = buffer.readUInt32LE(eocd + 16);
-  const entries = new Map();
-  for (let i = 0; i < count; i++) {
-    if (buffer.readUInt32LE(offset) !== 0x02014b50) throw Error('Entrada ZIP no válida');
-    const method = buffer.readUInt16LE(offset + 10);
-    const compressed = buffer.readUInt32LE(offset + 20);
-    const nameLength = buffer.readUInt16LE(offset + 28);
-    const extraLength = buffer.readUInt16LE(offset + 30);
-    const commentLength = buffer.readUInt16LE(offset + 32);
-    const local = buffer.readUInt32LE(offset + 42);
-    const name = buffer.toString('utf8', offset + 46, offset + 46 + nameLength);
-    entries.set(name, {method, compressed, local});
-    offset += 46 + nameLength + extraLength + commentLength;
-  }
-  return name => {
-    const entry = entries.get(name);
-    if (!entry) return null;
-    const start = entry.local + 30 + buffer.readUInt16LE(entry.local + 26) + buffer.readUInt16LE(entry.local + 28);
-    const raw = buffer.subarray(start, start + entry.compressed);
-    if (entry.method === 0) return Buffer.from(raw);
-    if (entry.method === 8) return inflateRawSync(raw, {maxOutputLength: 64 * 1024 * 1024});
-    throw Error('Compresión ZIP no admitida');
-  };
-}
 
 const entities = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”'};
 function decode(text) {
@@ -167,7 +143,7 @@ const htmlText = html => tidy(decode(html
 const attr = (tag, name) => new RegExp('\\b' + name + '\\s*=\\s*"([^"]*)"', 'i').exec(tag)?.[1] ?? new RegExp('\\b' + name + "\\s*=\\s*'([^']*)'", 'i').exec(tag)?.[1];
 
 function readEpub(file) {
-  const read = unzip(readFileSync(file));
+  const {read} = readZip(readFileSync(file));
   const container = read('META-INF/container.xml')?.toString('utf8');
   const opfPath = container && attr(/<rootfile\b[^>]*>/i.exec(container)?.[0] || '', 'full-path');
   if (!opfPath) throw Error('EPUB sin OPF');
@@ -201,6 +177,7 @@ function readEpub(file) {
 
 /* ---------- Indexación incremental ---------- */
 const library = openLibrary(dbPath, {create: true});
+if (library.migrated) console.log('Índice actualizado para admitir cuadernos (IPYNB) y licencias; se conservaron todos los documentos.');
 const files = walk(source).filter(file => !only || file.toLowerCase().includes(only)).sort();
 const summary = {texto: 0, escaneado: 0, error: 0, sinCambios: 0};
 let processed = 0;
@@ -236,7 +213,55 @@ for (const [index, file] of files.entries()) {
     console.log(label + ' · error: ' + String(error.message || error).slice(0, 160));
   }
 }
+/* ---------- Cursos de Álvarez: un documento por cuaderno, una «página» por sección ---------- */
+const present = new Set(files.map(file => path.relative(source, file).split(path.sep).join('/')));
+let coursesRead = false;
+try {
+  const zips = readdirSync(courses).filter(name => Object.hasOwn(ALVAREZ_COURSES, name)).sort();
+  coursesRead = true;
+  console.log('Cursos (solo lectura): ' + courses + ' · ' + zips.length + ' ZIP de Álvarez');
+  const seen = new Set();
+  for (const zip of zips) {
+    const course = ALVAREZ_COURSES[zip];
+    const file = path.join(courses, zip);
+    const stat = statSync(file);
+    const mtime = Math.round(stat.mtimeMs);
+    const archive = readZip(readFileSync(file));
+    const notebooks = archive.names.filter(name => /\.ipynb$/i.test(name) && !/(^|\/)(images|\.ipynb_checkpoints)\//i.test(name)).sort();
+    for (const name of notebooks) {
+      const ruta = 'cursos/' + zip + '/' + name;
+      if (only && !ruta.toLowerCase().includes(only)) continue;
+      const bytes = archive.read(name);
+      const hash = createHash('sha256').update(bytes).digest('hex');
+      // Los cursos de Estructuras de Datos repiten el mismo «Crash Course»: se indexa una sola copia.
+      if (seen.has(hash)) continue;
+      seen.add(hash);
+      present.add(ruta);
+      if (!force && library.unchanged(ruta, stat.size, mtime)) { summary.sinCambios++; continue; }
+      if (processed >= limit) continue;
+      processed++;
+      const record = {path: ruta, size: stat.size, mtime, format: 'IPYNB'};
+      try {
+        const fallbackTitle = path.posix.basename(name, '.ipynb').replace(/_/g, ' ');
+        const notebook = notebookSections(bytes.toString('utf8'), {fallbackTitle, maxSection: MAX_PAGE, courseName: course.course});
+        const state = notebook.pages.length ? 'texto' : 'escaneado';
+        library.store({...record, sha256: hash, title: course.course + ' · ' + notebook.title, author: ALVAREZ_AUTHOR,
+          topics: course.topics, license: courseLicense(course, notebook.declaredLicense),
+          state, pages: notebook.pages, chapters: notebook.chapters, pageCount: notebook.pages.length});
+        summary[state]++;
+        console.log('[curso] ' + ruta + ' · ' + notebook.pages.length + ' secciones · ' + state);
+      } catch (error) {
+        library.storeError({...record, message: String(error.message || error).slice(0, 200)});
+        summary.error++;
+        console.log('[curso] ' + ruta + ' · error: ' + String(error.message || error).slice(0, 160));
+      }
+    }
+  }
+} catch (error) {
+  if (coursesRead) throw error;
+  console.log('Sin carpeta de cursos en ' + courses + ': se conservan los cuadernos ya indexados.');
+}
 // Con un filtro parcial no se borran los documentos que quedaron fuera de esta pasada.
-if (!only && !Number.isFinite(limit)) library.removeMissing(new Set(files.map(file => path.relative(source, file).split(path.sep).join('/'))));
+if (!only && !Number.isFinite(limit)) library.removeMissing(present, coursesRead ? '' : 'cursos/');
 library.close();
 console.log('Resumen: ' + JSON.stringify(summary));

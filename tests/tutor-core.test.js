@@ -5,7 +5,8 @@ const core = require('../assets/js/tutor-core.js');
 
 test('los modos coinciden con los que acepta el servidor', async () => {
   const {MODES} = await import('../server/ai.mjs');
-  assert.deepEqual(core.MODES.map(mode => mode.id).sort(), Object.keys(MODES).sort());
+  // «solucion» no se elige en el selector: solo llega tras confirmarla después de la pista 3.
+  assert.deepEqual([...core.MODES.map(mode => mode.id), 'solucion'].sort(), Object.keys(MODES).sort());
   assert.equal(core.LIMIT, 1200);
 });
 
@@ -29,6 +30,14 @@ test('los eventos se validan como contenido no confiable', () => {
   assert.deepEqual(meta.citations, [
     {titulo: 'Libro', autor: 'A', capitulo: 'Uno', pagina: 12, formato: 'PDF'},
     {titulo: 'Otro', autor: '', capitulo: '', pagina: null, formato: 'PDF'}]);
+  // Los cuadernos de cursos abiertos conservan su formato (se citan por sección) y su licencia recortada.
+  const notebook = core.parseEvent(JSON.stringify({type: 'meta', citations: [
+    {titulo: 'Módulo 04', autor: 'Álvarez', pagina: 12, capitulo: 'Ciclo mientras (while)', formato: 'IPYNB', licencia: 'Texto CC BY · código MIT'},
+    {titulo: 'Sin licencia', formato: 'IPYNB', licencia: '   '}, {titulo: 'Largo', formato: 'EPUB', licencia: 'x'.repeat(500)}]}));
+  assert.deepEqual(notebook.citations[0], {titulo: 'Módulo 04', autor: 'Álvarez', capitulo: 'Ciclo mientras (while)', pagina: 12, formato: 'IPYNB', licencia: 'Texto CC BY · código MIT'});
+  assert.equal('licencia' in notebook.citations[1], false);
+  assert.equal(notebook.citations[2].formato, 'EPUB');
+  assert.equal(notebook.citations[2].licencia.length, 120);
 });
 
 test('el historial solo envía los últimos turnos válidos y recortados', () => {
@@ -59,4 +68,48 @@ test('el estado explica qué hacer en cada caso', () => {
   assert.match(core.statusView({enabled: true, reachable: true, installed: false, model: 'qwen2.5-coder:7b'}).help, /ollama pull qwen2\.5-coder:7b/);
   assert.deepEqual(core.statusView({enabled: true, reachable: true, installed: true, model: 'm'}), {tone: 'ok', ready: true, label: 'Listo · m', help: ''});
   assert.equal(core.statusView({error: 'Solo en este equipo.'}).label, 'Sin acceso');
+  const idle = core.statusView({enabled: true, reachable: true, installed: true, loaded: false, model: 'm'});
+  assert.equal(idle.ready, true);
+  assert.equal(idle.idle, true);
+  assert.equal(idle.label, 'En reposo · m');
+});
+
+test('los eventos de la revisión se validan antes de pintarse', () => {
+  assert.deepEqual(core.parseEvent('{"type":"queue","position":2}'), {type: 'queue', position: 2});
+  assert.equal(core.parseEvent('{"type":"queue","position":"2"}'), null);
+  assert.equal(core.parseEvent('{"type":"field","name":"__proto__","value":"x"}'), null);
+  assert.deepEqual(core.parseEvent(JSON.stringify({type: 'field', name: 'mejorar', value: ['a', 3, '', 'b', 'c', 'd']})).value, ['a', 'b', 'c']);
+  assert.deepEqual(core.parseEvent('{"type":"done","truncated":true}'), {type: 'done', truncated: true});
+  const meta = core.parseEvent(JSON.stringify({type: 'meta', model: 'm', profile: 'balanced', objective: {passed: 5, total: 3}}));
+  assert.equal(meta.profile, 'balanced');
+  assert.equal(meta.objective, null);
+  const result = core.parseEvent(JSON.stringify({type: 'result', cached: 'sí', review: {
+    resumen: 'Bien', bien: ['x'], mejorar: [], criterios: [{id: 'correccion', etiqueta: 'Corrección', nivel: 'cumple', evidencia: 'Supera 3 de 3.', fuente: 'pruebas'},
+      {id: 'eficiencia', nivel: '<b>alto</b>', evidencia: 'L4'}, {nivel: 'cumple'}],
+    enlaces: {leccion: {titulo: 'Bucles'}, ejercicios: [{titulo: 'Suma'}, {id: 'sin-titulo'}], fuentes: [{titulo: 'Libro', pagina: 3, formato: 'PDF'}]},
+    modelo: 'qwen', perfil: 'turbo'
+  }}));
+  assert.equal(result.cached, false);
+  assert.deepEqual(result.review.criterios.map(item => [item.id, item.nivel, item.fuente]), [['correccion', 'cumple', 'pruebas'], ['eficiencia', 'no_evaluable', 'ia']]);
+  // Los identificadores de navegación se sanean: uno ausente o no válido queda vacío (sin botón).
+  assert.deepEqual(result.review.enlaces.ejercicios, [{id: '', titulo: 'Suma'}]);
+  assert.equal(result.review.perfil, '');
+});
+
+test('el origen y la evidencia de la rúbrica se sanean antes de pintarse', () => {
+  assert.equal(core.objective({passed: 1, total: 3, origen: 'certificado'}).origen, 'navegador');
+  assert.equal(core.objective({passed: 3, total: 3, origen: 'servidor'}).origen, 'servidor');
+  const [tests, ai, old] = core.review({criterios: [
+    {id: 'correccion', nivel: 'cumple', explicacion: 'Supera 3 de 3 casos.', fuente: 'pruebas', origen: 'servidor'},
+    {id: 'legibilidad', nivel: 'mejorable', linea: 2, fragmento: 'x'.repeat(200), explicacion: 'Nombres poco claros.', origen: 'servidor'},
+    {id: 'eficiencia', nivel: 'cumple', linea: -4, evidencia: 'Formato anterior.'}
+  ]}).criterios;
+  assert.deepEqual([tests.origen, ai.origen, ai.linea, ai.fragmento.length], ['servidor', null, 2, 160]);
+  assert.deepEqual([old.linea, old.explicacion], [null, 'Formato anterior.']);
+});
+
+test('la escalera de pistas sube por ejercicio hasta el nivel 3', () => {
+  const levels = new Map();
+  assert.deepEqual([1, 2, 3, 4].map(() => core.nextHintLevel(levels, 'clima')), [1, 2, 3, 3]);
+  assert.equal(core.nextHintLevel(levels, 'js-suma'), 1);
 });

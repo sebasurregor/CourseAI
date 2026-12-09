@@ -20,26 +20,40 @@ const storage = require('../assets/js/storage.js');
 const PASSWORD = 'una frase larga y segura';
 const NEW_PASSWORD = 'otra frase distinta y larga';
 
-/* Ollama simulado: responde en streaming al chat y con JSON a la revisión. */
+/* Ollama simulado: responde en streaming al chat y a la revisión (JSON por trozos), y a la precarga. */
+const REVIEW = {
+  resumen: 'Lee el nombre, pero falta el saludo.', bien: ['Nombres claros'], mejorar: ['Usa una función'], siguiente_paso: 'Prueba otro caso.', pregunta: '¿Qué pasa con una lista vacía?',
+  criterios: {
+    requisitos: {nivel: 'mejorable', linea: 2, fragmento: 'print(nombre)', explicacion: 'Imprime el alias sin la palabra Taller que pide el enunciado.'},
+    legibilidad: {nivel: 'cumple', linea: 1, fragmento: 'nombre = input()', explicacion: 'La variable nombre describe con claridad el dato que se lee.'},
+    eficiencia: {nivel: 'cumple', linea: 0, fragmento: '', explicacion: ''},
+    buenas_practicas: {nivel: 'excelente', linea: 1, fragmento: 'L1', explicacion: 'x'}
+  }
+};
+function ndjson(lines) {
+  return new Response(new ReadableStream({start(controller) {
+    for (const line of lines) controller.enqueue(new TextEncoder().encode(JSON.stringify(line) + '\n'));
+    controller.close();
+  }}), {headers: {'Content-Type': 'application/x-ndjson'}});
+}
 function fakeOllama() {
   const calls = [];
   const impl = async (url, init = {}) => {
     const body = init.body ? JSON.parse(init.body) : null;
     calls.push({url: String(url), body});
     if (String(url).endsWith('/api/tags')) return Response.json({models: [{name: 'qwen2.5-coder:7b'}]});
+    if (String(url).endsWith('/api/ps')) return Response.json({models: [{name: 'qwen2.5-coder:7b', model: 'qwen2.5-coder:7b'}]});
+    if (String(url).endsWith('/api/show')) return Response.json({capabilities: ['completion']});
+    if (Array.isArray(body?.messages) && !body.messages.length) return Response.json({done: true, done_reason: 'load', load_duration: 1.5e9});
     if (body?.format) {
-      const content = JSON.stringify({resumen: 'Funciona.', bien: ['Nombres claros'], mejorar: ['Usa una función'], siguiente_paso: 'Prueba otro caso.', pregunta: '¿Qué pasa con una lista vacía?'});
-      return Response.json({message: {role: 'assistant', content}, done: true});
+      const pieces = JSON.stringify(REVIEW).match(/.{1,7}/gs).map(content => ({message: {content}, done: false}));
+      return ndjson([...pieces, {done: true, done_reason: 'stop', eval_count: 60}]);
     }
-    const lines = ['Piensa ', 'en el ', 'bucle.'].map(text => JSON.stringify({message: {content: text}, done: false}) + '\n');
-    lines.push(JSON.stringify({done: true}) + '\n');
-    return new Response(new ReadableStream({start(controller) {
-      for (const line of lines) controller.enqueue(new TextEncoder().encode(line));
-      controller.close();
-    }}), {headers: {'Content-Type': 'application/x-ndjson'}});
+    return ndjson([...['Piensa ', 'en el ', 'bucle.'].map(content => ({message: {content}, done: false})), {done: true, done_reason: 'stop'}]);
   };
   return {impl, calls};
 }
+const events = text => text.trim().split('\n').map(line => JSON.parse(line));
 
 let server, app, base, outbox, ollama;
 
@@ -314,19 +328,41 @@ describe('SQL de las lecciones', () => {
 });
 
 describe('tutor con Ollama simulado', () => {
-  test('el estado consulta los modelos instalados', async () => {
+  const reviewBody = {exerciseId: 'insignia', code: 'nombre = input()\nprint(nombre)', results: {passed: 1, total: 2, detail: 'Caso 2: esperado «Hola, Ana».'}};
+  const formatCalls = () => ollama.calls.filter(call => call.body?.format).length;
+
+  test('el estado informa de modelo instalado, en memoria y cola', async () => {
     const res = await client().call('/api/ai/status');
     assert.equal(res.status, 200);
+    assert.equal(res.data.installed, true);
+    assert.equal(res.data.loaded, true);
+    assert.deepEqual(res.data.queue, {active: 0, queued: 0, concurrency: 2, maxQueue: 8});
     assert.ok(ollama.calls.some(call => call.url.endsWith('/api/tags')));
   });
 
-  test('el chat llega por partes y no envía datos fuera del equipo', async () => {
-    const res = await client().call('/api/ai/chat', {method: 'POST', body: {mode: 'pista', message: '¿Cómo recorro una lista?', lessonId: 'variables'}});
+  test('la precarga carga el modelo sin generar texto', async () => {
+    const res = await client().call('/api/ai/preload', {method: 'POST', body: {}});
     assert.equal(res.status, 200);
-    const events = res.data.trim().split('\n').map(line => JSON.parse(line));
-    assert.equal(events.at(-1).type, 'done');
-    assert.equal(events.filter(event => event.type === 'text').map(event => event.text).join(''), 'Piensa en el bucle.');
-    assert.ok(ollama.calls.every(call => call.url.startsWith('http://127.0.0.1:11434')));
+    assert.equal(res.data.loaded, true);
+    const call = ollama.calls.find(item => Array.isArray(item.body?.messages) && !item.body.messages.length);
+    assert.equal(call.body.keep_alive, '30m');
+    assert.equal(call.body.options.num_ctx, 8192, 'otro contexto obligaría a recargar el modelo');
+    const again = await client().call('/api/ai/preload', {method: 'POST', body: {}});
+    assert.equal(again.data.skipped, true);
+  });
+
+  test('el chat llega por partes, con perfil rápido y sin salir del equipo', async () => {
+    const res = await client().call('/api/ai/chat', {method: 'POST', body: {mode: 'pista', nivel: 1, message: '¿Cómo recorro una lista?', lessonId: 'variables'}});
+    assert.equal(res.status, 200);
+    const list = events(res.data);
+    assert.equal(list[0].profile, 'fast');
+    assert.equal(list.at(-1).type, 'done');
+    assert.equal(list.filter(event => event.type === 'text').map(event => event.text).join(''), 'Piensa en el bucle.');
+    const call = ollama.calls.at(-1);
+    assert.equal(call.body.options.num_ctx, 8192);
+    assert.equal(call.body.options.num_predict, 320);
+    assert.match(call.body.messages[0].content, /Pista 1 de 3/);
+    assert.ok(ollama.calls.every(item => item.url.startsWith('http://127.0.0.1:11434')));
   });
 
   test('limita el tamaño de la pregunta', async () => {
@@ -334,11 +370,73 @@ describe('tutor con Ollama simulado', () => {
     assert.equal(res.status, 413);
   });
 
-  test('la revisión devuelve comentarios estructurados', async () => {
-    const res = await client().call('/api/ai/review', {method: 'POST', body: {exerciseId: 'insignia', code: 'nombre = input()\nprint(nombre)', results: {passed: 1, total: 2}}});
+  test('la revisión publica cada campo completo y la rúbrica solo al validar', async () => {
+    const res = await client().call('/api/ai/review', {method: 'POST', body: reviewBody});
     assert.equal(res.status, 200, JSON.stringify(res.data));
-    assert.equal(res.data.resumen, 'Funciona.');
-    assert.deepEqual(res.data.mejorar, ['Usa una función']);
+    const list = events(res.data);
+    // El origen lo fija el servidor: los resultados del navegador son formativos.
+    assert.deepEqual(list[0], {type: 'meta', model: 'qwen2.5-coder:7b', profile: 'balanced', objective: {passed: 1, total: 2, origen: 'navegador'}});
+    const fields = list.filter(event => event.type === 'field');
+    assert.deepEqual(fields.map(event => event.name), ['resumen', 'bien', 'mejorar', 'siguientePaso', 'pregunta']);
+    assert.ok(list.findIndex(event => event.type === 'result') > list.indexOf(fields.at(-1)));
+    const {review, cached} = list.find(event => event.type === 'result');
+    assert.equal(cached, false);
+    assert.equal(review.resumen, 'Lee el nombre, pero falta el saludo.');
+    const level = Object.fromEntries(review.criterios.map(item => [item.id, item.nivel]));
+    // El análisis estático (si hay Python en el equipo) llega antes que la IA y lo calcula el servidor.
+    const analysis = list.find(event => event.type === 'static');
+    if (analysis) {
+      assert.ok(list.indexOf(analysis) < list.indexOf(fields[0]));
+      assert.equal(analysis.estatico.origen, 'servidor');
+      assert.equal(analysis.estatico.sintaxis.ok, true);
+    }
+    // Corrección por las pruebas; sin evidencia o con un nivel inventado, el criterio de la IA no se puede
+    // evaluar. buenas_practicas («excelente», sin fragmento) lo cubre la herramienta estática si está disponible.
+    assert.deepEqual(level, {correccion: 'mejorable', requisitos: 'mejorable', legibilidad: 'cumple', eficiencia: 'no_evaluable', buenas_practicas: analysis ? 'cumple' : 'no_evaluable'});
+    assert.equal(review.criterios.find(item => item.id === 'buenas_practicas').fuente, analysis ? 'estatico' : 'ia');
+    assert.equal(review.criterios.find(item => item.id === 'legibilidad').fuente, 'ia');
+    assert.equal(review.enlaces.leccion.id, 'variables');
+    // Con un caso fallido, la actividad recomendada es repasar la lección (la decide el servidor con las pruebas).
+    assert.deepEqual([review.enlaces.siguiente.tipo, review.enlaces.siguiente.id], ['leccion', 'variables']);
+    assert.equal(list.at(-1).type, 'done');
+    const sent = ollama.calls.filter(call => call.body?.format).at(-1).body;
+    assert.equal(sent.stream, true);
+    assert.match(sent.messages[1].content, /L2 print\(nombre\)/);
+    if (analysis) assert.match(sent.messages[1].content, /Análisis estático del servidor/);
+  });
+
+  test('una evaluación idéntica sale de la caché', async () => {
+    const before = formatCalls();
+    const res = await client().call('/api/ai/review', {method: 'POST', body: reviewBody});
+    assert.equal(events(res.data).find(event => event.type === 'result').cached, true);
+    assert.equal(formatCalls(), before);
+  });
+
+  test('la revisión valida el ejercicio y el código antes de abrir el flujo', async () => {
+    const unknown = await client().call('/api/ai/review', {method: 'POST', body: {exerciseId: 'no-existe', code: 'x'}});
+    assert.equal(unknown.status, 400);
+    const empty = await client().call('/api/ai/review', {method: 'POST', body: {exerciseId: 'insignia', code: '  '}});
+    assert.equal(empty.status, 400);
+  });
+
+  test('el historial de evaluaciones es de cada cuenta y no guarda código', async () => {
+    const beto = client();
+    const signin = await beto.call('/api/auth/sign-in/username', {method: 'POST', body: {username: 'beto_dev', password: PASSWORD}});
+    assert.equal(signin.status, 200);
+    assert.equal((await client().call('/api/ai/reviews')).status, 401);
+    const before = formatCalls();
+    await beto.call('/api/ai/review', {method: 'POST', body: reviewBody});
+    assert.equal(formatCalls(), before + 1, 'la caché de otra persona no se comparte');
+    const res = await beto.call('/api/ai/reviews?exerciseId=insignia');
+    assert.equal(res.status, 200);
+    assert.equal(res.data.items.length, 1);
+    assert.equal(res.data.items[0].passed, 1);
+    assert.equal(res.data.items[0].origen, 'navegador');
+    assert.equal(res.data.items[0].criterios.length, 5);
+    assert.ok(!JSON.stringify(res.data).includes('print(nombre)'));
+    const ana = client();
+    await ana.call('/api/auth/sign-in/username', {method: 'POST', body: {username: 'ana_dev', password: NEW_PASSWORD}});
+    assert.deepEqual((await ana.call('/api/ai/reviews')).data.items, []);
   });
 
   test('la biblioteca personal responde que falta el índice', async () => {

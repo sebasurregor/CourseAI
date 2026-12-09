@@ -11,6 +11,9 @@
     "start": "node server/index.mjs",
     "db:local": "node tools/dev-db.mjs",
     "library:index": "node tools/library-index.mjs",
+    "library:verify": "node tools/verify-references.mjs",
+    "ai:bench": "node tools/ai-bench/run.mjs",
+    "ai:review-eval": "node tools/ai-bench/reviewer-eval.mjs",
     "test": "node --test"
   },
   "dependencies": {

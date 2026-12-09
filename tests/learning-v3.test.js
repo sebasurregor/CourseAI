@@ -33,7 +33,7 @@ test('v2 se migra sin escrituras al leer y conserva perfil, historial y diagnós
 test('50 identificadores, 47 orígenes, orden, variantes, playlists y materiales coinciden con el catálogo', () => {
   assert.equal(catalog.external.length,50);
   assert.equal(Object.keys(catalog.sources).length,47);
-  assert.equal(catalog.exercises.size,94);
+  assert.equal(catalog.exercises.size,110);
   assert.deepEqual(catalog.owner.categories,owner.categories);
   assert.deepEqual(catalog.owner.resources,owner.complementaryResources);
   for (const [i,p] of catalog.external.entries()) {

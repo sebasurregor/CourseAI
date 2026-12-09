@@ -12,7 +12,8 @@ function createLabBrowser(root,app,open) {
       choices.map(([value,name]) => '<option value="'+esc(value)+'"'+(filters[id]===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></div>';
   }
   function home() {
-    const topicChoices = [...curriculum.topics.map(t => [t.id,t.short]),...catalog.owner.categories.map(c => [c.id,c.name])];
+    // Los temas de JavaScript y SQL llevan su lenguaje: «Funciones» existe en Python y en JavaScript.
+    const topicChoices = [...curriculum.topics.map(t => [t.id,t.language ? t.short+' · '+t.language : t.short]),...catalog.owner.categories.map(c => [c.id,c.name])];
     root.innerHTML = studyUI.page({title:'Laboratorio',subtitle:'Elige una actividad, programa tu solución y compruébala con casos de prueba.',objective:'Resuelve un ejercicio en tres pasos: lee el enunciado, programa en el editor y ejecuta los casos de prueba.'}) +
       '<div class="lab-banner"><div><div class="kicker">Cuaderno de práctica</div><h2>Del enunciado al código</h2><p>'+catalog.original.length+' ejercicios originales · '+catalog.external.length+' actividades de LeetCode</p></div><div class="terminal-art" aria-hidden="true"><img width="32" height="32" alt="" src="assets/icons/console.png"><i></i><i></i><i></i></div></div>'+
       '<div class="catalog-filters lab-filters">'+field('collection','Colección',[['original','Originales'],['leetcode','LeetCode']])+
