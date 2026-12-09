@@ -104,7 +104,7 @@ test('mide la complejidad de las funciones y detecta ciclos que no terminan', {s
 
 test('las soluciones de referencia de Python no tienen errores ni incumplen el enunciado', {skip}, async () => {
   const python = catalog.original.filter(p => catalog.languagesFor(p)[0] === 'python');
-  assert.equal(python.length, 46);
+  assert.equal(python.length, 56);
   for (const p of python) {
     const result = await analyze(p.solution, p.checks || {});
     assert.equal(result.hechos.sintaxis.ok, true, p.id);
@@ -112,7 +112,7 @@ test('las soluciones de referencia de Python no tienen errores ni incumplen el e
     assert.ok((result.hechos.requisitos || []).every(check => check.cumple), p.id);
   }
   // Los talleres con restricciones explícitas las declaran; el código inicial de las funciones aún no devuelve nada.
-  assert.deepEqual(python.filter(p => p.checks).map(p => p.id).sort(), ['buscar-codigo-ordenado', 'contar-pares', 'digitos', 'lectura-mayor', 'limites-de-recorrido', 'mayor-de-tres', 'pares-hasta', 'promedio-func', 'rotar', 'saludo-func']);
+  assert.deepEqual(python.filter(p => p.checks).map(p => p.id).sort(), ['buscar-codigo-ordenado', 'contar-pares', 'digitos', 'lectura-mayor', 'limites-de-recorrido', 'lotes-envio', 'mayor-de-tres', 'pares-hasta', 'promedio-func', 'rotar', 'saludo-func']);
   const starter = await analyze(catalog.starterFor(catalog.exercises.get('saludo-func'), 'python'), catalog.exercises.get('saludo-func').checks);
   assert.ok(rules(starter).includes('devuelve-saludo'));
 });

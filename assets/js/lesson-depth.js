@@ -44,6 +44,71 @@ const lessonDepth = (() => {
     return Object.freeze(source);
   }
   return Object.freeze({
+  'modulos-programa': {
+    ideas: [
+      "El módulo define los nombres que otros archivos pueden importar.",
+      "Una función que recibe datos como argumentos resulta fácil de probar.",
+      "La guarda __main__ separa la ejecución del programa de la importación."
+    ],
+    sources: [
+      cite('distilled', '«Modules and Packages»', 240, 'Identifica dónde se ejecuta el código de nivel superior.', {printed: false}),
+      cite('distilled', '«Modules»', 45, 'Localiza los nombres que un módulo pone a disposición del programa.')
+    ],
+    question: '¿Qué ocurriría al importar una función si hubiera una lectura de teclado fuera de la guarda?',
+    search: 'modules import', temas: ['python']
+  },
+  'archivos-texto': {
+    ideas: [
+      "El modo de apertura determina el destino del contenido anterior.",
+      "Cerrar la escritura antes de releer permite observar el resultado completo.",
+      "Una línea vacía y un archivo sin líneas representan observaciones diferentes."
+    ],
+    sources: [
+      cite('distilled', '«File Input and Output»', 27, 'Sigue el recorrido de las líneas dentro del bloque with.'),
+      cite('lpthw5', '«Reading and Writing Files»', 75, 'Identifica qué operación reemplaza el contenido previo.')
+    ],
+    question: '¿Cómo distinguirías una bitácora con una observación vacía de una sin observaciones?',
+    search: 'file input output', temas: ['python']
+  },
+  'json-csv': {
+    ideas: [
+      "Un campo CSV entrecomillado puede incluir el separador.",
+      "El formato JSON distingue texto, números y valores booleanos.",
+      "Convertir los importes después de leer la fila conserva intactos los nombres."
+    ],
+    sources: [
+      cite('distilled', '«read_portfolio»', 47, 'Observa cuándo convierte los campos de cada fila CSV.'),
+      cite('fluent2', '«from_json»', 562, 'Examina qué tipo se espera después de deserializar.')
+    ],
+    question: '¿Qué fila escribirías para detectar un lector que divide el CSV con split por comas?',
+    search: 'csv reader json loads', temas: ['python']
+  },
+  'excepciones-depuracion': {
+    ideas: [
+      "La última línea del traceback identifica el tipo de error.",
+      "El marco de la llamada conserva la pista sobre qué función recibió el dato.",
+      "Una entrada mínima facilita repetir el fallo después de corregirlo."
+    ],
+    sources: [
+      cite('distilled', '«Exceptions»', 79, 'Relaciona el tipo de excepción con el manejador que recibe el control.'),
+      cite('lpthw5', '«Designing and Debugging»', 167, 'Busca cómo reducir el problema antes de cambiar el código.')
+    ],
+    question: '¿Qué dato inspeccionarías si una función falla únicamente cuando recibe texto vacío?',
+    search: 'exceptions debugging', temas: ['python']
+  },
+  'pruebas-limites': {
+    ideas: [
+      "Un resultado esperado se deriva del requisito.",
+      "Probar ambos lados de un umbral revela errores de inclusión.",
+      "Conservar un contraejemplo protege la corrección ante futuros cambios."
+    ],
+    sources: [
+      cite('distilled', '«Assertions»', 92, 'Observa cuándo falla una afirmación.'),
+      cite('lpthw5', '«Automated Testing»', 273, 'Identifica la función que comprueba el comportamiento de otra.')
+    ],
+    question: '¿Qué caso agregarías si todas las pruebas actuales usan valores estrictamente dentro del rango?',
+    search: 'assertions automated testing', temas: ['python']
+  },
   entorno: {
     ideas: [
       'El intérprete lee tu archivo de arriba abajo y ejecuta cada línea en orden; si una falla, las siguientes no llegan a ejecutarse.',

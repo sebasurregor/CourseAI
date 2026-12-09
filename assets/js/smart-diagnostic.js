@@ -11,7 +11,7 @@ const smartDiagnostic = (() => {
     {id:'funciones', name:'Funciones', self:2, start:{lesson:'funciones'}},
     {id:'estructuras_datos', name:'Estructuras de datos', self:3, start:{lesson:'listas'}},
     {id:'algoritmos_logica', name:'Algoritmos y lógica', self:4, start:{phase:2}},
-    {id:'depuracion_lectura', name:'Depuración y lectura de errores', self:5, start:{phase:3}},
+    {id:'depuracion_lectura', name:'Depuración y lectura de errores', self:5, start:{lesson:'excepciones-depuracion'}},
     {id:'poo', name:'Programación orientada a objetos', self:null, start:{phase:4}}
   ];
   /* Afirmaciones de autopercepción que no pertenecen a una competencia evaluada: se responden al final. */
@@ -20,7 +20,7 @@ const smartDiagnostic = (() => {
     en2:'terminal-rutas', en6:'terminal-rutas', en3:'git-historial', en4:'git-historial', en9:'git-historial', en12:'git-historial',
     ed2:'diccionarios', ed3:'diccionarios', ed7:'diccionarios', ed10:'diccionarios', ed4:'conjuntos',
     ed8:'ordenamiento', ed12:'ordenamiento', al2:'busqueda', al4:'busqueda', al5:'busqueda', al10:'busqueda',
-    al7:'tuplas', al9:'cadenas'
+    al7:'tuplas', al9:'cadenas', dp4:'pruebas-limites', dp12:'pruebas-limites'
   };
   function studyTarget(row,state) {
     const answers = answersOf(state);

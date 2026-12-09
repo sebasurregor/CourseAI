@@ -7,7 +7,7 @@ const academy = (() => {
     {language:'Python',phase:0,weeks:[0],topics:['entorno','terminal-rutas','git-historial']},
     {language:'Python',phase:1,weeks:[1,2,3],topics:['variables','operadores','condicionales','ciclo-while','ciclo-for','funciones']},
     {language:'Python',phase:2,weeks:[4,5,6],topics:['listas','cadenas','tuplas','diccionarios','conjuntos','pilas-colas','busqueda','ordenamiento']},
-    {language:'Python',phase:3,weeks:[7,8],topics:[]},
+    {language:'Python',phase:3,weeks:[7,8],topics:['modulos-programa','archivos-texto','json-csv','excepciones-depuracion','pruebas-limites']},
     {language:'Python',phase:4,weeks:[9],topics:[]},
     {language:'JavaScript',phase:5,weeks:[10,11],topics:['js-valores','js-decisiones','js-bucles','js-funciones']},
     {language:'SQL',phase:6,weeks:[],topics:['sql-consultas','sql-orden','sql-resumen','sql-uniones']},

@@ -6,7 +6,9 @@ Este proyecto es un espacio personal de estudio para un estudiante universitario
 
 No es solamente un curso de Python. La ruta integra fundamentos transferibles y práctica con Python y JavaScript, con opciones posteriores para Go, Rust, desarrollo web, datos e IA, ciberseguridad, sistemas y DevOps.
 
-## Contenido que ya existe
+> Este documento conserva el contexto inicial. Consulta el [brief vigente](docs/MASTER_PRODUCT_BRIEF.md) y el [estado del desarrollo](docs/PROJECT_HANDOFF.md) para decisiones y capacidades actuales.
+
+## Contenido de la entrega inicial
 
 - Página de inicio con indicadores de progreso y recomendación de siguiente paso.
 - Roadmap de 8 fases desplegables.
@@ -31,7 +33,7 @@ No es solamente un curso de Python. La ruta integra fundamentos transferibles y 
 6. Evitar abrumar: mostrar el siguiente paso y revelar contenido progresivamente.
 7. Separar recursos esenciales de lecturas opcionales y avanzadas.
 
-## Decisiones técnicas actuales
+## Decisiones técnicas de la entrega inicial
 
 - Aplicación estática: HTML, CSS y JavaScript vanilla.
 - Sin frameworks ni dependencias externas obligatorias.

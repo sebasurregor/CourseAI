@@ -2,7 +2,7 @@
 
 > **Inicio de sesión actualizado:** para cuentas Google personales utiliza Google Antigravity, no el antiguo inicio de sesión personal de Gemini CLI. Consulta primero `MIGRACION_ANTIGRAVITY.md` o `CONFIGURACION_WINDOWS.md`.
 
-Plataforma en español con cinco vistas educativas, **Cuenta** y **Perfil**. En **Aprender** recorres 25 lecciones interactivas (17 de Python, cuatro de JavaScript y cuatro de SQL) y exploras ocho unidades con sus objetivos semanales. **Laboratorio** ofrece 78 talleres originales con casos de prueba, **Diagnóstico** se adapta a tus respuestas con un banco de 120 preguntas y contrasta comprensión con autopercepción, y **Biblioteca** filtra los recursos por categoría, lenguaje y tema.
+Academia en español para aprender programación con lecciones, diagnóstico, proyectos y talleres ejecutables. El [estado del desarrollo](docs/PROJECT_HANDOFF.md) recoge las versiones, el contenido disponible y las verificaciones de la última entrega.
 
 Cada unidad tiene un mundo ilustrado con ocho estaciones. Inicio recorre 50 paisajes automáticamente. En el mapa puedes desplegar el selector para cambiar de lenguaje. Para iniciar el diagnóstico, finaliza tu perfil y elige «Empezar diagnóstico». En Perfil eliges cómo se mueven las animaciones (Automático, Siempre o Desactivadas), consultas tus insignias y ajustas tus preferencias académicas. Los talleres separan enunciado, programación y evaluación: el editor queda arriba, la terminal debajo y las pistas se abren con la bombilla. Python y JavaScript se ejecutan en el navegador; SQL, en el servidor local. Los retos externos conservan su seguimiento declarado.
 
@@ -13,7 +13,7 @@ El [inventario bibliográfico y la propuesta FTS5](docs/catalogs/KNOWLEDGE_LIBRA
 ## 1. Estructura
 
 ```text
-Mi_Roadmap_Gemini_Ready/
+RoadCode/
 ├── index.html                           # Estructura y contenido de la interfaz
 ├── assets/
 │   ├── css/
@@ -82,14 +82,14 @@ Después abre `http://localhost:8787`. La guía [CUENTAS_Y_OLLAMA.md](docs/CUENT
 
 **Opción 1: Visual Studio Code + Live Server**
 
-1. Abre la carpeta raíz `Mi_Roadmap_Gemini_Ready` en Visual Studio Code.
+1. Abre la carpeta raíz `RoadCode` en Visual Studio Code.
 2. Instala la extensión **Live Server** si todavía no la tienes.
 3. Haz clic derecho en `index.html` y selecciona **Open with Live Server**.
 4. Se abrirá una dirección local en tu navegador, normalmente `http://127.0.0.1:5500`.
 
 **Opción 2: Servidor local con Python (Windows / PowerShell)**
 
-Desde PowerShell situado dentro de la carpeta raíz `Mi_Roadmap_Gemini_Ready`, ejecuta:
+Desde PowerShell situado dentro de la carpeta raíz `RoadCode`, ejecuta:
 
 ```powershell
 python -m http.server 8000

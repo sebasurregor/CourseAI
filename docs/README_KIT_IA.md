@@ -1,11 +1,11 @@
 # Kit de prompts y Agent Skills — Mi Roadmap de Programación
 
-Este kit está integrado dentro del proyecto `Mi_Roadmap_Gemini_Ready` (en la carpeta `docs/`) para continuar el desarrollo con **Google Antigravity** (extensión de VS Code o CLI `agy`) sin reconstruir la aplicación desde cero.
+Este kit está integrado dentro del proyecto `RoadCode` (en la carpeta `docs/`) para continuar el desarrollo con **Google Antigravity** (extensión de VS Code o CLI `agy`) sin reconstruir la aplicación desde cero.
 
 ## Cómo usarlo
 
 1. Conserva un punto de recuperación en Git y exporta tu progreso actual desde el botón **Exportar** de la aplicación antes de cada mejora.
-2. Abre la carpeta raíz `Mi_Roadmap_Gemini_Ready` en Visual Studio Code con la extensión oficial **Google Antigravity**, o inicia `agy` desde PowerShell dentro de esa carpeta (ver `CONFIGURACION_WINDOWS.md` y `MIGRACION_ANTIGRAVITY.md`).
+2. Abre la carpeta raíz `RoadCode` en Visual Studio Code con la extensión oficial **Google Antigravity**, o inicia `agy` desde PowerShell dentro de esa carpeta (ver `CONFIGURACION_WINDOWS.md` y `MIGRACION_ANTIGRAVITY.md`).
 3. Antigravity cargará automáticamente el contexto de `GEMINI.md` y las Agent Skills principales ubicadas en `.agents/skills/`.
 4. Si trabajas paso a paso con el kit, usa `docs/prompts/00_PROMPT_MAESTRO.md` como referencia de contexto y ejecuta los prompts de `docs/prompts/` **uno por uno y en el orden sugerido**.
 5. No implementes varias funciones en una sola petición. Verifica cada módulo (y revisa el `git diff`) antes de empezar el siguiente.
@@ -13,7 +13,7 @@ Este kit está integrado dentro del proyecto `Mi_Roadmap_Gemini_Ready` (en la ca
 ## Estructura real del proyecto
 
 ```text
-Mi_Roadmap_Gemini_Ready/
+RoadCode/
 ├── index.html
 ├── assets/
 │   ├── css/styles.css

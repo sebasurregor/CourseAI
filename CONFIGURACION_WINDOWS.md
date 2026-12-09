@@ -51,7 +51,7 @@ Documentación: https://antigravity.google/docs/getting-started/
 Estructura esperada:
 
 ```text
-Mi_Roadmap_Gemini_Ready/
+RoadCode/
 ├── GEMINI.md
 ├── .agents/
 │   └── skills/

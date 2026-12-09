@@ -56,7 +56,7 @@ def verify_lessons(page, captures):
             root.locator('[data-key="exit"]').click()
             expect(root.locator(f'[data-key="{lesson}"]')).to_be_focused()
 
-    for unit in (3, 4, 5):
+    for unit in (4, 5):
         root.locator("#map-unit").select_option(str(unit))
         expect(root.locator(".trail-node")).to_have_count(0)
         expect(root.locator(".map-work")).to_contain_text("Lecciones interactivas pendientes")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 05C.2A · Cañón y consolidación
+
+- Cinco lecciones enlazan módulos, archivos, JSON y CSV, depuración y pruebas con diez talleres y 37 casos. Los ejercicios de archivos usan el entorno virtual de Pyodide.
+- Se verificaron diez citas nuevas y se probaron el Tutor y el Reviewer con Ollama local y datos sintéticos.
+- El [handoff](docs/PROJECT_HANDOFF.md) registra la referencia publicada, las pruebas y la revisión focalizada del historial. El [brief](docs/MASTER_PRODUCT_BRIEF.md) y el [roadmap](docs/DEVELOPMENT_ROADMAP.md) reúnen los criterios de producto y las fases posteriores.
+
 ## 05C.1 · Academia de Python
 
 - Valle incorpora Terminal y rutas y Git e historial. Ríos incorpora Cadenas, Tuplas, Diccionarios, Conjuntos, Pilas y colas, Búsqueda y Ordenamiento. Las nueve lecciones usan el lector de ocho pasos y añaden 27 preguntas, con tres trazas de ejecución y seis visualizaciones comparables.

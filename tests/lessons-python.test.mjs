@@ -34,7 +34,9 @@ function run(code, input = '') {
   const result = spawnSync(PYTHON, ['-I', '-X', 'utf8', file], {input:input + '\n', encoding: 'utf8', timeout: 10000, env: process.env});
   return {out: result.stdout.replace(/\r\n/g, '\n'), error: result.stderr, status: result.status};
 }
-const pythonExercises = problems.filter(p => p.language === 'Python');
+// Los ejercicios que escriben archivos se comprueban en el Worker real con python_05c2a_browser.py.
+const virtualFiles = new Set(['archivos-texto', 'json-csv']);
+const pythonExercises = problems.filter(p => p.language === 'Python' && !virtualFiles.has(p.topic));
 
 test('cada solución de referencia de Python supera todos sus casos', {skip}, () => {
   let cases = 0;
@@ -80,7 +82,7 @@ test('la ejecución paso a paso coincide con la ejecución real del ejemplo', {s
 });
 
 test('las salidas de los ejemplos y de las predicciones de Python son correctas', {skip}, () => {
-  for (const topic of curriculum.topics.filter(t => !t.language)) {
+  for (const topic of curriculum.topics.filter(t => !t.language && !virtualFiles.has(t.id))) {
     const example = run(topic.code);
     assert.equal(example.status, 0, example.error);
     assert.equal(example.out.trimEnd(), topic.output, topic.id + ' (ejemplo)');
@@ -111,7 +113,7 @@ test('Valle y Ríos completan las nueve lecciones enumeradas con práctica guiad
   assert.deepEqual(python[0].topics, ['entorno', ...PHASE_05C1.slice(0,2)]);
   assert.deepEqual(python[1].topics, ['variables', 'operadores', 'condicionales', 'ciclo-while', 'ciclo-for', 'funciones']);
   assert.deepEqual(python[2].topics, ['listas', ...PHASE_05C1.slice(2)]);
-  assert.deepEqual(python.filter(unit=>!unit.topics.length).map(unit=>unit.phase), [3,4,7]);
+  assert.deepEqual(python.filter(unit=>!unit.topics.length).map(unit=>unit.phase), [4,7]);
   assert.ok(!python[0].pending && !python[2].pending);
   const ids = curriculum.topics.map(t => t.id);
   assert.equal(new Set(ids).size, ids.length, 'identificadores únicos');
@@ -127,4 +129,17 @@ test('Valle y Ríos completan las nueve lecciones enumeradas con práctica guiad
   assert.ok(catalog.matchesTopic(catalog.exercises.get('lc-041'), 'conjuntos'));
   assert.ok(catalog.matchesTopic(catalog.exercises.get('lc-041'), 'variables'));
   assert.ok(!catalog.matchesTopic(catalog.exercises.get('lc-041'), 'ordenamiento'));
+});
+
+test('Cañón conecta cada estación con dos talleres, fuentes y un reto independiente', () => {
+  const {topics} = academy.units.find(unit => unit.phase === 3);
+  assert.deepEqual(topics, ['modulos-programa', 'archivos-texto', 'json-csv', 'excepciones-depuracion', 'pruebas-limites']);
+  for (const id of topics) {
+    const lesson = curriculum.topics.find(item => item.id === id);
+    const pair = problems.filter(item => item.topic === id);
+    assert.deepEqual(pair.map(item => item.level), ['Inicial', 'Intermedio']);
+    assert.equal(pair[1].id, lesson.challenge);
+    assert.ok(pair.every(item => item.cases.length >= 3 && item.hints.length >= 2));
+    assert.ok(lessonDepth[id].sources.every(source => source.id && source.page));
+  }
 });
