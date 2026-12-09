@@ -8,9 +8,9 @@ from academy_browser import local_server
 from python_05c1_browser import capture
 
 
-def verify_cases(page):
-    return page.evaluate("""async () => {
-      const ids = academy.units.find(u => u.phase === 3).topics;
+def verify_cases(page, phase=3):
+    return page.evaluate("""async phase => {
+      const ids = academy.units.find(u => u.phase === phase).topics;
       const run = (code, input = '') => pythonRuntime.run(code, input, () => {});
       async function check(code, input, expected, label) {
         const result = await run(code, input);
@@ -37,7 +37,7 @@ def verify_cases(page):
         }
       }
       return count;
-    }""")
+    }""", phase)
 
 
 def main():

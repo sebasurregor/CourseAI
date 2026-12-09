@@ -1,5 +1,10 @@
 # Changelog
 
+## 05C.2B · Ciudad y biblioteca privada
+
+- Seis lecciones y doce talleres de objetos, composición, reglas puras y pruebas. El proyecto de biblioteca enlaza seis hitos con las evidencias del borrador actual.
+- La búsqueda y el Tutor utilizan el índice privado recuperado. El indexador admite metadatos locales opcionales sin depender del inventario versionado. El [handoff](docs/PROJECT_HANDOFF.md) documenta la retirada pendiente y las verificaciones.
+
 ## 05C.2A · Cañón y consolidación
 
 - Cinco lecciones enlazan módulos, archivos, JSON y CSV, depuración y pruebas con diez talleres y 37 casos. Los ejercicios de archivos usan el entorno virtual de Pyodide.

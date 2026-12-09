@@ -1,16 +1,22 @@
 # Estado del desarrollo de RoadCode
 
-## Entrega 05C.2A · 9 de diciembre de 2026
+## Entrega 05C.2B · 9 de diciembre de 2026
 
-Fuente de verdad para el estado de implementación y verificación. El repositorio oficial es [CourseAI](https://github.com/sebasurregor/CourseAI). Al iniciar la fase, `main`, `origin/main` y HEAD coincidían en `bd11fc5`, con índice y árbol limpios. 05C.2A se entrega como cambios locales pendientes de aprobación para commit. El [brief de producto](MASTER_PRODUCT_BRIEF.md) recoge los criterios vigentes y el [roadmap](DEVELOPMENT_ROADMAP.md) ordena el trabajo futuro.
+Fuente de verdad para el estado de implementación y verificación. El repositorio oficial es [CourseAI](https://github.com/sebasurregor/CourseAI). La fase parte de `main` en `c13606a`, también en `origin/main`. 05C.2B se entrega en el árbol de trabajo. El [brief de producto](MASTER_PRODUCT_BRIEF.md) recoge los criterios vigentes y el [roadmap](DEVELOPMENT_ROADMAP.md) ordena el trabajo futuro.
 
 | Área | Disponible |
 | --- | --- |
-| Aprender | 30 lecciones de ocho pasos. Python ofrece 3 en Valle, 6 en Bosque, 8 en Ríos y 5 en Cañón. JavaScript y SQL ofrecen 4 cada uno. Ciudad y Cima conservan sus estaciones guiadas. Go y Rust ofrecen mapas y recursos. |
-| Laboratorio | 88 talleres originales. Python tiene 56 con 192 casos, JavaScript 16 con 55 y SQL 16 con 48. Hay 50 actividades externas con 47 problemas de origen. |
+| Aprender | 36 lecciones de ocho pasos. Python ofrece 3 en Valle, 6 en Bosque, 8 en Ríos, 5 en Cañón y 6 en Ciudad. JavaScript y SQL ofrecen 4 cada uno. Cima conserva sus estaciones guiadas. Go y Rust ofrecen mapas y recursos. |
+| Laboratorio | 100 talleres originales. Python tiene 68 con 240 casos, JavaScript 16 con 55 y SQL 16 con 48. Hay 50 actividades externas con 47 problemas de origen. |
 | Evaluación | 120 preguntas de diagnóstico en diez competencias y cinco afirmaciones de cierre. Las lecciones distinguen comprensión, predicción y práctica. El Reviewer combina resultados, análisis estático de Python y orientación del modelo. Python y JavaScript tienen evidencia formativa del navegador. SQL dispone de verificación en el servidor. |
 | Inicio y Perfil | Reanudación de la última lección incompleta, progreso por lenguaje, 14 insignias y preferencia de movimiento. |
 | Cuenta | Autenticación y sincronización con control de revisión probadas en local. Neon, SMTP real e IA remota requieren aprobación separada. |
+
+### Ciudad
+
+El proyecto de biblioteca conecta seis hitos con doce talleres. El recorrido comienza creando instancias y termina probando la colaboración entre ejemplar y servicio de préstamos. Entre ambos se practican constructores y estado, propiedades e invariantes, composición frente a herencia, funciones puras y un adaptador JSON separado de la regla de disponibilidad. Cada visualización ofrece dos escenarios ejecutables con Pyodide.
+
+El panel del proyecto cuenta los retos cuyos casos se superaron con el borrador actual. Registrar la entrega requiere las seis evidencias. El estudiante puede integrar sus reglas en un único programa. El resultado de los casos es formativo y la integración final es declarada. La presencia de una clase por sí sola no acredita la calidad del diseño.
 
 ### Cañón
 
@@ -28,15 +34,17 @@ El proyecto histórico de la unidad sigue siendo el gestor de tareas. Los taller
 
 ### Biblioteca y privacidad
 
-La ruta resuelta por la configuración real de la aplicación carecía de índice. La búsqueda desde la aplicación queda pendiente de disponer de ese archivo privado. En el índice temporal de 234 documentos usado en 05C.1 se localizaron los apartados con consultas selectivas. La verificación por huella y página pasó para las 71 citas, incluidas diez del Cañón. Una de las obras de la colección carece de texto extraíble.
+LIBRARY_DB no tenía un valor explícito. Se instaló una copia consistente del índice temporal en la ubicación privada predeterminada de la aplicación. SQLite confirmó su integridad. La copia contiene 234 documentos y permite verificar las 83 citas, incluidas doce de Ciudad. El indexador puede tomar metadatos de un inventario privado opcional junto al índice o mediante LIBRARY_INVENTORY. La comprobación incremental reconoció el ejemplar sin reindexarlo.
 
 En las 14 revisiones alcanzables por las referencias locales se revisaron nombres, firmas de archivo y patrones de credenciales en 647 blobs distintos. Se distinguieron las cadenas de ejemplo de credenciales reales. La comprobación focalizada no detectó claves utilizables, libros redistribuidos ni un índice SQLite. Se identificaron PDF históricos de recorridos de diseño y un ZIP de respaldo del proyecto en una referencia local distinta de main. El ZIP del runtime corresponde a la biblioteca estándar de Python. Pyodide y Devicon incluyen su licencia, y los dos iconos PNG llevan atribución visible a Icons8. Esta comprobación no acredita individualmente los derechos de todos los recursos gráficos.
 
-**Exposición pública constatada.** El inventario bibliográfico versionado identifica títulos y huellas de ejemplares de la colección personal. El propietario debe decidir si desea mantener públicos esos metadatos. El examen se limita a las referencias disponibles en este clon y no cubre forks, referencias remotas ausentes ni objetos inalcanzables.
+**Exposición pública constatada.** El inventario bibliográfico versionado identifica títulos y huellas de ejemplares de la colección personal. El inventario se copió y verificó fuera del repositorio. El único consumidor de código era el indexador, que ya utiliza la ruta privada. La revisión automática agotó su cuota antes de autorizar la retirada del archivo versionado. La copia del árbol público y las versiones históricas siguen presentes. El examen se limita a las referencias disponibles en este clon y no cubre forks, referencias remotas ausentes ni objetos inalcanzables.
 
 ### Evidencia de la entrega
 
-La base pasó 180 pruebas y la entrega pasó 181, sin omisiones. Chrome 158 ejecutó los 37 casos de los diez nuevos talleres y los diez ejemplos y predicciones en Pyodide. Se comprobó el descarte de archivos entre ejecuciones, el acceso por teclado al lector, la reanudación tras recargar y la vista de 390 px. También pasaron las regresiones de Academia, Mundos y 05C.1.
+En 05C.2B pasaron 183 pruebas, incluidas las 181 de base. Chrome 158 comprobó 48 casos en Pyodide, doce ejemplos y predicciones, la reanudación y la acreditación de un hito tras recargar. Se probó la búsqueda con el servidor real desde Biblioteca y desde una lección. Una consulta al Tutor con Ollama local recibió una cita del índice efectivo. El Reviewer se comprobó mediante sus pruebas de integración y de enlaces curriculares. [Mapa](capturas/05C2B/ciudad-mapa.png) · [Hitos](capturas/05C2B/biblioteca-hitos.png) · [Estado en móvil](capturas/05C2B/estado-movil.png).
+
+En 05C.2A la base pasó 180 pruebas y la entrega pasó 181, sin omisiones. Chrome 158 ejecutó los 37 casos de los diez nuevos talleres y los diez ejemplos y predicciones en Pyodide. Se comprobó el descarte de archivos entre ejecuciones, el acceso por teclado al lector, la reanudación tras recargar y la vista de 390 px. También pasaron las regresiones de Academia, Mundos y 05C.1.
 
 El Tutor respondió sobre CSV con el modelo local instalado `qwen2.5-coder:7b`. El Reviewer evaluó dos ejercicios sintéticos con cuatro casos reales de navegador cada uno. En «Preparar un envío», atribuyó la corrección a las pruebas y los requisitos al analizador estático. Marcó la eficiencia como no evaluable y devolvió los cinco criterios de la rúbrica.
 
@@ -76,6 +84,7 @@ python -X utf8 -B tests/academy_browser.py
 python -X utf8 -B tests/worlds_browser.py
 python -X utf8 -B tests/python_05c1_browser.py
 python -X utf8 -B tests/python_05c2a_browser.py --captures docs/capturas/05C2A
+python -X utf8 -B tests/python_05c2b_browser.py --library-url http://localhost:8787
 ```
 
 `npm test` ejecuta `node --test` con almacenamiento simulado, PostgreSQL embebido en memoria y un Ollama simulado. `tests/static-analysis.test.mjs` cubre el analizador y la revisión híbrida (sin Python, las pruebas del analizador se omiten). `npm run ai:review-eval` compara el revisor con y sin análisis estático contra el Ollama real y guarda el informe en `.local/ai-bench/`. Las pruebas de navegador usan el Playwright y el Chromium instalados en el entorno de desarrollo. Crean un servidor temporal y contextos de navegador aislados. La prueba de mundos cubre autoplay, preferencia guardada, movimiento reducido, trazado a seis anchuras, tabulación y recursos de Go y Rust. [Capturas de los mundos](design/worlds-polish/index.html).

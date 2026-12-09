@@ -1,12 +1,9 @@
-# Biblioteca local · Inventario 04B
+# Biblioteca privada opcional
 
-[inventario bibliográfico](knowledge_inventory.json) · 174 archivos (162 PDF y 12 EPUB), 162 documentos distintos por SHA-256. El fondo incluye libros, guías y materiales breves. Un título puede tener más de una edición o digitalización. Los 22 README y los archivos auxiliares quedaron fuera del recuento.
+Las lecturas, ejemplos y retos de la academia están incluidos en la aplicación. La colección personal añade búsqueda por páginas y contexto bibliográfico al Tutor local.
 
-El inventario se obtuvo en modo de lectura. Para EPUB se consultó el manifiesto OPF. Para PDF se usaron los metadatos y, en casos ambiguos, portadas o nombres de archivo. Cada ficha indica la procedencia del título y del autor. Los temas proceden de las carpetas. Una edición o idioma desconocidos quedan como `null`. Se conservaron los datos bibliográficos y las huellas, sin fragmentos ni archivos originales.
+La aplicación abre `LIBRARY_DB` o el índice predeterminado de RoadCode en el directorio de datos del usuario. Con el servidor detenido, se puede reutilizar una copia SQLite consistente y verificada. Para comprobar las citas de esa instalación, ejecuta `node tools/verify-references.mjs`.
 
-## Propuesta de consulta con SQLite FTS5
+El indexador toma la carpeta de libros de `LIBRARY_SOURCE` o de `--source`. El inventario de metadatos es opcional. Puede indicarse con `--inventory` o `LIBRARY_INVENTORY`. Por defecto busca `knowledge_inventory.json` junto al índice privado. El formato es un objeto con una lista `registros` que relaciona la huella SHA-256 del ejemplar con sus datos bibliográficos. Si falta el inventario predeterminado, usa los metadatos de los libros. Guarda ambos archivos fuera del repositorio y de toda carpeta servida.
 
-1. Crear una base privada **fuera de la carpeta servida por HTTP y del repositorio**. Una tabla `documento` usaría la huella como clave y guardaría los metadatos. Otra tabla `ejemplar` relacionaría cada documento con sus rutas locales.
-2. Construir primero un índice FTS5 de título, autor y temas, con tokenización Unicode. Una consulta parametrizada usaría `MATCH` y `bm25()`, un filtro opcional de idioma y un máximo inicial de cinco resultados. La interfaz mostraría las ediciones por separado.
-3. Con autorización posterior y según los derechos de cada fuente, indexar secciones localmente por huella y página física de PDF o sección EPUB. Abrir solo la sección seleccionada. Para una respuesta educativa, redactar un ejemplo propio y citar obra y localizador comprobado. Una fuente escaneada queda en modo bibliográfico hasta verificar su OCR.
-4. Reindexar únicamente archivos nuevos o modificados. Mantener los índices, las páginas extraídas y cualquier copia de lectura en el dispositivo. La entrega 04B incluye exclusivamente el inventario y esta propuesta.
+`npm run library:index -- --limit 1` permite una comprobación parcial. En una ejecución completa el indexador reconcilia el catálogo con las carpetas de origen. Verifica esas carpetas antes de ejecutarla. El estado de la migración del inventario histórico figura en el [handoff](../PROJECT_HANDOFF.md).

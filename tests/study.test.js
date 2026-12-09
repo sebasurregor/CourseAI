@@ -6,7 +6,7 @@ const academy = require('../assets/js/academy');
 const { createStudySession } = require('../assets/js/study-session');
 
 test('el catálogo vincula cada lección con práctica progresiva y un reto propio', () => {
-  assert.equal(new Set(problems.map(p => p.id)).size, 88);
+  assert.equal(new Set(problems.map(p => p.id)).size, 100);
   for (const topic of topics) {
     if (topic.id === 'entorno') {
       assert.ok(problems.some(p=>p.id===topic.challenge && p.level==='Inicial'));

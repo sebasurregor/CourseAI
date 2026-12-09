@@ -113,7 +113,7 @@ test('Valle y Ríos completan las nueve lecciones enumeradas con práctica guiad
   assert.deepEqual(python[0].topics, ['entorno', ...PHASE_05C1.slice(0,2)]);
   assert.deepEqual(python[1].topics, ['variables', 'operadores', 'condicionales', 'ciclo-while', 'ciclo-for', 'funciones']);
   assert.deepEqual(python[2].topics, ['listas', ...PHASE_05C1.slice(2)]);
-  assert.deepEqual(python.filter(unit=>!unit.topics.length).map(unit=>unit.phase), [4,7]);
+  assert.deepEqual(python.filter(unit=>!unit.topics.length).map(unit=>unit.phase), [7]);
   assert.ok(!python[0].pending && !python[2].pending);
   const ids = curriculum.topics.map(t => t.id);
   assert.equal(new Set(ids).size, ids.length, 'identificadores únicos');
@@ -129,6 +129,17 @@ test('Valle y Ríos completan las nueve lecciones enumeradas con práctica guiad
   assert.ok(catalog.matchesTopic(catalog.exercises.get('lc-041'), 'conjuntos'));
   assert.ok(catalog.matchesTopic(catalog.exercises.get('lc-041'), 'variables'));
   assert.ok(!catalog.matchesTopic(catalog.exercises.get('lc-041'), 'ordenamiento'));
+});
+
+test('Ciudad conserva seis hitos ordenados y cada uno tiene su propio reto', () => {
+  const city = academy.units.find(unit => unit.phase === 4);
+  assert.equal(city.topics.length, 6);
+  for (const id of city.topics) {
+    const topic = curriculum.topics.find(t => t.id === id);
+    const pair = problems.filter(p => p.topic === id);
+    assert.deepEqual(pair.map(p => p.level), ['Inicial', 'Intermedio']);
+    assert.equal(topic.challenge, pair[1].id);
+  }
 });
 
 test('Cañón conecta cada estación con dos talleres, fuentes y un reto independiente', () => {

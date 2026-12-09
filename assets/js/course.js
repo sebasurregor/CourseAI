@@ -22,7 +22,8 @@ function createCourse(root, app, openChallenge) {
     section.setAttribute('aria-labelledby', 'depth-title');
     const heading = node('h3', '', 'Profundiza con tus libros');
     heading.id = 'depth-title';
-    section.append(node('div', 'kicker', 'Tu colección'), heading);
+    section.append(node('div', 'kicker', 'Tu colección'), heading,
+      node('p', 'depth-note', 'Puedes registrar la lectura al estudiar estas ideas. Los libros son opcionales.'));
     const ideas = node('ul', 'depth-ideas');
     for (const idea of depth.ideas) ideas.append(node('li', '', idea));
     const sources = node('ol', 'depth-sources');
@@ -34,7 +35,7 @@ function createCourse(root, app, openChallenge) {
       const place = source.unit === 'sección' ? 'sección ' + source.page + ' del cuaderno'
         : source.printed ? 'pág. ' + source.printed + ' (PDF ' + source.page + ')' : 'pág. ' + source.page + ' del PDF';
       item.append(head, node('p', 'depth-where', source.where + ' · ' + place), node('p', 'depth-focus', 'Qué mirar: ' + source.focus));
-      if (source.license || source.id) item.append(node('p', 'depth-id', [source.license, source.id ? 'Fuente ' + source.id : ''].filter(Boolean).join(' · ')));
+      if (source.license) item.append(node('p', 'depth-id', source.license));
       sources.append(item);
     }
     const question = node('p', 'depth-question');
@@ -187,7 +188,7 @@ function createCourse(root, app, openChallenge) {
       if(['materials','project','quiz'].includes(key)){
         app.nav.remember('course',key);
         if(key==='materials') preview(unit,u);
-        else renderUnitWork(root,app,unit,key,()=>{home();app.nav.restore('course',root);});
+        else renderUnitWork(root,app,unit,key,()=>{home();app.nav.restore('course',root);},openChallenge);
         return;
       }
       if(key.startsWith('slide-')){
@@ -332,6 +333,25 @@ function createCourse(root, app, openChallenge) {
     root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(unit.language + ' / ' + worlds[unit.phase][0]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
       '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
       button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
+    if (step === 1 && unit.phase === 4) {
+      const actions = node('div', 'studio-actions');
+      const run = node('button', 'btn', 'Ejecutar este escenario');
+      run.type = 'button';
+      const result = node('output', 'response');
+      result.setAttribute('aria-live', 'polite');
+      run.onclick = async () => {
+        run.disabled = true;
+        result.textContent = 'Ejecutando en Python…';
+        try {
+          const execution = await pythonRuntime.run(record.alt ? t.practiceCode : t.code, '', () => {});
+          result.textContent = execution.error || 'Salida observada: ' + execution.output.trimEnd();
+        } catch {
+          result.textContent = 'No se pudo iniciar Python. Puedes comparar ambos escenarios y volver a intentarlo.';
+        } finally { run.disabled = false; }
+      };
+      actions.append(run, result);
+      root.querySelector('.lesson-sheet').append(actions);
+    }
     const slot = root.querySelector('.trace-slot');
     if (slot) slot.replaceWith(traceView(t));
     if (step === 5 && (t.id !== 'entorno')) {

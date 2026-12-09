@@ -16,6 +16,7 @@ test-results/
 /.private-library/
 *.epub
 *.pdf
+knowledge_inventory.json
 *.sqlite
 *.sqlite-*
 *.sqlite3

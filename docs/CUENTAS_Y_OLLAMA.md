@@ -206,7 +206,7 @@ Las lecciones incluyen el bloque **Profundiza con tus libros** y la Biblioteca m
 npm run library:index
 ```
 
-- Lee los PDF y EPUB de `C:\Personal\Books-Collection-main` **en modo de solo lectura**. Para otra carpeta usa `-- --source "<ruta>"` o la variable `LIBRARY_SOURCE`.
+- Indica la carpeta privada de PDF y EPUB mediante `-- --source "<ruta>"` o `LIBRARY_SOURCE` en el entorno o en .env. El indexador solo lee los originales.
 - Guarda el índice en `%LOCALAPPDATA%\RoadCode\library.sqlite`, fuera del repositorio. Para otra ruta usa `-- --db "<archivo>"` o `LIBRARY_DB`.
 - Para una prueba pequeña: `npm run library:index -- --only "<parte del nombre>"` o `-- --limit 5`.
 - Nada de esto se sube a GitHub, a Neon ni a ningún servicio externo. La academia solo muestra resúmenes y referencias (título, capítulo y página), nunca capítulos completos.

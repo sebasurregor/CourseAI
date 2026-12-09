@@ -10,12 +10,14 @@
  * Uso: node tools/verify-references.mjs [--db <archivo>]
  */
 import {createRequire} from 'node:module';
-import {defaultLibraryPath, openLibrary} from '../server/library.mjs';
+import {openLibrary} from '../server/library.mjs';
+import {loadConfig, loadEnvFile} from '../server/config.mjs';
 
 const require = createRequire(import.meta.url);
 const lessonDepth = require('../assets/js/lesson-depth.js');
 const args = process.argv.slice(2);
-const dbPath = args.includes('--db') ? args[args.indexOf('--db') + 1] : defaultLibraryPath();
+loadEnvFile();
+const dbPath = args.includes('--db') ? args[args.indexOf('--db') + 1] : loadConfig().library.file;
 const normalize = text => String(text).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').toLowerCase();
 
 const library = openLibrary(dbPath);

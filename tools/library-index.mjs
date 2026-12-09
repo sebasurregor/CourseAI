@@ -18,15 +18,19 @@ import {createReadStream, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openLibrary, defaultLibraryPath} from '../server/library.mjs';
+import {loadEnvFile} from '../server/config.mjs';
 import {ALVAREZ_AUTHOR, ALVAREZ_COURSES, courseLicense, notebookSections, readZip} from './course-notebooks.mjs';
 
+loadEnvFile();
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = process.argv.slice(2);
 const option = name => {
   const index = args.indexOf('--' + name);
   return index >= 0 ? args[index + 1] : undefined;
 };
-const source = path.resolve(option('source') || process.env.LIBRARY_SOURCE || 'C:\\Personal\\Books-Collection-main');
+const sourceFolder = option('source') || process.env.LIBRARY_SOURCE;
+if (!sourceFolder) fail('Indica la carpeta de libros con --source o LIBRARY_SOURCE.');
+const source = path.resolve(sourceFolder);
 const dbPath = path.resolve(option('db') || process.env.LIBRARY_DB || defaultLibraryPath());
 const courses = path.resolve(option('courses') || process.env.LIBRARY_COURSES || path.join(repoRoot, '..', 'Clases_Ejemplos', 'Cursos gratis EAFIT'));
 const only = (option('only') || '').toLowerCase();
@@ -47,11 +51,18 @@ if (inside(dbPath, source)) fail('El índice no puede guardarse dentro de la car
 if (inside(dbPath, courses)) fail('El índice no puede guardarse dentro de la carpeta de cursos, que es de solo lectura.');
 try { if (!statSync(source).isDirectory()) throw Error(); } catch { fail('No existe la carpeta de libros: ' + source); }
 
+const inventoryFile = path.resolve(option('inventory') || process.env.LIBRARY_INVENTORY || path.join(path.dirname(dbPath), 'knowledge_inventory.json'));
+if (inside(inventoryFile, repoRoot)) fail('El inventario debe estar fuera del repositorio.');
 const inventory = new Map();
 try {
-  const data = JSON.parse(readFileSync(path.join(repoRoot, 'docs/catalogs/knowledge_inventory.json'), 'utf8'));
+  const data = JSON.parse(readFileSync(inventoryFile, 'utf8'));
   for (const record of data.registros) inventory.set(record.sha256, record);
-} catch { /* El inventario es opcional: se usan metadatos del archivo. */ }
+} catch (error) {
+  if (error.code !== 'ENOENT' || option('inventory') || process.env.LIBRARY_INVENTORY) {
+    fail('No se pudo leer el inventario privado indicado. Comprueba su ruta y su formato JSON.');
+  }
+  // Sin inventario opcional, el indexador usa metadatos del archivo.
+}
 
 function walk(folder) {
   const found = [];

@@ -8,7 +8,7 @@ Cada unidad tiene un mundo ilustrado con ocho estaciones. Inicio recorre 50 pais
 
 Con el servidor local opcional se activan las cuentas con guardado en la nube, la ejecución de SQL, el **Tutor IA** con Ollama y las citas de tu biblioteca personal. Paso a paso en [docs/CUENTAS_Y_OLLAMA.md](docs/CUENTAS_Y_OLLAMA.md).
 
-El [inventario bibliográfico y la propuesta FTS5](docs/catalogs/KNOWLEDGE_LIBRARY.md) corresponden a la colección local del propietario. Su índice privado se crea en el equipo con `npm run library:index` y nunca se publica.
+La [biblioteca privada opcional](docs/catalogs/KNOWLEDGE_LIBRARY.md) permite buscar en una colección local. Las lecciones incluyen ejemplos, lecturas propias y talleres que funcionan también sin ella.
 
 ## 1. Estructura
 

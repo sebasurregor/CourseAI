@@ -1,4 +1,4 @@
-function renderUnitWork(root, app, unit, view, back) {
+function renderUnitWork(root, app, unit, view, back, openChallenge) {
   const {button,choices,title}=studyUI;
   const state=app.currentState();
   const id=unit.id;
@@ -10,7 +10,16 @@ function renderUnitWork(root, app, unit, view, back) {
     const done=step===unit.questions.length;
     const q=unit.questions[step];
     let body;
-    if(project) {
+    const milestones = project && id === 4 ? academy.units.find(u => u.phase === id).topics
+      .map(key => curriculum.topics.find(t => t.id === key)) : [];
+    const proven = t => academy.isVerified(t.challenge, app.session());
+    if (milestones.length) {
+      body = '<h2>Construye tu biblioteca</h2><p>Modela el préstamo de un libro en seis hitos. Cada reto conserva su borrador y sus casos. Reúne las reglas en un programa y explica cómo probarías un préstamo rechazado.</p><ol>' +
+        milestones.map(t => '<li><strong>' + escapeStudy(t.short) + '</strong><p>' + escapeStudy(t.objective) + '</p>' +
+          button('milestone-' + t.id, (proven(t) ? '✓ Casos superados · ' : 'Abrir reto · ') + practiceCatalog.exercises.get(t.challenge).title) + '</li>').join('') +
+        '</ol><p>' + milestones.filter(proven).length + ' de 6 retos comprobados con el borrador actual.</p>' +
+        (milestones.every(proven) ? button('record',state.checks[projectKey]?'✓ Entrega declarada':'Registrar mi entrega') : '');
+    } else if(project) {
       body='<h2>'+escapeStudy(unit.project)+'</h2><p>Construye el proyecto en tu equipo. Recorre un caso habitual y uno límite. Conserva el resultado para poder explicar tus decisiones.</p>'+
         button('record',state.checks[projectKey]?'✓ Entrega declarada':'Registrar mi entrega');
     } else if(done) {
@@ -26,6 +35,11 @@ function renderUnitWork(root, app, unit, view, back) {
     root.onclick=e=>{
       const key=e.target.closest('[data-key]')?.dataset.key;
       if(key==='back'){back();return;}
+      if(key?.startsWith('milestone-')){
+        const topic = milestones.find(t => 'milestone-' + t.id === key);
+        if(topic) openChallenge(practiceCatalog.exercises.get(topic.challenge), topic);
+        return;
+      }
       if(key==='again'){step=0;answers.length=0;draw();return;}
       if(key==='record'){
         state.checks[projectKey]=true;app.saveState(false);draw();return;

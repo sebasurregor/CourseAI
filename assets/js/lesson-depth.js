@@ -44,6 +44,42 @@ const lessonDepth = (() => {
     return Object.freeze(source);
   }
   return Object.freeze({
+  'clase-instancia': {
+    ideas: ["Dos instancias conservan títulos independientes.","Dos nombres pueden señalar la misma instancia.","El método usa self para actuar sobre el libro que lo recibe."],
+    sources: [cite('distilled', '«The class Statement»', 169, 'Dos instancias conservan títulos independientes.'), cite('distilled', '«Instances»', 170, 'Dos nombres pueden señalar la misma instancia.')],
+    question: '¿Cómo mostrarías que dos nombres apuntan al mismo libro?',
+    search: 'class instances', temas: ['python']
+  },
+  'estado-prestamo': {
+    ideas: ["La primera solicitud cambia la disponibilidad.","Repetir la solicitud deja el ejemplar ocupado.","El constructor se ejecuta al crear cada ejemplar."],
+    sources: [cite('distilled', '«Instances»', 170, 'La primera solicitud cambia la disponibilidad.'), cite('distilled', '«Attribute Access»', 171, 'Repetir la solicitud deja el ejemplar ocupado.')],
+    question: '¿Qué secuencia de dos llamadas revela un préstamo duplicado?',
+    search: 'instance attributes', temas: ['python']
+  },
+  'propiedad-validada': {
+    ideas: ["Llegar exactamente al límite es válido.","Un rechazo preserva la cantidad anterior.","Una propiedad permite leer sin exponer un setter."],
+    sources: [cite('distilled', '«Data Encapsulation»', 191, 'Llegar exactamente al límite es válido.'), cite('distilled', '«Properties»', 195, 'Un rechazo preserva la cantidad anterior.')],
+    question: '¿Cómo comprobarías que una validación fallida conserva la cantidad?',
+    search: 'properties encapsulation', temas: ['python']
+  },
+  'componer-catalogo': {
+    ideas: ["El catálogo A responde por su propia colección.","Cambiar el colaborador cambia el resultado sin cambiar el mostrador.","La composición permite cambiar el catálogo durante una prueba."],
+    sources: [cite('distilled', '«Inheritance»', 175, 'El catálogo A responde por su propia colección.'), cite('distilled', '«Avoiding Inheritance via Composition»', 178, 'Cambiar el colaborador cambia el resultado sin cambiar el mostrador.')],
+    question: '¿Qué necesitaría ofrecer un catálogo sustituto?',
+    search: 'inheritance composition', temas: ['python']
+  },
+  'reglas-puras': {
+    ideas: ["El adaptador interpreta los campos del documento.","La misma regla puede probarse directamente.","Una regla pura se prueba sin archivos ni impresiones."],
+    sources: [cite('distilled', '«Avoiding Inheritance via Functions»', 181, 'El adaptador interpreta los campos del documento.'), cite('distilled', '«read_portfolio»', 47, 'La misma regla puede probarse directamente.')],
+    question: '¿Cómo probarías el cálculo antes de decidir el formato del archivo?',
+    search: 'functions composition', temas: ['python']
+  },
+  'probar-colaboracion': {
+    ideas: ["Una operación válida modifica el objeto recibido.","La solicitud inválida deja intacta la copia.","El rechazo debe preservar el estado del colaborador."],
+    sources: [cite('distilled', '«Assertions»', 92, 'Una operación válida modifica el objeto recibido.'), cite('distilled', '«Composition»', 178, 'La solicitud inválida deja intacta la copia.')],
+    question: '¿Qué observarías después de una excepción para detectar un cambio indebido?',
+    search: 'testing assertions', temas: ['python']
+  },
   'modulos-programa': {
     ideas: [
       "El módulo define los nombres que otros archivos pueden importar.",

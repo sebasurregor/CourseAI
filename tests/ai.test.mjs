@@ -30,6 +30,16 @@ test('el Tutor y el Reviewer usan la actividad de Python y la ruta curricular de
   assert.equal(reviewLinks(exerciseContext('pila-deshacer'),null,{passed:3,total:3}).siguiente.id, 'cadenas');
 });
 
+test('Ciudad enlaza el reto y las lecturas del Reviewer sin exigir biblioteca privada', () => {
+  const exercise = exerciseContext('capacidad-estante');
+  const links = reviewLinks(exercise, null, {passed:0,total:4});
+  assert.equal(links.siguiente.id, 'propiedad-validada');
+  assert.equal(links.referencias.length, 2);
+  const chat = buildChat({mode:'recordar', lessonId:exercise.topic, message:'¿Por qué validar primero?'}, PROFILES.fast, null);
+  assert.equal(chat.citations.length, 0);
+  assert.match(chat.messages[0].content, /Encapsulamiento y propiedades/);
+});
+
 const deferred = () => {
   let resolve;
   const promise = new Promise(done => { resolve = done; });
