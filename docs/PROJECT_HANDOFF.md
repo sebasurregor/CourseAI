@@ -2,21 +2,23 @@
 
 ## Estado del producto
 
-Academia en español con cinco vistas educativas, **Cuenta** y **Perfil**. Funciona como sitio estático y, de forma opcional, con un servidor local en Node.js. La entrega está en `feat/diagnostico-personalizado`. El HEAD comprobado es `83a865d`, sin publicar. El rendimiento del Tutor IA y la consolidación del revisor siguen sin confirmar en el árbol de trabajo. Los ZIP de `backup/` corresponden a estados anteriores: `pre-evolution-04.zip` (antes de 04A), `pre-claude-05.zip` (antes de la experiencia guiada) y `design-refresh-01-5d749b7.zip`.
+Academia en español con cinco vistas educativas, **Cuenta** y **Perfil**. Funciona como sitio estático y, de forma opcional, con servidor local en Node.js. La entrega 05C.1 está en el árbol de trabajo de `feat/diagnostico-personalizado`, sobre `ac2ba40`.
 
-Aprender contiene ocho unidades históricas, cada una con un paisaje y ocho estaciones. Python ofrece ocho lecciones interactivas y JavaScript (Costa) y SQL (Archipiélago), cuatro cada uno, con comprensión, predicción de salida, reto con casos y «Profundiza con tus libros». Las demás unidades combinan exploración guiada, recursos, proyectos y evaluaciones de unidad. Los mapas de Go y Rust enlazan la documentación, la práctica externa y la biblioteca filtrada. Su temario identifica la ampliación pendiente.
+`docs/MASTER_PRODUCT_BRIEF.md` no aparece en el árbol ni en el historial disponible. El alcance se contrastó con el handoff recibido, `PROJECT_CONTEXT.md`, las especificaciones y los catálogos vigentes.
 
-El Laboratorio incluye 60 ejercicios originales (28 de Python, 16 de JavaScript y 16 de SQL) y 50 actividades externas de LeetCode con 47 problemas de origen. El taller presenta editor con resaltado, terminal debajo, entrada o datos de prueba plegables, pistas con bombilla que se desbloquean en orden y «Revisar con IA» en la evaluación. La revisión muestra puntuación y cobertura, análisis estático, actividad recomendada con navegación y «Volver al editor». Diagnóstico es adaptativo: 120 preguntas propias en 10 competencias (12 por competencia, 4 de cada nivel), rotación de preguntas entre intentos y orden de opciones variable, autopercepción antes de cada tema y cinco afirmaciones de cierre, clasificación de la especificación 03_01 y margen beta-binomial orientativo. Exige el perfil completado.
+Aprender contiene ocho unidades históricas, cada una con un paisaje y ocho estaciones. Python ofrece 17 lecciones interactivas y JavaScript (Costa) y SQL (Archipiélago), cuatro cada uno. Las demás unidades combinan exploración guiada, recursos, proyectos y evaluaciones de unidad. Los mapas de Go y Rust enlazan la documentación, la práctica externa y la biblioteca filtrada.
+
+El Laboratorio incluye 78 talleres originales (46 de Python, 16 de JavaScript y 16 de SQL) y 50 actividades externas de LeetCode con 47 problemas de origen. La revisión muestra puntuación y cobertura, análisis estático y una actividad recomendada. Diagnóstico mantiene 120 preguntas propias en 10 competencias, además de cinco afirmaciones de cierre. Cuando una respuesta requiere repaso, el punto de partida puede enlazar una lección específica de Python.
 
 Cuenta es una sección propia con pantalla dividida inspirada en los nodos de Figma 6:1929 y 6:67: registro, inicio de sesión con usuario o correo, verificación de correo, recuperación y revisión antes de sincronizar. Perfil reúne 14 insignias, perfil académico y preferencia de movimiento con tres niveles. El asistente del perfil usa la mascota de `diagnostic.js` (`guideMascot`) en un globo de diálogo con barra de progreso. El botón **Tutor IA** abre el chat de ayuda en cualquier vista. El banner utiliza 50 ambientes decorativos locales. Inicio muestra «Continuar lección» solo con actividad previa, progreso por lenguaje e insignias recientes. Las vistas muestran objetivo y una acción «← Volver a…» según el historial de navegación.
 
-## Estado por área (2026-12-08)
+## Estado por área (2026-12-09)
 
 | Área | Estado | Qué funciona | Qué falta |
 | --- | --- | --- | --- |
-| Knowledge Library | Parcial | Índice privado FTS5 de solo lectura: 174 libros y 60 cuadernos de Álvarez con licencia, citados por sección. «Profundiza con tus libros» en 16 lecciones, con edición, página impresa e identificador SHA-256. `npm run library:verify` comprueba las 25 citas con identificador. | Verificar las 18 citas sin identificador de las lecciones de JavaScript y SQL. Un libro escaneado no tiene texto. |
-| Currículos por lenguaje | Parcial | Python con 8 lecciones: entorno, variables, operadores, condicionales, while, for, funciones y listas, con visualización paso a paso en las cuatro últimas. JavaScript y SQL con 4 cada uno. Go y Rust con mapa, documentación oficial y biblioteca filtrada. | Valle: terminal y Git. Ríos: cadenas, tuplas, diccionarios, conjuntos, pilas y colas, búsqueda y ordenamiento (marcados «en preparación»). Mundos 4–8 de Python sin lecciones. |
-| Motor de lecciones | Implementado | `lesson-depth.js` define comprensión, predicción, reto con casos y lecturas como datos. `tests/routes.test.mjs` ejecuta soluciones y ejemplos. | Solo contenido: el motor no necesita cambios para añadir lecciones. |
+| Knowledge Library | Implementado | Índice FTS5 de solo lectura. Se verificaron las 61 citas de las 25 lecciones contra un índice temporal reconstruido con 174 libros y 60 cuadernos de Álvarez. | Un libro escaneado carece de texto. El índice temporal de prueba no se instala en la aplicación. |
+| Currículos por lenguaje | Parcial | Python tiene 17 lecciones en Valle, Bosque y Ríos. JavaScript y SQL tienen cuatro cada uno. Go y Rust tienen mapa y recursos. | Cañón, Ciudad y Cima requieren lecciones interactivas. |
+| Motor de lecciones | Implementado | Ocho pasos, diagramas comparables, trazas, predicción, reto y profundización. Los datos de contenido enlazan automáticamente el Laboratorio, el Tutor y el progreso. | Los nuevos currículos pueden reutilizar los mismos catálogos y componentes. |
 | Smart Assessment | Implementado, con límites | Diagnóstico adaptativo de 120 preguntas en 10 competencias. Revisor híbrido: pruebas + análisis estático de Python (`ast`, sin ejecutar el código) + IA, con rúbrica verificable y pistas en tres niveles. Cobertura de la rúbrica 50 % → 67,5 % y 0 afirmaciones falsas en la [medición](REVIEWER_ANALISIS_ESTATICO.md#medición-05b-2026-12-08). SQL verificado en el servidor. | La ejecución independiente de Python y JavaScript en el servidor necesita un aislamiento nuevo; hoy es formativa. JavaScript y SQL no tienen análisis estático. Ruff es opcional y no está instalado. |
 | Perfil | Implementado | Asistente guiado, 14 insignias, perfil académico y preferencia de movimiento. | SQL fuera de `SUPPORTED_LANGUAGES` (requiere una migración aprobada). |
 | Autenticación | Implementado en local | Better Auth: registro, inicio de sesión con usuario o correo, verificación, recuperación e identidad comprobada en el servidor. | Correo real: sin `SMTP_URL`, los mensajes van a `.local/outbox`. |
@@ -26,23 +28,17 @@ Cuenta es una sección propia con pantalla dividida inspirada en los nodos de Fi
 
 IA: el tutor local con Ollama (`qwen2.5-coder:7b`) está activo en el `.env` de este equipo; `.env.example` lo deja desactivado. Rendimiento e integridad en [IA_RENDIMIENTO.md](IA_RENDIMIENTO.md). Proveedores remotos investigados, sin activar, en [IA_PROVEEDORES.md](IA_PROVEEDORES.md).
 
-**Siguiente bloque recomendado:**
-
-1. Completar los Ríos: primero cadenas y diccionarios, después pilas y colas (ya hay cita verificada en EDA I), búsqueda y ordenamiento. Usar el mismo patrón: traza con `tools/python-trace.py`, 4 talleres, citas con `cite()` y, si el enunciado impone una restricción, su entrada `checks` en `problems.js`.
-2. Ampliar después las lecciones de JavaScript y SQL y verificar sus 18 citas sin identificador.
-3. Decidir si se instala Ruff (`RUFF_PATH`) para ampliar las reglas de estilo; requiere aprobación.
-
-## Estado del contenido educativo (comprobado el 2026-12-08)
+## Estado del contenido educativo (comprobado el 2026-12-09)
 
 Cifras obtenidas del código (`curriculum.js`, `academy.js`, `problems.js`, `lesson-depth.js`, `smart-diagnostic.js`) y del índice privado, no estimadas. El currículo de Python **no** está completo.
 
-**Lecciones interactivas: 16.** Cada una tiene comprensión, predicción de salida, reto con casos y «Profundiza con tus libros».
+**25 lecciones interactivas.** Cada una incluye comprensión, predicción de salida, reto con casos y «Profundiza con tus libros».
 
 | Lenguaje | Unidad | Lecciones disponibles | Falta en la unidad |
 | --- | --- | --- | --- |
-| Python | 0 · Preparar el entorno | entorno | Terminal y rutas; Git: commits e historial |
+| Python | 0 · Preparar el entorno | entorno, terminal y rutas, Git e historial | Catálogo interactivo enumerado cubierto |
 | Python | 1 · Fundamentos y pensamiento algorítmico | variables, operadores, condicionales, ciclo while, ciclo for, funciones | Nada declarado |
-| Python | 2 · Estructuras de datos y algoritmos básicos | listas | Cadenas, tuplas, diccionarios, conjuntos, pilas y colas, búsqueda, ordenamiento |
+| Python | 2 · Estructuras de datos y algoritmos básicos | listas, cadenas, tuplas, diccionarios, conjuntos, pilas y colas, búsqueda, ordenamiento | Catálogo interactivo enumerado cubierto |
 | Python | 3 · Modularidad, archivos, depuración y pruebas | Ninguna | Todas (solo exploración guiada y recursos) |
 | Python | 4 · Programación orientada a objetos y diseño | Ninguna | Todas |
 | JavaScript | 5 · JavaScript y fundamentos de desarrollo web | valores, decisiones, bucles, funciones | Sin temario adicional definido |
@@ -50,47 +46,49 @@ Cifras obtenidas del código (`curriculum.js`, `academy.js`, `problems.js`, `les
 | Python | 7 · Aplicación completa e ingeniería de software | Ninguna | Todas |
 | Go y Rust | Mapas propios | Ninguna | Lecciones (hoy: documentación oficial, práctica externa y biblioteca filtrada) |
 
-Visualización paso a paso (`lesson-traces.js`): ciclo while, ciclo for, funciones y listas.
+Hay trazas de Python en while, for, funciones, listas, cadenas, diccionarios y búsqueda. Las otras seis lecciones de 05C.1 comparan dos situaciones con el diagrama del motor.
 
 **Talleres y ejercicios.**
 
-- 60 talleres originales con casos de prueba:
-  - Python: 28 (4 por lección en variables, operadores, condicionales, while, for, funciones y listas; entorno no tiene taller), 87 casos.
+- 78 talleres originales con casos de prueba.
+  - Python tiene 46 talleres y 155 casos. 05C.1 añade nueve talleres guiados y nueve retos independientes, con 68 casos.
   - JavaScript: 16, 55 casos.
   - SQL: 16, 48 casos.
-- 8 talleres de Python declaran restricciones que comprueba el análisis estático: usar while, no usar `str`, `len` o `max`, usar `pop` y `append`, devolver sin imprimir.
-- 50 actividades externas de LeetCode (47 problemas de origen), con enunciado en la plataforma original.
+- Diez talleres de Python declaran restricciones que comprueba el análisis estático. Los casos de salida de «Localizar una baliza» y la presencia de un `while` no demuestran por sí solos la complejidad de búsqueda.
+- Hay 50 actividades externas de LeetCode (47 problemas de origen). Veinte se relacionan también con los temas nuevos y conservan sus identificadores y progreso.
 
 **Preguntas.**
 
 - Diagnóstico: 120 preguntas propias (10 competencias × 12; 54 de comprensión, 36 de razonamiento y 30 guiadas) y 5 afirmaciones de cierre.
-- Lecciones: 16 preguntas de comprensión con opciones, 16 predicciones de salida y 16 preguntas de «Profundiza».
+- Lecciones con 75 preguntas en total. Se añadieron nueve de comprensión, nueve de predicción y nueve de profundización.
 
-**Documentos realmente indexados** (`%LOCALAPPDATA%\RoadCode\library.sqlite`, solo en este equipo):
+**Documentos indexados en la verificación privada:**
 
 - 234 documentos: 162 PDF, 12 EPUB y 60 cuadernos IPYNB de cuatro cursos de Álvarez.
 - 233 tienen texto. Uno está escaneado y no tiene texto.
 - 65 415 páginas o secciones, de las que 64 370 tienen texto indexado.
 
-No todos los libros de `C:\Personal\Books-Collection-main` están citados en las lecciones: la búsqueda los usa, pero las citas fijas son las de la tabla siguiente.
+**Referencias.** Las 61 citas tienen huella y ubicación comprobadas, incluidas 18 recuperadas del primer catálogo de JavaScript y SQL y 18 añadidas en 05C.1. Se corrigieron páginas y apartados como los de «Loops and Lists», NULL, agregación y uniones. Las búsquedas consultan páginas locales de la colección, que queda fuera del repositorio.
 
-**Referencias.** 43 citas en «Profundiza»:
+## Dependencias curriculares pendientes
 
-- 25 tienen huella SHA-256 y `npm run library:verify` las comprueba contra el índice, con 0 fallos el 2026-12-08. Corresponden a las 8 lecciones de Python, de 2 a 4 por lección.
-- 18 no tienen identificador y siguen sin verificar: las 8 lecciones de JavaScript y SQL, de 2 o 3 por lección.
+El catálogo `academy.js` enumeraba nueve lecciones pendientes en las unidades 0 y 2. Cañón, Ciudad y Cima tienen alcance temático en `heritage.js` y necesitan un catálogo de lecciones antes de estimar cuántas faltan.
 
-La revisión con IA solo muestra como «verificadas» las 25 primeras.
+| Unidad | Preparación ya disponible | Temas pendientes de convertir en lecciones |
+| --- | --- | --- |
+| 3 · Cañón | Funciones, rutas y diccionarios | Imports y módulos, archivos y JSON, excepciones y depuración, pruebas con casos límite |
+| 4 · Ciudad | Funciones y estructuras de datos | Clases e instancias, validación de estado, composición y pruebas de métodos. La separación de persistencia aprovecha Cañón. |
+| 7 · Cima | Temario de requisitos, diseño y proyecto | Criterios de aceptación, capas, validación y pruebas del proyecto. Requiere la práctica de las unidades 3 y 4, además de HTTP y SQL si el proyecto usa una API con datos persistidos. |
 
-**Contenido que todavía falta:**
+Git e historial permite practicar sobre un modelo en el Laboratorio y seguir los comandos en un repositorio de práctica local. El entorno virtual, trabajo remoto con Git y algoritmos de ordenamiento escritos desde cero quedan en el temario o en las lecturas. Python y JavaScript siguen con ejecución formativa en el navegador. La verificación independiente en servidor está disponible para SQL.
 
-- Python:
-  - Unidad 0: 2 lecciones.
-  - Unidad 2: 7 lecciones.
-  - Unidades 3, 4 y 7: sin lecciones interactivas.
-- JavaScript y SQL: temario más allá de 4 lecciones y verificación de sus 18 citas.
-- Go y Rust: lecciones.
-- Ejecución de Python y JavaScript verificada en el servidor (hoy, los resultados del navegador son formativos).
-- Análisis estático para JavaScript y SQL.
+## Patrón curricular reutilizable
+
+1. Añade el tema con un identificador estable a `curriculum.js` y al final de la unidad correspondiente en `academy.js`. Incluye objetivo observable, prerrequisitos, un contraste visual, ejemplo con salida, pregunta conceptual, predicción y resumen.
+2. Reutiliza los ocho pasos de `course.js`. Compón un diagrama con dos escenarios o genera la traza del ejemplo propio con `tools/python-trace.py` cuando seguir el estado paso a paso ayude. Las demás rutas pueden presentar comparaciones sin un trazador nuevo.
+3. Da de alta la práctica guiada y el reto independiente en `problems.js`, con casos típicos y límite, pistas escalonadas y solución explicada. Usa `checks` para restricciones de Python que el analizador pueda comprobar. Relaciona actividades de LeetCode desde `practice-catalog.js` usando sus identificadores.
+4. Añade ideas originales, pregunta y citas mediante `cite()` en `lesson-depth.js`. Comprueba la ubicación en el índice privado. El Tutor resuelve el contexto por identificador y el Reviewer usa el orden de `academy.js`.
+5. Reutiliza `study-session.js` y el esquema v4. Prueba la navegación, el guardado con datos sintéticos, la salida real y la reanudación. Los lenguajes nuevos siguen sujetos a la disponibilidad de su entorno de ejecución.
 
 ## Ejecución y comprobación
 
@@ -116,9 +114,14 @@ Abre `http://localhost:8787`. La guía [CUENTAS_Y_OLLAMA.md](CUENTAS_Y_OLLAMA.md
 npm test
 python -X utf8 -B tests/academy_browser.py
 python -X utf8 -B tests/worlds_browser.py
+python -X utf8 -B tests/python_05c1_browser.py --captures docs/capturas/05C1
 ```
 
 `npm test` ejecuta `node --test` con almacenamiento simulado, PostgreSQL embebido en memoria y un Ollama simulado. `tests/static-analysis.test.mjs` cubre el analizador y la revisión híbrida (sin Python, las pruebas del analizador se omiten). `npm run ai:review-eval` compara el revisor con y sin análisis estático contra el Ollama real y guarda el informe en `.local/ai-bench/`. Las pruebas de navegador usan el Playwright y el Chromium instalados en el entorno de desarrollo. Crean un servidor temporal y contextos de navegador aislados. La prueba de mundos cubre autoplay, preferencia guardada, movimiento reducido, trazado a seis anchuras, tabulación y recursos de Go y Rust. [Capturas de los mundos](design/worlds-polish/index.html) y [recorrido visual](design/academia-actual/index.html).
+
+La suite pasó 177 pruebas antes de 05C.1 y 180 después. La integración del Tutor y del Reviewer se probó con Ollama simulado. El caso nuevo de búsqueda comprueba que la recomendación y el historial conserven el origen formativo del navegador.
+
+En Chrome 158 se comprobaron las nueve lecciones, el foco al volver, el progreso tras recargar, el filtro de LeetCode, la vista móvil y los 68 casos nuevos de Pyodide. También pasaron las pruebas existentes de academia y de mundos. [Mapa de Ríos](capturas/05C1/rios-mapa.png) · [Búsqueda en móvil](capturas/05C1/busqueda-movil.png) · [Taller con casos superados](capturas/05C1/ordenamiento-taller.png).
 
 ## Módulos
 
@@ -143,7 +146,7 @@ La clave académica es `miRoadmapProgramacionV1`. El respaldo JSON usa **esquema
 
 Con cuenta, el servidor guarda el avance por usuario con número de revisión. Una revisión obsoleta devuelve un conflicto en vez de sobrescribir, y la interfaz pide elegir qué avance conservar. La fecha de nacimiento solo se comprueba y las contraseñas nunca llegan al navegador ni a los registros. SQL tiene mapa y lecciones, pero no figura entre los lenguajes del perfil académico (`SUPPORTED_LANGUAGES`): añadirlo requiere aprobar una migración.
 
-Las lecciones nuevas de Python se añaden al final de su unidad y no cambian los identificadores ni el orden de las anteriores, así que el progreso guardado no necesita migración. Las unidades con `pending` muestran «en preparación» y no se marcan como completadas. Las soluciones de Python se verifican con CPython 3.12 en `tests/lessons-python.test.mjs`. Las 87 pruebas de casos también se ejecutaron con Pyodide en Chrome 158, dentro del Laboratorio (2026-12-08). El panel de navegador integrado de Claude no ejecuta el iframe aislado (`sandbox.html`): falla igual con `console.log(1+1)`. Para probar el Laboratorio, usa Chrome o Edge.
+Las lecciones nuevas de Python se añaden al final de cada unidad con identificadores propios. El orden relativo de las lecciones anteriores y el esquema v4 se conservan. Las unidades que solo ofrecen exploración guiada muestran «Lecciones interactivas pendientes». `tests/lessons-python.test.mjs` cubre los 155 casos de referencia con CPython 3.12 y comprueba que los 46 programas iniciales requieran trabajo. Para comprobar el entorno Pyodide del Laboratorio, usa Chrome o Edge.
 
 La preferencia visual se guarda aparte en `miRoadmap.preferencias.movimiento`: `on` (Siempre), `off` (Desactivadas) o ausente (Automático, que sigue al sistema). `html[data-motion]` vale `full`, `gentle` u `off`; con `gentle` solo hay fundidos. Si el navegador bloquea el almacenamiento, el ajuste funciona durante la sesión. Exportar o importar el progreso académico conserva su formato.
 
@@ -151,7 +154,7 @@ La preferencia visual se guarda aparte en `miRoadmap.preferencias.movimiento`: `
 
 - Las decisiones visuales están en [DESIGN_SYSTEM.md](design/DESIGN_SYSTEM.md) y las [20 reglas de interfaz](design/UI_UX_RULES.md). Los estilos están en `assets/css/`, los paisajes en `assets/img/worlds/` y los iconos, el favicon y la licencia de Devicon en `assets/icons/`. SQL usa un pictograma propio de base de datos.
 - El catálogo fuente de LeetCode está en [leetcode_catalog.json](catalogs/leetcode_catalog.json). `tools/sync-leetcode.cjs` regenera su proyección para el navegador. Mantén los identificadores, el orden y las variantes.
-- [04B](catalogs/KNOWLEDGE_LIBRARY.md): la colección del propietario está en `C:\Personal\Books-Collection-main` y se lee en modo de solo lectura. El índice privado está en `%LOCALAPPDATA%\RoadCode\library.sqlite`, fuera del repositorio: 234 documentos (174 libros y 60 cuadernos), 233 con texto (uno escaneado) y 65 415 páginas o secciones. Los cursos de Álvarez se leen desde sus ZIP en `../Clases_Ejemplos/Cursos gratis EAFIT` (`--courses` o `LIBRARY_COURSES`). Solo se indexan los cuatro cursos de la lista blanca de `tools/course-notebooks.mjs`. Se citan con autor, licencia y enlace al repositorio público. Los originales, el índice y los fragmentos nunca se publican.
+- La colección se consulta en modo de solo lectura. El índice que usa la aplicación se genera en `%LOCALAPPDATA%\RoadCode\library.sqlite`. Para 05C.1 se reconstruyó un índice temporal con `tools/library-index.mjs --db <ruta-temporal>` y se comprobó con `tools/verify-references.mjs --db <ruta-temporal>`. Los cuatro cursos de Álvarez se leen desde los ZIP locales incluidos en la lista de `tools/course-notebooks.mjs`. [Knowledge Library](catalogs/KNOWLEDGE_LIBRARY.md).
 - **Pendiente de autorización:**
   - Activar Neon (`DATABASE_URL`).
   - Activar un proveedor SMTP.

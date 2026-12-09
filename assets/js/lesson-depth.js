@@ -12,12 +12,26 @@ const lessonDepth = (() => {
     distilled: {title: 'Python Distilled', author: 'David M. Beazley', edition: 'Pearson, © 2022', id: 'sha256:0bbc325c8a46', offset: 15},
     fluent2: {title: 'Fluent Python', author: 'Luciano Ramalho', edition: '2.ª ed. (2022)', id: 'sha256:db97c77518c6'},
     cleancode: {title: 'Clean Code', author: 'Robert C. Martin', edition: 'Pearson, © 2009', id: 'sha256:e4b6946bf0b8'},
+    progit: {title: 'Pro Git', author: 'Scott Chacon y Ben Straub', edition: '2.ª ed., versión 2.1.403 (2023)', id: 'sha256:14cb93d6e566',
+      license: 'CC BY-NC-SA 3.0'},
+    pragmatic2: {title: 'The Pragmatic Programmer', author: 'David Thomas y Andrew Hunt', edition: '20.º aniversario, © 2020', id: 'sha256:378292803591'},
+    liang11: {title: 'Introduction to Java Programming and Data Structures', author: 'Y. Daniel Liang', edition: '11.ª ed. global (2019)', id: 'sha256:e3d7c5836d35', offset: 2},
+    refactoring2: {title: 'Refactoring', author: 'Martin Fowler', edition: '2.ª ed., © 2019', id: 'sha256:e2c27070d124'},
+    sqlcook2: {title: 'SQL Cookbook', author: 'Anthony Molinaro y Robert de Graaf', edition: '2.ª ed., © 2021', id: 'sha256:d00f37196ebb', offset: 23},
+    dbmortals: {title: 'Database Design for Mere Mortals', author: 'Michael J. Hernandez', edition: '3.ª ed. (2013)', id: 'sha256:80c97aeeff5f', offset: 45},
+    highmysql4: {title: 'High Performance MySQL', author: 'Silvia Botros y Jeremy Tinley', edition: '4.ª ed., © 2022', id: 'sha256:6eb3c7afb735'},
+    mysqlcook3: {title: 'MySQL Cookbook', author: 'Paul DuBois', edition: '3.ª ed. (2014)', id: 'sha256:6070a5dcf832', offset: 28},
+    dbsolutions: {title: 'Beginning Database Design Solutions', author: 'Rod Stephens', edition: 'Wiley, © 2009', id: 'sha256:87b4fc321663'},
     pa04: {title: 'Pensamiento Algorítmico · Módulo 04: Estructuras de control de flujo', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
       id: 'sha256:077aa20c1af6', unit: 'sección', license: 'Texto CC BY · código MIT'},
     pa05: {title: 'Pensamiento Algorítmico · Módulo 05: Funciones y Módulos', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
       id: 'sha256:f8ff9a9abfaf', unit: 'sección', license: 'Texto CC BY · código MIT'},
     pa06: {title: 'Pensamiento Algorítmico · Módulo 06: Tuplas y Listas', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
       id: 'sha256:102d0ad547ef', unit: 'sección', license: 'Texto CC BY · código MIT'},
+    pa07: {title: 'Pensamiento Algorítmico · Módulo 07: Diccionarios', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
+      id: 'sha256:918abd0828e1', unit: 'sección', license: 'Texto CC BY · código MIT'},
+    pa09: {title: 'Pensamiento Algorítmico · Módulo 09: Algoritmos de Ordenamiento y Búsqueda', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024/01',
+      id: 'sha256:4a74e6fe6668', unit: 'sección', license: 'Texto CC BY · código MIT'},
     eda1pilas: {title: 'Estructura de Datos y Algoritmos I · Pilas y Colas', author: 'Carlos Alberto Álvarez Henao (EAFIT)', edition: 'versión 2024',
       id: 'sha256:eceb3ca7ccb5', unit: 'sección', license: 'Texto CC BY · código MIT'}
   };
@@ -92,8 +106,8 @@ const lessonDepth = (() => {
       'Un valor repetido en varios sitios es conocimiento duplicado: dale un nombre una sola vez.'
     ],
     sources: [
-      {title: 'Clean Code', author: 'Robert C. Martin', where: 'Cap. 2 «Meaningful Names», «Use Searchable Names»', page: 53, focus: 'Por qué una constante con nombre es mejor que un número suelto.'},
-      {title: 'The Pragmatic Programmer (20.º aniversario)', author: 'David Thomas y Andrew Hunt', where: 'Tema 9 «DRY—The Evils of Duplication»', page: 51, focus: 'DRY trata de duplicar conocimiento, no solo texto.'}
+      cite('cleancode', 'Cap. 2 «Meaningful Names», «Use Searchable Names»', 53, 'Por qué una constante con nombre es mejor que un número suelto.'),
+      cite('pragmatic2', 'Tema 9 «DRY—The Evils of Duplication»', 51, 'DRY trata de duplicar conocimiento y reglas de negocio.')
     ],
     question: 'Si declaras const lista = [1] y luego haces lista.push(2), ¿es un error? ¿Y lista = [3]? ¿Por qué?',
     search: 'meaningful names constants searchable names', temas: ['clean-code']
@@ -105,8 +119,8 @@ const lessonDepth = (() => {
       'Las comparaciones devuelven un booleano que puedes guardar en una variable con nombre para leer mejor la condición.'
     ],
     sources: [
-      {title: 'Fluent Python', author: 'Luciano Ramalho', where: 'Cap. 1 «The Python Data Model»', page: 43, focus: 'Compara la regla de verdad de Python con la de JavaScript.'},
-      {title: 'Introduction to Java Programming and Data Structures (11.ª ed.)', author: 'Y. Daniel Liang', where: 'Cap. 3 «Selections», §3.2 «boolean Data Type»', page: 100, focus: 'Selección con booleanos: el concepto es común a los lenguajes.'}
+      cite('fluent2', 'Cap. 1 · «Boolean Value of a Custom Type»', 43, 'Compara la regla de verdad de Python con la de JavaScript.'),
+      cite('liang11', 'Cap. 3 «Selections», §3.2 «boolean Data Type»', 100, 'Compara cómo se representan las condiciones booleanas.')
     ],
     question: '¿Qué imprime if ([]) { console.log("sí") } en JavaScript? ¿Y if []: print("sí") en Python? Explica la diferencia.',
     search: 'boolean comparison truthy falsy selection', temas: []
@@ -118,8 +132,8 @@ const lessonDepth = (() => {
       'Cuando el bucle solo filtra y transforma, map y filter dicen lo mismo con menos piezas que vigilar.'
     ],
     sources: [
-      {title: 'Refactoring (2.ª ed.)', author: 'Martin Fowler', where: 'Cap. 8, «Replace Loop with Pipeline»', page: 260, focus: 'El mismo cálculo escrito como bucle y como cadena de operaciones (ejemplos en JavaScript).'},
-      {title: 'Learn Python the Hard Way', author: 'Zed A. Shaw', where: 'Ejercicio 32 «Loops and Lists»', page: 125, focus: 'Compara el for de Python con for...of.'}
+      cite('refactoring2', 'Cap. 8 · «Replace Loop with Pipeline»', 260, 'El mismo cálculo como bucle y como cadena de operaciones en JavaScript.'),
+      cite('lpthw5', 'Ejercicio 33 «Loops and Lists»', 155, 'Compara el for de Python con for...of.')
     ],
     question: '¿Con qué valor inicial empezarías un acumulador para encontrar el mínimo de una lista? ¿Qué pasa si la lista está vacía?',
     search: 'loop pipeline filter map collection', temas: []
@@ -131,8 +145,8 @@ const lessonDepth = (() => {
       'Las funciones flecha (=>) son una forma breve de escribir funciones pequeñas, sobre todo como argumento de otras.'
     ],
     sources: [
-      {title: 'Clean Code', author: 'Robert C. Martin', where: 'Cap. 3 «Functions», «Do One Thing»', page: 66, focus: 'Cómo reconocer cuándo una función hace demasiado.'},
-      {title: 'The Pragmatic Programmer (20.º aniversario)', author: 'David Thomas y Andrew Hunt', where: 'Tema 9 «DRY—The Evils of Duplication»', page: 51, focus: 'Extraer una función evita repetir la misma lógica.'}
+      cite('cleancode', 'Cap. 3 «Functions», «Do One Thing»', 66, 'Cómo reconocer cuándo una función hace demasiado.'),
+      cite('pragmatic2', 'Tema 9 «DRY—The Evils of Duplication»', 51, 'Extraer una función evita repetir la misma lógica.')
     ],
     question: '¿Qué devuelve una función que solo hace console.log(...) y no tiene return? Compruébalo guardando su resultado en una variable.',
     search: 'functions do one thing arguments return', temas: ['clean-code']
@@ -144,9 +158,9 @@ const lessonDepth = (() => {
       'Pide solo las columnas que necesitas; SELECT * es útil para explorar, no para un informe.'
     ],
     sources: [
-      {title: 'SQL Cookbook (2.ª ed.)', author: 'Anthony Molinaro y Robert de Graaf', where: 'Cap. 1 «Retrieving Records», recetas 1.1 a 1.3 y 1.11', page: 24, focus: 'Filas, columnas, varias condiciones y valores nulos.'},
-      {title: 'Database Design for Mere Mortals', author: 'Michael J. Hernandez', where: 'Apéndice A, respuestas sobre Null', page: 562, focus: 'Por qué Null representa un valor desconocido.'},
-      {title: 'High Performance MySQL (4.ª ed.)', author: 'Silvia Botros y Jeremy Tinley', where: 'Cap. 8, «Slow Query Basics: Optimize Data Access»', page: 215, focus: 'El coste de pedir más columnas de las necesarias.'}
+      cite('sqlcook2', 'Cap. 1 · «Finding Null Values»', 34, 'Localiza el filtro que recupera filas sin valor en una columna.'),
+      cite('dbmortals', 'Cap. 3 · «Null»', 90, 'Por qué Null representa un valor desconocido.'),
+      cite('highmysql4', 'Cap. 8 · «Fetching all columns»', 215, 'El coste de pedir más columnas de las necesarias.')
     ],
     question: 'Si una fila tiene ciudad NULL, ¿aparece en WHERE ciudad <> \'Lima\'? Pruébalo y explica el resultado.',
     search: 'retrieving rows where null values select', temas: ['Databases']
@@ -158,8 +172,8 @@ const lessonDepth = (() => {
       'LIMIT recorta el resultado después de ordenar: ORDER BY y LIMIT juntos responden «los 3 mejores».'
     ],
     sources: [
-      {title: 'SQL Cookbook (2.ª ed.)', author: 'Anthony Molinaro y Robert de Graaf', where: 'Cap. 2 «Sorting Query Results»', page: 38, focus: 'Ordenar por varias columnas y por expresiones.'},
-      {title: 'MySQL Cookbook', author: 'Paul DuBois', where: 'Cap. 7 «Sorting Query Results», 7.1', page: 262, focus: 'ORDER BY ascendente y descendente con ejemplos.'}
+      cite('sqlcook2', 'Cap. 2 «Sorting Query Results»', 38, 'Ordenar por varias columnas y por expresiones.', {printed: false}),
+      cite('mysqlcook3', 'Cap. 7 · «Using ORDER BY to Sort Query Results»', 262, 'ORDER BY ascendente y descendente con ejemplos.', {printed: false})
     ],
     question: '¿Qué devuelve ORDER BY precio DESC, nombre ASC cuando dos productos cuestan lo mismo?',
     search: 'order by sorting query results', temas: ['Databases']
@@ -171,8 +185,8 @@ const lessonDepth = (() => {
       'WHERE filtra filas antes de agrupar y HAVING filtra grupos después.'
     ],
     sources: [
-      {title: 'MySQL Cookbook', author: 'Paul DuBois', where: 'Cap. 8 «Generating Summaries», 8.8', page: 319, focus: 'GROUP BY con HAVING COUNT(*) para encontrar valores repetidos.'},
-      {title: 'SQL Cookbook (2.ª ed.)', author: 'Anthony Molinaro y Robert de Graaf', where: 'Cap. 4, receta 4.17', page: 111, focus: 'Un HAVING usado para decidir qué grupos cumplen una condición.'}
+      cite('mysqlcook3', 'Cap. 8 · «Using Counts to Determine Whether Values Are Unique»', 319, 'GROUP BY con HAVING COUNT(*) para encontrar valores repetidos.'),
+      cite('sqlcook2', 'Cap. 7 · «Counting Rows in a Table»', 198, 'Compara contar todas las filas con contar filas por grupo.')
     ],
     question: '¿En qué se diferencia WHERE precio > 10 de HAVING AVG(precio) > 10? Escribe una consulta para cada caso.',
     search: 'group by having count summaries', temas: ['Databases']
@@ -184,9 +198,9 @@ const lessonDepth = (() => {
       'Para encontrar lo que «no tiene pareja», combina LEFT JOIN con WHERE ... IS NULL.'
     ],
     sources: [
-      {title: 'Database Design for Mere Mortals', author: 'Michael J. Hernandez', where: 'Cap. 3 «Terminology», claves primarias y foráneas', page: 103, focus: 'De dónde viene el nombre de clave foránea.'},
-      {title: 'MySQL Cookbook', author: 'Paul DuBois', where: 'Cap. 14 «Using Joins and Subqueries», 14.1 y 14.2', page: 508, focus: 'Coincidencias con INNER JOIN y ausencias con OUTER JOIN.'},
-      {title: 'Beginning Database Design Solutions', author: 'Rod Stephens', where: 'Cap. 5', page: 177, focus: 'Cómo conectar tablas con claves al diseñar.'}
+      cite('dbmortals', 'Cap. 3 «Terminology», claves primarias y foráneas', 103, 'De dónde viene el nombre de clave foránea.'),
+      cite('mysqlcook3', 'Cap. 14 · «Finding Mismatches Between Tables»', 513, 'Cómo conservar filas sin pareja con LEFT JOIN.'),
+      cite('dbsolutions', 'Cap. 5 «Translating User Needs into Data Models»', 153, 'Cómo representar relaciones entre entidades al diseñar.')
     ],
     question: '¿Qué clientes aparecen con INNER JOIN pedidos y desaparecen con LEFT JOIN … WHERE pedidos.id IS NULL? Explica por qué.',
     search: 'join foreign key primary key tables', temas: ['Databases']
@@ -248,6 +262,123 @@ const lessonDepth = (() => {
     ],
     question: 'Después de a = [1, 2] y b = a, haces b.append(3). ¿Qué contiene a? Explícalo con la idea de mutabilidad.',
     search: 'listas índices append pop lista list', temas: ['python']
+  },
+  'terminal-rutas': {
+    ideas: [
+      'La carpeta desde la que ejecutas Python es el punto de partida de una ruta relativa.',
+      'Un nombre con espacios sigue siendo un argumento si lo encierras entre comillas en la terminal.',
+      'Puedes practicar con PurePosixPath y rutas de ejemplo sin crear archivos.'
+    ],
+    sources: [
+      cite('lpthw5', 'Ejercicio 0 «Gearing Up»', 24, 'Identifica el papel de la terminal al preparar la primera ejecución.'),
+      cite('distilled', 'Cap. 1 · «Running Python»', 16, 'Distingue el comando para ejecutar un archivo de la sesión interactiva.')
+    ],
+    question: '¿Cómo cambia el comando relativo si pasas de la carpeta aula a su subcarpeta scripts?',
+    search: 'terminal python script directory', temas: ['python']
+  },
+  'git-historial': {
+    ideas: [
+      'Git registra la versión preparada. Inspecciónala con git diff --staged.',
+      'Un archivo puede tener una versión preparada y otra edición adicional en el directorio de trabajo.',
+      'Un mensaje breve que describe el cambio ayuda a encontrarlo después en git log --oneline.'
+    ],
+    sources: [
+      cite('progit', 'Cap. 2 · «Recording Changes to the Repository»', 34, 'Sigue la transición de archivo editado a cambio preparado y registrado.'),
+      cite('progit', 'Cap. 2 · «Viewing the Commit History»', 46, 'Identifica fecha, autor y mensaje en el historial local.')
+    ],
+    question: '¿Qué verías en git diff y en git diff --staged tras preparar una versión y volver a editarla?',
+    search: 'git staging commit history', temas: ['tools']
+  },
+  cadenas: {
+    ideas: [
+      'Un corte usa un intervalo que comienza en el índice inicial y termina antes del índice final.',
+      'La longitud de un corte puede ser menor de lo pedido cuando la cadena es corta.',
+      'Una cadena que se limpia o cambia de mayúsculas produce un nuevo valor.'
+    ],
+    sources: [
+      cite('distilled', 'Cap. 1 · «Text Strings»', 24, 'Identifica las comillas que delimitan un valor de texto.'),
+      cite('pa06', '«Slicing ( particionado)»', 5, 'Compara los límites de corte con los de otras secuencias.')
+    ],
+    question: '¿Qué cambia si aplicas el corte [:3] antes de strip() a una etiqueta con espacios iniciales?',
+    search: 'string slices strip unicode texto', temas: ['python']
+  },
+  tuplas: {
+    ideas: [
+      'Cada posición de una tupla puede representar un dato diferente, como sector y fila.',
+      'Al desempaquetar, los nombres a la izquierda reciben los valores por posición.',
+      'Si necesitas modificar un dato del registro, puedes construir una tupla nueva.'
+    ],
+    sources: [
+      cite('fluent2', 'Cap. 2 · «Tuples as Records»', 60, 'Identifica el significado de cada posición y el valor de los nombres al desempaquetar.'),
+      cite('pa06', '«Tuplas»', 3, 'Contrasta el acceso por posición con la modificación de un registro.')
+    ],
+    question: '¿Cómo nombrarías las variables que reciben una tupla con el mínimo, el máximo y el total de lecturas?',
+    search: 'tuplas desempaquetado tuple sequences', temas: ['python']
+  },
+  diccionarios: {
+    ideas: [
+      'La clave responde de quién hablas y su valor responde qué sabes de ese elemento.',
+      'Actualizar una clave no cambia el valor de las demás.',
+      'Si una ausencia tiene un significado claro, elige un valor alternativo explícito.'
+    ],
+    sources: [
+      cite('distilled', 'Cap. 1 · «Dictionaries»', 34, 'Observa el acceso a valores usando nombres como claves.'),
+      cite('pa07', '«Métodos para trabajar con Diccionarios»', 4, 'Compara get con accesos y cambios directos.')
+    ],
+    question: '¿Qué perderías si usaras un conjunto para guardar los resultados de un conteo por zona?',
+    search: 'diccionarios get dictionary keys', temas: ['python']
+  },
+  conjuntos: {
+    ideas: [
+      'Un conjunto responde si un valor está presente aunque se haya leído varias veces.',
+      'La intersección conserva lo compartido y la diferencia lo que queda solo en el primer conjunto.',
+      'Usa set() para crear un conjunto vacío. Las llaves vacías crean un diccionario.'
+    ],
+    sources: [
+      cite('distilled', 'Cap. 1 · «Sets»', 32, 'Comienza por la pertenencia y la eliminación de repeticiones.'),
+      cite('fluent2', 'Cap. 3 · «Set Theory»', 133, 'Relaciona la pertenencia con las operaciones entre conjuntos.')
+    ],
+    question: 'Si a contiene {rojo, azul} y b contiene {azul}, ¿por qué a - b y b - a dan resultados diferentes?',
+    search: 'sets intersection membership conjuntos', temas: ['python']
+  },
+  'pilas-colas': {
+    ideas: [
+      'Para deshacer una acción conviene recuperar lo más reciente.',
+      'Para atender solicitudes por llegada conviene recuperar primero la más antigua.',
+      'Decide qué debe pasar al pedir una salida de una estructura vacía.'
+    ],
+    sources: [
+      cite('eda1pilas', '«Funcionamiento de una Pila»', 7, 'Sigue qué pasa al añadir y retirar por el mismo extremo.'),
+      cite('eda1pilas', '«Funcionamiento de una Cola»', 15, 'Compara el extremo de entrada con el de atención.')
+    ],
+    question: 'Si entran A, B y C y luego hay dos salidas, ¿qué queda en una pila y qué queda en una cola?',
+    search: 'pilas colas dequeue stack queue', temas: ['python', 'algoritmos']
+  },
+  busqueda: {
+    ideas: [
+      'La búsqueda lineal puede ser la decisión correcta si los datos llegan desordenados.',
+      'En la búsqueda binaria, el orden permite eliminar posiciones sin compararlas todas.',
+      'Cada cambio de cota debe excluir el centro ya probado para que el intervalo se reduzca.'
+    ],
+    sources: [
+      cite('pa09', '«Búsqueda Secuencial»', 10, 'Sigue cómo se visita cada posición y cuándo se detiene el recorrido.'),
+      cite('pa09', '«Búsqueda Binaria»', 11, 'Sigue las cotas y el índice central después de cada comparación.')
+    ],
+    question: '¿Cómo demostrarías que la búsqueda binaria termina aun cuando el valor buscado esté ausente?',
+    search: 'búsqueda binaria búsqueda secuencial', temas: ['algoritmos', 'python']
+  },
+  ordenamiento: {
+    ideas: [
+      'Separar el criterio de orden del dato completo permite ordenar registros por cualquier campo.',
+      'El orden estable conserva la llegada cuando la clave de dos elementos coincide.',
+      'Compara la lista original y el resultado si necesitas conservar ambos órdenes.'
+    ],
+    sources: [
+      cite('fluent2', 'Cap. 2 · «list.sort Versus the sorted Built-In»', 86, 'Separa la copia ordenada de la modificación en el lugar.'),
+      cite('pa09', '«Ordenamiento por Selección»', 6, 'Observa cómo un algoritmo de ordenamiento coloca el siguiente valor.')
+    ],
+    question: '¿Qué clave elegirías para ordenar por duración y conservar el orden de llegada en los empates?',
+    search: 'sorting key stable ordenamiento', temas: ['python', 'algoritmos']
   }
   });
 })();

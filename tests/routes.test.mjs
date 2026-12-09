@@ -99,7 +99,7 @@ test('los ejemplos y las predicciones de SQL muestran el resultado anunciado', a
 test('las rutas nuevas no cambian el orden ni los identificadores de las lecciones de Python', () => {
   assert.deepEqual(curriculum.topics.slice(0, 4).map(topic => topic.id), ['variables', 'operadores', 'condicionales', 'entorno']);
   // Las lecciones nuevas de Python (05A) se añaden detrás: el orden de las existentes se conserva.
-  assert.deepEqual(academy.units.filter(unit => unit.language === 'Python').flatMap(unit => unit.topics),
-    ['entorno', 'variables', 'operadores', 'condicionales', 'ciclo-while', 'ciclo-for', 'funciones', 'listas']);
+  const originalPython = ['entorno', 'variables', 'operadores', 'condicionales', 'ciclo-while', 'ciclo-for', 'funciones', 'listas'];
+  assert.deepEqual(academy.route().map(topic=>topic.id).filter(id=>originalPython.includes(id)), originalPython);
   assert.ok(problems.filter(p => p.language === 'Python').every(p => catalog.languagesFor(p)[0] === 'python'));
 });

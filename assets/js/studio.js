@@ -29,8 +29,13 @@ const studyUI = {
   },
   diagram(topic, alt) {
     const labels = alt ? topic.alternate : topic.diagram;
-    return '<figure class="diagram"><svg role="img" aria-label="' + escapeStudy(labels.join(' → ')) + '" viewBox="0 0 420 112"><path d="M54 56h308m-228-5 6 5-6 5m146-10 6 5-6 5" fill="none" stroke="currentColor"/>' +
-      labels.map((label,i) => '<rect x="' + (4+i*145) + '" y="34" width="120" height="44" rx="12"/><text x="' + (64+i*145) + '" y="61" text-anchor="middle">' + escapeStudy(label) + '</text>').join('') +
+    return '<figure class="diagram"><svg role="img" aria-label="' + escapeStudy(labels.join(' → ').replaceAll('\n', ' ')) + '" viewBox="0 0 420 112"><path d="M54 56h308m-228-5 6 5-6 5m146-10 6 5-6 5" fill="none" stroke="currentColor"/>' +
+      labels.map((label,i) => {
+        const x = 64+i*145;
+        const lines = label.split('\n');
+        const text = lines.map((line,j)=>'<tspan x="'+x+'" y="'+(lines.length===1 ? 61 : 53+j*17)+'">'+escapeStudy(line)+'</tspan>').join('');
+        return '<rect x="'+(x-60)+'" y="34" width="120" height="44" rx="12"/><text text-anchor="middle">'+text+'</text>';
+      }).join('') +
       '</svg><figcaption>' + escapeStudy(alt ? topic.alternateText : topic.diagramText) + '</figcaption></figure>';
   },
   choices(prefix, options, selected, legend) {
@@ -85,7 +90,7 @@ function createStudio(deps) {
       const units = academy.units.filter(u => u.language === lang);
       const ids = units.flatMap(u => u.topics);
       const done = ids.filter(id => academy.complete(curriculum.topics.find(t => t.id === id), session, state)).length;
-      const exercises = lang === 'Python' ? problems.length : 0;
+      const exercises = problems.filter(problem=>problem.language===lang).length;
       return {lang, units: units.length, lessons: ids.length, done, exercises, pct: ids.length ? Math.round(done / ids.length * 100) : 0};
     });
   }
@@ -134,13 +139,14 @@ function createStudio(deps) {
     const profileBadges=document.getElementById('profileBadges');
     if(profileBadges)badgeCatalog.render(profileBadges,state,session);
     /* «Continuar» solo cuando la lección tiene avance real guardado; si no, «Empezar». */
-    const topic = pending[0];
+    const topic = academy.resume(pending, records);
     const record = topic && records[topic.id];
     const started = Boolean(record && (record.evidence.length || record.visited.some(id => id !== 'concept')));
     const button = document.getElementById('nextButton');
     button.removeAttribute('data-goto');
     const position = started ? practiceCatalog.activities.indexOf(record.lastActivity) + 1 : 0;
-    document.getElementById('focusPhase').textContent = topic ? 'Python · '+(topic.id==='entorno'?'Preparación':'Fundamentos') + (started ? ' · actividad '+position+' de '+practiceCatalog.activities.length : '') : '';
+    const unit = topic && academy.unitFor(topic.id);
+    document.getElementById('focusPhase').textContent = unit ? unit.language+' · '+worlds[unit.phase][0] + (started ? ' · actividad '+position+' de '+practiceCatalog.activities.length : '') : '';
     document.getElementById('nextTitle').textContent = topic?.title || 'Practica a tu ritmo';
     document.getElementById('nextDescription').textContent = topic?.objective || 'Elige un nuevo ejercicio de Python y contrasta tus resultados con casos de prueba.';
     button.textContent = topic ? (started ? 'Continuar lección →' : 'Empezar lección →') : 'Abrir laboratorio →';

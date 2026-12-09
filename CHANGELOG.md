@@ -1,5 +1,13 @@
 # Changelog
 
+## 05C.1 · Academia de Python
+
+- Valle incorpora Terminal y rutas y Git e historial. Ríos incorpora Cadenas, Tuplas, Diccionarios, Conjuntos, Pilas y colas, Búsqueda y Ordenamiento. Las nueve lecciones usan el lector de ocho pasos y añaden 27 preguntas, con tres trazas de ejecución y seis visualizaciones comparables.
+- Laboratorio añade 18 talleres de Python con 68 casos, un ejercicio guiado y un reto evaluable por tema. Veinte actividades de LeetCode se enlazan a los temas nuevos conservando su identificación y su avance.
+- Inicio retoma la actividad más reciente de una lección incompleta. El mapa muestra el progreso de cada unidad, el diagnóstico enlaza preguntas de repaso con nuevas lecciones y el Reviewer usa el orden curricular al recomendar la siguiente actividad.
+- Se verificaron 61 citas con el índice privado. Se cerraron las 18 pendientes y se añadieron 18 referencias, incluidas secciones de los cuadernos de Carlos Alberto Álvarez Henao.
+- Python cuenta con 17 lecciones, 46 talleres y 155 casos. Las unidades 3, 4 y 7 siguen en exploración guiada. El [handoff](docs/PROJECT_HANDOFF.md) recoge sus dependencias y el patrón curricular reutilizable.
+
 ## 05B · Inteligencia del Reviewer e integración del aprendizaje
 
 - **Recorrido comprobado en Chrome:** Lección → Taller → Editor → Ejecución → Casos → Reviewer → Calificación → Retroalimentación → Siguiente actividad, con soluciones correctas, parciales e incorrectas, además de:

@@ -16,6 +16,17 @@ const smartDiagnostic = (() => {
   ];
   /* Afirmaciones de autopercepción que no pertenecen a una competencia evaluada: se responden al final. */
   const closingSelf = [6, 8, 9, 10, 11];
+  const reviewLessons = {
+    en2:'terminal-rutas', en6:'terminal-rutas', en3:'git-historial', en4:'git-historial', en9:'git-historial', en12:'git-historial',
+    ed2:'diccionarios', ed3:'diccionarios', ed7:'diccionarios', ed10:'diccionarios', ed4:'conjuntos',
+    ed8:'ordenamiento', ed12:'ordenamiento', al2:'busqueda', al4:'busqueda', al5:'busqueda', al10:'busqueda',
+    al7:'tuplas', al9:'cadenas'
+  };
+  function studyTarget(row,state) {
+    const answers = answersOf(state);
+    const missed = row.asked.find(item=>Object.hasOwn(reviewLessons,item.id) && !isCorrect(item,answers[item.id]));
+    return missed ? {lesson:reviewLessons[missed.id]} : row.comp.start;
+  }
   const types = {comprehension:'Comprensión', reasoning:'Razonamiento', guided:'Aplicación guiada'};
   const q = (id, comp, level, type, title, options, answer, why, wrong, code) => ({id, comp, level, type, title, options, answer, why, wrong, code});
   const questions = [
@@ -315,6 +326,6 @@ const smartDiagnostic = (() => {
     state.competencyAssessment.status = 'completed';
     state.competencyAssessment.updatedAt = new Date().toISOString();
   }
-  return {competencies, closingSelf, questions, types, byId, answersOf, isCorrect, optionId, optionIndex, next, progress, results, record, finish, classify, order};
+  return {competencies, closingSelf, questions, types, byId, answersOf, isCorrect, optionId, optionIndex, next, progress, results, record, finish, classify, order, studyTarget};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = smartDiagnostic;

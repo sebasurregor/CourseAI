@@ -6,14 +6,29 @@
 import assert from 'node:assert/strict';
 import {describe, test} from 'node:test';
 import {PROFILES, pickProfile} from '../server/ai/profiles.mjs';
-import {completedFields, createFieldReader, finalizeReview, guardField, objectiveResults} from '../server/ai/review.mjs';
+import {completedFields, createFieldReader, finalizeReview, guardField, objectiveResults, reviewLinks} from '../server/ai/review.mjs';
 import {guardHint, newCode} from '../server/ai/guard.mjs';
-import {buildChat} from '../server/ai/context.mjs';
+import {buildChat, exerciseContext} from '../server/ai/context.mjs';
 import {verifyExercise} from '../server/verify.mjs';
 import {createRequire} from 'node:module';
 import {createCache, createScheduler, createSlots} from '../server/ai/scheduler.mjs';
 
 const catalog = createRequire(import.meta.url)('../assets/js/practice-catalog.js');
+
+test('el Tutor y el Reviewer usan la actividad de Python y la ruta curricular de 05C.1', () => {
+  const exercise = exerciseContext('buscar-codigo-ordenado');
+  const chat = buildChat({mode:'pista',message:'¿Cómo reduzco el intervalo?',lessonId:exercise.topic,exerciseId:exercise.id},PROFILES.fast,null);
+  const context = chat.messages[0].content;
+  assert.match(context,/Búsqueda lineal y binaria/);
+  assert.match(context,/Localizar una baliza/);
+  assert.doesNotMatch(context,/Orden de reparación|La versión que quedó en el historial|def buscar\(datos, objetivo\)/);
+  const failed = reviewLinks(exercise,null,{passed:0,total:6});
+  assert.equal(failed.siguiente.id, 'busqueda');
+  assert.equal(failed.referencias.length, 2);
+  assert.equal(reviewLinks(exercise,null,{passed:6,total:6}).siguiente.id, 'ordenamiento');
+  assert.equal(reviewLinks(exerciseContext('rotar'),null,{passed:3,total:3}).siguiente.id, 'sin-repetidos');
+  assert.equal(reviewLinks(exerciseContext('pila-deshacer'),null,{passed:3,total:3}).siguiente.id, 'cadenas');
+});
 
 const deferred = () => {
   let resolve;

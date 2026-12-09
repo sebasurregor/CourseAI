@@ -63,6 +63,44 @@ const lessonTraces = (() => {
         {line:5,vars:{notas:'[4, 5, 4, 2]',ultima:'2'},lists:{notas:['4','5','4','2']},out:'',note:'El índice -1 cuenta desde el final: es el último elemento.'},
         {line:0,vars:{notas:'[4, 5, 4, 2]',ultima:'2'},lists:{notas:['4','5','4','2']},out:'5 4 2\n',note:'notas[1] es el segundo elemento y len cuenta 4 elementos.'}
       ]
+    },
+    cadenas: {
+      code: "etiqueta = \"  Río Sur  \"\nlimpia = etiqueta.strip()\nprint(limpia[:3].lower())",
+      steps: [
+        {line:1,vars:{},out:"",note:"La etiqueta llega con espacios al principio y al final."},
+        {line:2,vars:{etiqueta:"'  Río Sur  '"},out:"",note:"strip toma el texto de la etiqueta y limpia sus extremos."},
+        {line:3,vars:{etiqueta:"'  Río Sur  '",limpia:"'Río Sur'"},out:"",note:"limpia conserva el espacio entre Río y Sur. Toma los primeros tres caracteres."},
+        {line:0,vars:{etiqueta:"'  Río Sur  '",limpia:"'Río Sur'"},out:"río\n",note:"La salida tiene solo el fragmento río en minúsculas."}
+      ]
+    },
+    diccionarios: {
+      code: "votos = {\"roble\": 1}\nclave = \"azul\"\nvotos[clave] = votos.get(clave, 0) + 1\nprint(votos[\"azul\"], len(votos))",
+      steps: [
+        {line:1,vars:{},out:"",note:"El diccionario comienza con un voto registrado para roble."},
+        {line:2,vars:{votos:"{'roble': 1}"},out:"",note:"La siguiente clave que procesaremos es azul."},
+        {line:3,vars:{votos:"{'roble': 1}",clave:"'azul'"},out:"",note:"azul todavía no existe. get da cero y la asignación guarda uno."},
+        {line:4,vars:{votos:"{'roble': 1, 'azul': 1}",clave:"'azul'"},out:"",note:"Ahora hay dos claves. Consulta el valor de azul y el tamaño del diccionario."},
+        {line:0,vars:{votos:"{'roble': 1, 'azul': 1}",clave:"'azul'"},out:"1 2\n",note:"La salida confirma un voto para azul y dos claves en total."}
+      ]
+    },
+    busqueda: {
+      code: "datos = [2, 5, 8, 12, 17]\nobjetivo = 12\nizq, der = 0, len(datos) - 1\nwhile izq <= der:\n    medio = (izq + der) // 2\n    if datos[medio] == objetivo:\n        print(medio)\n        break\n    if datos[medio] < objetivo:\n        izq = medio + 1\n    else:\n        der = medio - 1",
+      steps: [
+        {line:1,vars:{},out:"",note:"Los identificadores llegan ordenados de menor a mayor."},
+        {line:2,vars:{datos:"[2, 5, 8, 12, 17]"},lists:{datos:["2","5","8","12","17"]},out:"",note:"El identificador que vamos a buscar es el 12."},
+        {line:3,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12"},lists:{datos:["2","5","8","12","17"]},out:"",note:"Las cotas iniciales cubren todas las posiciones válidas."},
+        {line:4,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"0",der:"4"},lists:{datos:["2","5","8","12","17"]},out:"",note:"El intervalo de 0 a 4 aún tiene posiciones por explorar."},
+        {line:5,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"0",der:"4"},lists:{datos:["2","5","8","12","17"]},out:"",note:"Calcula el centro con división entera. En esta vuelta es 2."},
+        {line:6,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"0",der:"4",medio:"2"},lists:{datos:["2","5","8","12","17"]},out:"",note:"En el índice 2 hay un 8, distinto del objetivo."},
+        {line:9,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"0",der:"4",medio:"2"},lists:{datos:["2","5","8","12","17"]},out:"",note:"Como 8 es menor que 12, descarta este centro y todo lo que queda a su izquierda."},
+        {line:10,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"0",der:"4",medio:"2"},lists:{datos:["2","5","8","12","17"]},out:"",note:"El siguiente intervalo comienza en 3."},
+        {line:4,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"3",der:"4",medio:"2"},lists:{datos:["2","5","8","12","17"]},out:"",note:"Todavía puedes revisar las posiciones 3 y 4."},
+        {line:5,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"3",der:"4",medio:"2"},lists:{datos:["2","5","8","12","17"]},out:"",note:"El centro del intervalo 3 a 4 cae en el índice 3."},
+        {line:6,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"3",der:"4",medio:"3"},lists:{datos:["2","5","8","12","17"]},out:"",note:"En el índice 3 está el 12. Ya hay una coincidencia."},
+        {line:7,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"3",der:"4",medio:"3"},lists:{datos:["2","5","8","12","17"]},out:"",note:"Se imprime el índice, que empieza a contarse desde cero."},
+        {line:8,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"3",der:"4",medio:"3"},lists:{datos:["2","5","8","12","17"]},out:"3\n",note:"break termina la búsqueda en cuanto encuentra el dato."},
+        {line:0,vars:{datos:"[2, 5, 8, 12, 17]",objetivo:"12",izq:"3",der:"4",medio:"3"},lists:{datos:["2","5","8","12","17"]},out:"3\n",note:"Se encontró el objetivo en dos comparaciones de centro."}
+      ]
     }
   };
   for (const trace of Object.values(traces)) {

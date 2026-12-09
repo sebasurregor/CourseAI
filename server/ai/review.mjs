@@ -28,6 +28,7 @@ import {lineRef, newCode, saysSomething, squash, withoutNewCode} from './guard.m
 
 const require = createRequire(import.meta.url);
 const catalog = require('../../assets/js/practice-catalog.js');
+const academy = require('../../assets/js/academy.js');
 const lessonDepth = require('../../assets/js/lesson-depth.js');
 
 export const RUBRIC_VERSION = 'rubrica-3';
@@ -406,7 +407,7 @@ function nextActivity(exercise, objective, lesson) {
   const same = originals().filter(p => p.topic === exercise.topic);
   const next = same[same.findIndex(p => p.id === exercise.id) + 1];
   if (next) return {tipo: 'ejercicio', id: next.id, titulo: next.title, motivo: 'Superaste todos los casos: sigue con el siguiente taller del tema.'};
-  const topics = catalog.course.topics;
+  const topics = academy.route();
   const after = topics.slice(topics.findIndex(topic => topic.id === exercise.topic) + 1)
     .find(topic => originals().some(p => p.topic === topic.id && catalog.languagesFor(p)[0] === exercise.language));
   return after ? {tipo: 'leccion', id: after.id, titulo: after.title, motivo: 'Completaste los talleres de este tema: continúa con la siguiente lección.'} : null;

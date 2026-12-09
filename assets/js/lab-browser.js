@@ -43,7 +43,7 @@ function createLabBrowser(root,app,open) {
     const items = [...originals,...catalog.external].filter(p =>
       (!filters.collection || (p.source ? 'leetcode':'original') === filters.collection) &&
       (!filters.language || catalog.languagesFor(p).includes(filters.language)) &&
-      (!filters.topic || p.topic===filters.topic || p.categoryId===filters.topic) &&
+      (!filters.topic || catalog.matchesTopic(p,filters.topic)) &&
       (!filters.level || (p.difficulty ?? p.level)===filters.level) &&
       (!filters.status || status(p)===filters.status));
     const total = Math.ceil(items.length/pageSize);

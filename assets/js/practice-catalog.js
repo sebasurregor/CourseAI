@@ -13,6 +13,14 @@ const practiceCatalog = (() => {
     'lc-018':['Compara una piedra con los caracteres de la cadena de joyas.','Cuenta cada posición coincidente de las piedras, respetando las mayúsculas.'],
     'lc-041':['Construye un conjunto con los tipos de joya.','Consulta el conjunto una vez por piedra. Las apariciones repetidas también cuentan.']
   };
+  const relatedTopics = {
+    cadenas:['lc-008','lc-009','lc-010','lc-011','lc-012','lc-015','lc-023'],
+    tuplas:['lc-047'],
+    diccionarios:['lc-019','lc-042','lc-046','lc-047','lc-048','lc-049','lc-050'],
+    conjuntos:['lc-041','lc-043','lc-044','lc-045'],
+    busqueda:['lc-023','lc-025'],
+    ordenamiento:['lc-022']
+  };
   const external = owner.activities.map(([id,order,categoryId,source,variantTitle,variant,sameSourceAs]) => {
     const g = guides[id] ?? guides[source];
     const category = owner.categories.find(c => c.id === categoryId);
@@ -83,7 +91,10 @@ const practiceCatalog = (() => {
     return {passed,total:p.cases.length,detail};
   }
   const exercises = new Map([...original,...external].map(p => [p.id,p]));
-  return {course, owner, original, external, sources, exercises, activities, statuses, languagesFor, starterFor, caseId, matchesOutput,
+  function matchesTopic(p,id) {
+    return p.topic === id || p.categoryId === id || (Object.hasOwn(relatedTopics,id) && relatedTopics[id].includes(p.id));
+  }
+  return {course, owner, original, external, sources, exercises, activities, statuses, languagesFor, starterFor, caseId, matchesOutput, matchesTopic,
     runTranscript, errorReport, errorHeadline, clipOutput, caseReport, testReport};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = practiceCatalog;

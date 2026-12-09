@@ -135,7 +135,6 @@ function createCourse(root, app, openChallenge) {
     return box;
   }
   function evidence(t) { return academy.evidence(t,app.session()); }
-  const routeNames = {Python:'Fundamentos',JavaScript:'Desarrollo web',SQL:'Bases de datos'};
   const courseIndex = {Python:0,JavaScript:2,SQL:3};
   const pythonDocs = {entorno:'interpreter',variables:'introduction',operadores:'introduction',condicionales:'controlflow'};
   function lessonLanguage(t) { return t.language || 'Python'; }
@@ -151,8 +150,10 @@ function createCourse(root, app, openChallenge) {
     const unit = u && phases[u.phase];
     const weekText = u?.weeks.length ? (u.weeks.length===1?'Semana '+(u.weeks[0]+1):'Semanas '+(u.weeks[0]+1)+'–'+(u.weeks.at(-1)+1)):'Ritmo flexible';
     // Una unidad con lecciones aún en preparación (u.pending) nunca se presenta como completada.
-    const finished = u?.topics.length && !u.pending?.length && u.topics.every(id=>academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'];
-    const lessonId=u?.topics.find(id=>!academy.complete(curriculum.topics.find(t=>t.id===id),app.session(),record)) || u?.topics[0];
+    const unitTopics = u?.topics.map(id=>curriculum.topics.find(t=>t.id===id)) || [];
+    const upcoming = unitTopics.filter(t=>!academy.complete(t,app.session(),record));
+    const finished = unitTopics.length && !u.pending?.length && !upcoming.length && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'];
+    const lessonId = (academy.resume(upcoming,record.lessons) || unitTopics[0])?.id;
     const tags = ['Teoría','Visualización','Ejemplo','Lectura','Evaluación','Ejercicio','Taller','Resumen'];
     const suggested = academy.route().find(t=>!academy.complete(t,app.session(),record));
     root.innerHTML = studyUI.page({title:'Mapa de aprendizaje',subtitle:'Elige un lenguaje y sigue su ruta a tu ritmo.',
@@ -161,8 +162,8 @@ function createCourse(root, app, openChallenge) {
       (u ? '<div class="route-controls"><label for="map-unit">Unidad de '+language+'</label><select id="map-unit">'+routes.map((x,i)=>'<option value="'+i+'" '+(x===u?'selected':'')+'>'+esc(phases[x.phase].title)+'</option>').join('')+'</select></div>'+
       worldScene(unit,u.phase,tags,i=>lessonId?'slide-'+i:['guide-0','guide-2','guide-1','reading','quiz','exercise','project','summary'][i],
         weekText+(lessonId?' · '+curriculum.topics.find(t=>t.id===lessonId).short:' · Exploración guiada'),language)+
-      '<div class="map-work"><div class="trail">'+u.topics.map(id=>{
-        const t=curriculum.topics.find(t=>t.id===id);
+      '<div class="map-work">'+(unitTopics.length ? '<p class="session-note">'+(unitTopics.length-upcoming.length)+' de '+unitTopics.length+' lecciones completadas</p>' : '')+'<div class="trail">'+unitTopics.map(t=>{
+        const {id}=t;
         const status=academy.complete(t,app.session(),record)?'✓ Completado':record.lessons[id]?'◐ En progreso':suggested===t?'★ Recomendado':'○ Por comenzar';
         return '<button class="trail-node" data-key="'+id+'"><span class="node-icon">'+esc(t.symbol)+'</span><span><small>'+status+'</small><strong>'+esc(t.short)+'</strong><span>Lección interactiva</span></span></button>';
       }).join('')+'</div>'+
@@ -292,6 +293,9 @@ function createCourse(root, app, openChallenge) {
   }
   function open(t, viaHome = false) {
     if (viaHome) fromHome = true;
+    const unit = academy.unitFor(t.id);
+    language = unit.language;
+    selected = academy.units.filter(item=>item.language===language).indexOf(unit);
 
     app.session().remember(t);
     app.refreshHome();
@@ -303,23 +307,29 @@ function createCourse(root, app, openChallenge) {
     window.RoadmapApp?.tutor?.setContext({kind:'lesson', view:'roadmap', lessonId:t.id, title:t.short});
     const record = app.session().lesson(t.id);
     const step = record.step;
+    const unit = academy.unitFor(t.id);
     const task = challenge(t);
     const proof = evidence(t);
     const book = app.books.find(b => b[0].startsWith(t.book));
+    const docs = docsLink(t);
+    const readingTitle = t.source?.title || book?.[0] || (t.chapter ? t.book : docs.label);
+    const readingUrl = t.source?.url || t.chapter || book?.[2] || docs.url;
+    const challengeLabel = lessonLanguage(t) === 'SQL' ? 'Reto con casos en el servidor' : 'Reto formativo con casos en el navegador';
     const content = [
-      () => '<h2>' + esc(t.title) + '</h2><p class="reading">' + esc(t.concept) + '</p><div class="objective-strip"><strong>Al terminar</strong><p>' + esc(t.objective) + '</p></div>',
+      () => '<h2>' + esc(t.title) + '</h2><p class="reading">' + esc(t.concept) + '</p><div class="objective-strip"><strong>Al terminar</strong><p>' + esc(t.objective) + '</p></div>' +
+        (t.requires ? '<details class="reveal"><summary>Qué conviene saber antes</summary><p>'+esc(t.requires)+'</p></details>' : ''),
       () => typeof lessonTraces !== 'undefined' && lessonTraces[t.id] ? '<h2>Sigue la ejecución paso a paso</h2><p class="trace-hint">' + esc(t.diagramText) + '</p><div class="trace-slot"></div>'
         : '<h2>Sigue los valores</h2>' + diagram(t,Boolean(record.alt)) + button('switch',record.alt ? 'Ver primer ejemplo' : 'Cambiar ejemplo'),
       () => '<h2>Lee el código</h2>' + code(t.code) + '<details class="reveal"><summary>Ver salida explicada</summary>' + code(t.output) + '<p>' + esc(t.explanation) + '</p></details>',
-      () => '<h2>Conecta con la lectura</h2><div class="reference-tile"><span class="book-icon" aria-hidden="true">Aa</span><div><strong>' + esc(t.source ? t.source.title : book[0]) + '</strong>' +
+      () => '<h2>Conecta con la lectura</h2><div class="reference-tile"><span class="book-icon" aria-hidden="true">Aa</span><div><strong>' + esc(readingTitle) + '</strong>' +
         (t.source ? '<small class="reference-credit">' + esc(t.source.author + ' · ' + t.source.license) + '</small>' : '') +
-        '<p>' + esc(t.reading) + '</p><a href="' + esc(t.source ? t.source.url : t.chapter || book[2]) + '" target="_blank" rel="noopener">' + (t.source ? 'Abrir cuaderno ↗' : 'Consultar obra ↗') + '</a></div></div>',
+        '<p>' + esc(t.reading) + '</p><a href="' + esc(readingUrl) + '" target="_blank" rel="noopener">' + (t.source ? 'Abrir cuaderno ↗' : 'Consultar referencia ↗') + '</a></div></div>',
       () => '<h2>' + esc(t.question) + '</h2>' + choices('lesson-option-',t.options,record.choice,'Elige una respuesta') + button('grade','Comprobar respuesta',true),
       () => '<h2>Predice la salida</h2><p>' + esc(t.practice) + '</p>' + code(t.practiceCode) + '<label class="field-label" for="prediction">Tu predicción</label><textarea id="prediction" rows="2" spellcheck="false"></textarea>' + button('predict','Comprobar predicción',true),
       () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">' + (lessonLanguage(t) === 'SQL' ? 'Escribe tu consulta' : 'Escribe tu programa') + ' y usa «Probar casos» en el Laboratorio.</p>' + button('challenge','Resolver en Laboratorio →',true),
-      () => '<h2>Lo que aprendiste</h2><p class="reading">' + esc(t.takeaway) + '</p><div class="proof-list">' + ['Pregunta de comprensión','Predicción de salida','Reto ejecutado en '+lessonLanguage(t),'Lectura declarada'].map((label,i) => '<p><span>' + label + '</span><strong>' + ((i===3?academy.readings.has(t.id):proof[i]) ? '✓ Comprobada' : 'Pendiente') + '</strong></p>').join('') + '</div>'
+      () => '<h2>Lo que aprendiste</h2><p class="reading">' + esc(t.takeaway) + '</p><div class="proof-list">' + ['Pregunta de comprensión','Predicción de salida',challengeLabel,'Lectura declarada'].map((label,i) => '<p><span>' + label + '</span><strong>' + ((i===3?academy.readings.has(t.id):proof[i]) ? '✓ Comprobada' : 'Pendiente') + '</strong></p>').join('') + '</div>'
     ];
-    root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(lessonLanguage(t) + ' / ' + routeNames[lessonLanguage(t)]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
+    root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(unit.language + ' / ' + worlds[unit.phase][0]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
       '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
       button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
     const slot = root.querySelector('.trace-slot');
@@ -331,7 +341,7 @@ function createCourse(root, app, openChallenge) {
       list.innerHTML = '<summary>Ejercicios de este tema</summary><div class="practice-links">' + practice.map(p =>
         button('practice-'+p.id,p.level + ' · ' + p.title)).join('') + '</div>';
       root.querySelector('.lesson-sheet').append(list);
-      const linked = practiceCatalog.external.filter(p => p.topic === t.id);
+      const linked = practiceCatalog.external.filter(p => practiceCatalog.matchesTopic(p,t.id));
       if (linked.length) {
       const section = document.createElement('section');
       section.className = 'lesson-external';
@@ -342,7 +352,6 @@ function createCourse(root, app, openChallenge) {
       }
     }
     if (step === 3) {
-      const unit=academy.units.find(u=>u.topics.includes(t.id));
       const note=worldReadings[unit.phase];
       const activity=document.createElement('details');
       activity.className='reveal';
@@ -354,7 +363,7 @@ function createCourse(root, app, openChallenge) {
       if (depth) mark.after(depth);
       const extra = document.createElement('details');
       extra.className = 'reveal';
-      const docs = docsLink(t), course = app.skillshare[courseIndex[lessonLanguage(t)]];
+      const course = app.skillshare[courseIndex[lessonLanguage(t)]];
       extra.innerHTML = '<summary>Documentación, curso y otras referencias</summary><p><a href="'+esc(docs.url)+'" target="_blank" rel="noopener">'+esc(docs.label)+' ↗</a></p><p><a href="'+esc(course[4])+'" target="_blank" rel="noopener">'+esc(course[0])+' · '+esc(course[1])+' ↗</a></p>' +
         (lessonLanguage(t) === 'SQL' ? '' : '<p>Consulta los fundamentos y compara cómo se expresa este concepto en '+(lessonLanguage(t) === 'Python' ? 'JavaScript' : 'Python')+'. <a href="'+practiceCatalog.owner.resources[0]+'" target="_blank" rel="noopener">Compile N Run ↗</a></p>' +
         '<p>Después de resolver tu ejercicio, compara las decisiones de recorrido y las condiciones de parada en Python y JavaScript. <a href="'+practiceCatalog.owner.resources[1]+'" target="_blank" rel="noopener">LeetCode Exercises · MaycolMD ↗</a></p>');

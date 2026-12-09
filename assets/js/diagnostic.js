@@ -186,7 +186,8 @@ function createDiagnostic(root, app) {
     const s = state();
     const r = engine.results(s);
     const start = r.start;
-    const startLabel = start ? (start.comp.start.lesson ? 'Lección · ' + curriculum.topics.find(t => t.id === start.comp.start.lesson).title : 'Unidad · ' + app.phases[start.comp.start.phase].title) : null;
+    const target = start && engine.studyTarget(start,s);
+    const startLabel = target ? (target.lesson ? 'Lección · ' + curriculum.topics.find(t => t.id === target.lesson).title : 'Unidad · ' + app.phases[target.phase].title) : null;
     const contrast = row => {
       if (!row.self || !row.n) return '';
       if (row.self === 'si' && row.status === 'needs_reinforcement') return '<small class="contrast warn">Te sientes seguro, pero conviene repasar.</small>';
@@ -208,9 +209,9 @@ function createDiagnostic(root, app) {
     root.onclick = e => {
       const key = e.target.closest('[data-key]')?.dataset.key;
       if (key === 'review-welcome') { welcome(); app.nav.enter('diagnostico', root, -1); }
-      if (key === 'start-here' && start) {
-        if (start.comp.start.lesson) app.openLesson(start.comp.start.lesson);
-        else app.openUnit(start.comp.start.phase);
+      if (key === 'start-here' && target) {
+        if (target.lesson) app.openLesson(target.lesson);
+        else app.openUnit(target.phase);
       }
     };
     if (direction) app.nav.enter('diagnostico', root, direction);

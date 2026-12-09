@@ -434,6 +434,19 @@ describe('tutor con Ollama simulado', () => {
     assert.equal(res.data.items[0].origen, 'navegador');
     assert.equal(res.data.items[0].criterios.length, 5);
     assert.ok(!JSON.stringify(res.data).includes('print(nombre)'));
+    const newCode = 'def buscar(datos, objetivo):\n    return -1';
+    const newReview = await beto.call('/api/ai/review', {method:'POST', body:{
+      exerciseId:'buscar-codigo-ordenado', code:newCode, results:{passed:0,total:6,detail:'El primer caso no coincide.'}
+    }});
+    assert.equal(newReview.status, 200);
+    const newEvents = events(newReview.data);
+    assert.equal(newEvents[0].objective.origen, 'navegador');
+    assert.equal(newEvents.find(event=>event.type==='result').review.enlaces.siguiente.id, 'busqueda');
+    const newHistory = await beto.call('/api/ai/reviews?exerciseId=buscar-codigo-ordenado');
+    assert.equal(newHistory.status, 200);
+    assert.equal(newHistory.data.items.length, 1);
+    assert.equal(newHistory.data.items[0].origen, 'navegador');
+    assert.ok(!JSON.stringify(newHistory.data).includes('def buscar'));
     const ana = client();
     await ana.call('/api/auth/sign-in/username', {method: 'POST', body: {username: 'ana_dev', password: NEW_PASSWORD}});
     assert.deepEqual((await ana.call('/api/ai/reviews')).data.items, []);

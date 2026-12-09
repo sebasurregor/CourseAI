@@ -2,18 +2,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { topics, diagnostic } = require('../assets/js/curriculum');
 const problems = require('../assets/js/problems');
+const academy = require('../assets/js/academy');
 const { createStudySession } = require('../assets/js/study-session');
 
-test('el catálogo vincula cada lección con cuatro problemas y un reto propio', () => {
-  // 28 talleres de Python (12 + 16 de ciclos, funciones y listas), 16 de JavaScript y 16 de SQL.
-  assert.equal(new Set(problems.map(p => p.id)).size, 60);
+test('el catálogo vincula cada lección con práctica progresiva y un reto propio', () => {
+  assert.equal(new Set(problems.map(p => p.id)).size, 78);
   for (const topic of topics) {
     if (topic.id === 'entorno') {
       assert.ok(problems.some(p=>p.id===topic.challenge && p.level==='Inicial'));
       continue;
     }
     const group = problems.filter(p => p.topic === topic.id);
-    assert.equal(group.length, 4);
+    assert.ok(group.length >= 2 && group.length <= 4);
     assert.ok(group.find(p => p.id === topic.challenge));
     assert.ok(new Set(group.map(p => p.level)).size >= 2);
     assert.ok(topic.options[topic.answer]);
@@ -24,6 +24,19 @@ test('el catálogo vincula cada lección con cuatro problemas y un reto propio',
   }
   assert.equal(new Set(diagnostic.map(q => q.id)).size,diagnostic.length);
   for (const q of diagnostic) assert.ok(q.options[q.answer]);
+});
+
+test('Inicio reanuda la lección incompleta con la actividad más reciente', () => {
+  const [entorno, terminal, git] = academy.route();
+  const records = {
+    [entorno.id]:{visited:['concept','diagram'], updatedAt:'2026-12-09T14:00:00Z'},
+    [terminal.id]:{visited:['concept','example'], updatedAt:'2026-12-09T15:00:00Z'},
+    [git.id]:{visited:['concept'], updatedAt:'2026-12-09T16:00:00Z'}
+  };
+  assert.equal(academy.resume([entorno, terminal, git], records), terminal);
+  assert.equal(academy.resume([entorno, git], records), entorno);
+  assert.equal(academy.resume([entorno, git], {}), entorno);
+  assert.equal(academy.resume([], records), undefined);
 });
 
 test('explorar, leer el resumen o equivocarse conserva el contador en cero', () => {

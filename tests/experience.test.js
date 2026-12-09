@@ -31,6 +31,20 @@ test('las tres preguntas históricas conservan opciones y respuesta del banco an
   }
 });
 
+test('el diagnóstico recomienda una lección concreta solo a partir de una respuesta que requiere repaso', () => {
+  const state = createDefaultState();
+  const routes = {en2:'terminal-rutas', en3:'git-historial', ed2:'diccionarios', ed4:'conjuntos', al2:'busqueda', ed8:'ordenamiento'};
+  for (const [id,lesson] of Object.entries(routes)) {
+    const question = smart.byId.get(id);
+    const comp = smart.competencies.find(item=>item.id===question.comp);
+    const row = {asked:[question],comp};
+    smart.record(state,question,(question.answer + 1) % question.options.length);
+    assert.deepEqual(smart.studyTarget(row,state),{lesson});
+    smart.record(state,question,question.answer);
+    assert.deepEqual(smart.studyTarget(row,state),comp.start);
+  }
+});
+
 test('la ruta adaptativa sube tras un acierto, baja tras un fallo y desempata si hay discrepancia', () => {
   const state = createDefaultState();
   const first = smart.next(state);
@@ -40,6 +54,7 @@ test('la ruta adaptativa sube tras un acierto, baja tras un fallo y desempata si
   assert.equal(q1.kind, 'question');
   assert.equal(q1.item.level, 2);
   smart.record(state, q1.item, q1.item.answer);
+  state.competencyAssessment.answers[q1.item.id].answeredAt = '2026-01-01T00:00:00.000Z';
   const q2 = smart.next(state);
   assert.equal(q2.item.comp, q1.item.comp);
   assert.equal(q2.item.level, 3);
