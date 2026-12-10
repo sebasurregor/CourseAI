@@ -139,7 +139,7 @@ function mountConsole(panel, editor, problem, verified, feedback, language = 'py
     for (const [input,expected] of cases) {
       setStatus(profile.data?'Enviando la consulta…':'Preparando '+profile.name+'…','busy');
       if(test)feedback('Probando caso '+(passed+1)+' de '+cases.length+'…',log.textContent,true);
-      const result=await profile.runner.run(source,input,()=>{setStatus('Ejecutando…','busy');});
+      const result=await profile.runner.run(practiceCatalog.consoleProgram(problem,source,test),input,()=>{setStatus('Ejecutando…','busy');});
       if(token!==sequence || !panel.isConnected)return;
       if(!panel.closest('.view.active')){panel.querySelector('[data-stop]').hidden=true;return;}
       const transcript=practiceCatalog.runTranscript(result);

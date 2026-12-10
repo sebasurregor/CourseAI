@@ -104,7 +104,7 @@ test('mide la complejidad de las funciones y detecta ciclos que no terminan', {s
 
 test('las soluciones de referencia de Python no tienen errores ni incumplen el enunciado', {skip}, async () => {
   const python = catalog.original.filter(p => catalog.languagesFor(p)[0] === 'python');
-  assert.equal(python.length, 68);
+  assert.equal(python.length, 81);
   for (const p of python) {
     const result = await analyze(p.solution, p.checks || {});
     assert.equal(result.hechos.sintaxis.ok, true, p.id);

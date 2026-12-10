@@ -37,6 +37,13 @@ const practiceCatalog = (() => {
   const codes = {Python:'python',JavaScript:'javascript',SQL:'sql'};
   function languagesFor(p) { return p.starters ? Object.keys(p.starters) : [codes[p.language] || 'python']; }
   function starterFor(p,lang) { return p.starters ? p.starters[lang] : p.starter + '\n'; }
+  function consoleProgram(problem, source, test = true) {
+    if (!test || !problem.consoleDriver) return source;
+    // El cliente importa el archivo del alumno sin iniciar su consola. Todo vive en el Worker efímero.
+    return 'from pathlib import Path\nfrom runpy import run_path\n' +
+      'Path("gestor.py").write_text(' + JSON.stringify(source) + ', encoding="utf-8")\n' +
+      'procesar = run_path("gestor.py")["procesar"]\n' + problem.consoleDriver;
+  }
   function caseId(pair) { return 'input:' + encodeURIComponent(pair[0]); }
   function matchesOutput(p,expected,output) {
     if (!p.source) return output.trimEnd() === expected;
@@ -94,7 +101,7 @@ const practiceCatalog = (() => {
   function matchesTopic(p,id) {
     return p.topic === id || p.categoryId === id || (Object.hasOwn(relatedTopics,id) && relatedTopics[id].includes(p.id));
   }
-  return {course, owner, original, external, sources, exercises, activities, statuses, languagesFor, starterFor, caseId, matchesOutput, matchesTopic,
+  return {course, owner, original, external, sources, exercises, activities, statuses, languagesFor, starterFor, consoleProgram, caseId, matchesOutput, matchesTopic,
     runTranscript, errorReport, errorHeadline, clipOutput, caseReport, testReport};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = practiceCatalog;

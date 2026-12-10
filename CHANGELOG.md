@@ -1,5 +1,12 @@
 # Changelog
 
+## 05C.2C · Cima y proyecto integrador
+
+- Seis lecciones reúnen los fundamentos de Python en un gestor de tareas. Doce talleres preparan los seis hitos y un decimotercer taller prueba el programa integrado contra ocho sesiones independientes.
+- El proyecto atribuye la evidencia al borrador que se ejecutó. El estudiante puede comprobar el archivo JSON virtual, reproducir la consola y volver al hito desde el editor.
+- Se verificaron doce citas nuevas con el índice privado. El inventario bibliográfico se retiró del seguimiento local tras validar la copia privada y la búsqueda. El historial conserva los metadatos.
+- El [handoff](docs/PROJECT_HANDOFF.md) recoge el alcance curricular y las pruebas. El [roadmap](docs/DEVELOPMENT_ROADMAP.md) delimita la futura ampliación de JavaScript.
+
 ## 05C.2B · Ciudad y biblioteca privada
 
 - Seis lecciones y doce talleres de objetos, composición, reglas puras y pruebas. El proyecto de biblioteca enlaza seis hitos con las evidencias del borrador actual.

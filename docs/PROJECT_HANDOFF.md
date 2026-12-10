@@ -1,16 +1,32 @@
 # Estado del desarrollo de RoadCode
 
-## Entrega 05C.2B · 9 de diciembre de 2026
+## Entrega 05C.2C · 9 de diciembre de 2026
 
-Fuente de verdad para el estado de implementación y verificación. El repositorio oficial es [CourseAI](https://github.com/sebasurregor/CourseAI). La fase parte de `main` en `c13606a`, también en `origin/main`. 05C.2B se entrega en el árbol de trabajo. El [brief de producto](MASTER_PRODUCT_BRIEF.md) recoge los criterios vigentes y el [roadmap](DEVELOPMENT_ROADMAP.md) ordena el trabajo futuro.
+Fuente de verdad para el estado de implementación y verificación. El repositorio oficial es [CourseAI](https://github.com/sebasurregor/CourseAI). La fase parte de `main` en `c312dfd`, también en `origin/main`. 05C.2C se entrega en el árbol de trabajo. El [brief de producto](MASTER_PRODUCT_BRIEF.md) recoge los criterios vigentes y el [roadmap](DEVELOPMENT_ROADMAP.md) ordena el trabajo futuro.
 
 | Área | Disponible |
 | --- | --- |
-| Aprender | 36 lecciones de ocho pasos. Python ofrece 3 en Valle, 6 en Bosque, 8 en Ríos, 5 en Cañón y 6 en Ciudad. JavaScript y SQL ofrecen 4 cada uno. Cima conserva sus estaciones guiadas. Go y Rust ofrecen mapas y recursos. |
-| Laboratorio | 100 talleres originales. Python tiene 68 con 240 casos, JavaScript 16 con 55 y SQL 16 con 48. Hay 50 actividades externas con 47 problemas de origen. |
+| Aprender | 42 lecciones de ocho pasos. Python ofrece 3 en Valle, 6 en Bosque, 8 en Ríos, 5 en Cañón, 6 en Ciudad y 6 en Cima. JavaScript y SQL ofrecen 4 cada uno. Go y Rust ofrecen mapas y recursos. |
+| Laboratorio | 113 talleres originales. Python tiene 81 con 290 casos, JavaScript 16 con 55 y SQL 16 con 48. Hay 50 actividades externas con 47 problemas de origen. |
 | Evaluación | 120 preguntas de diagnóstico en diez competencias y cinco afirmaciones de cierre. Las lecciones distinguen comprensión, predicción y práctica. El Reviewer combina resultados, análisis estático de Python y orientación del modelo. Python y JavaScript tienen evidencia formativa del navegador. SQL dispone de verificación en el servidor. |
 | Inicio y Perfil | Reanudación de la última lección incompleta, progreso por lenguaje, 14 insignias y preferencia de movimiento. |
 | Cuenta | Autenticación y sincronización con control de revisión probadas en local. Neon, SMTP real e IA remota requieren aprobación separada. |
+
+### Cima · Gestor de tareas
+
+La unidad 7 enlaza seis lecciones con requisitos y casos de aceptación, capas de aplicación, validación y errores, refactorización, pruebas unitarias y de integración y entrega reproducible. Cada una ofrece dos escenarios ejecutables, un taller guiado y un reto independiente. El laboratorio añade una séptima evidencia de proyecto que se obtiene al ejecutar el gestor completo.
+
+El estudiante construye un programa Python de un solo archivo. El modelo es una lista de fichas con título único y estado booleano. Una función atiende las órdenes y un adaptador lee o escribe JSON. La guía del proyecto incluye el protocolo de consola y un ejemplo reproducible. El estudiante puede conservar la solución funcional o encapsular el estado en una clase si aporta valor. Debe justificar esa elección, escribir sus pruebas y explicar cómo repetir la entrega.
+
+La evaluación importa el borrador actual en el Worker y ejecuta ocho sesiones de aceptación sobre datos sintéticos. El cliente evalúa altas y cierres, lee el JSON de disco, descarta el estado en memoria y prepara documentos externos válidos, corruptos y parcialmente inválidos. Una carga rechazada debe preservar el modelo anterior. La consola normal ejecuta el mismo programa desde su punto de entrada. El archivo virtual dura una ejecución. El borrador y la evidencia de casos usan v4. Cambiar el borrador invalida la acreditación hasta volver a comprobarlo. La calidad de la arquitectura, las pruebas propias y la guía requieren revisión humana.
+
+| Tramo de Python | Evidencia que puede producir el estudiante |
+| --- | --- |
+| Valle → Bosque | Seguir una ruta, interpretar un cambio de versión y convertir una regla en funciones, decisiones y ciclos. |
+| Ríos → Cañón | Organizar registros en colecciones, separar operaciones, validar errores y recuperar datos desde JSON o CSV. |
+| Ciudad → Cima | Modelar estado y responsabilidades, formular criterios de aceptación y demostrar el comportamiento del programa integrado. |
+
+El alcance es introductorio e intermedio. HTTP, diseño de APIs, autenticación, despliegue y acceso SQL desde Python quedan para una ampliación. Las lecciones de SQL enseñan consultas por separado. El mapa, las recomendaciones y el tiempo estimado se derivan del catálogo. Se presupuestan 60 minutos orientativos adicionales para ensamblar y probar el gestor.
 
 ### Ciudad
 
@@ -34,13 +50,15 @@ El proyecto histórico de la unidad sigue siendo el gestor de tareas. Los taller
 
 ### Biblioteca y privacidad
 
-LIBRARY_DB no tenía un valor explícito. Se instaló una copia consistente del índice temporal en la ubicación privada predeterminada de la aplicación. SQLite confirmó su integridad. La copia contiene 234 documentos y permite verificar las 83 citas, incluidas doce de Ciudad. El indexador puede tomar metadatos de un inventario privado opcional junto al índice o mediante LIBRARY_INVENTORY. La comprobación incremental reconoció el ejemplar sin reindexarlo.
+LIBRARY_DB no tenía un valor explícito. Se instaló una copia consistente del índice temporal en la ubicación privada predeterminada de la aplicación. SQLite confirmó su integridad. La copia contiene 234 documentos y permite verificar las 95 citas, incluidas doce de Cima. El indexador puede tomar metadatos de un inventario privado opcional junto al índice o mediante LIBRARY_INVENTORY. La comprobación incremental reconoció el ejemplar sin reindexarlo.
 
 En las 14 revisiones alcanzables por las referencias locales se revisaron nombres, firmas de archivo y patrones de credenciales en 647 blobs distintos. Se distinguieron las cadenas de ejemplo de credenciales reales. La comprobación focalizada no detectó claves utilizables, libros redistribuidos ni un índice SQLite. Se identificaron PDF históricos de recorridos de diseño y un ZIP de respaldo del proyecto en una referencia local distinta de main. El ZIP del runtime corresponde a la biblioteca estándar de Python. Pyodide y Devicon incluyen su licencia, y los dos iconos PNG llevan atribución visible a Icons8. Esta comprobación no acredita individualmente los derechos de todos los recursos gráficos.
 
-**Exposición pública constatada.** El inventario bibliográfico versionado identifica títulos y huellas de ejemplares de la colección personal. El inventario se copió y verificó fuera del repositorio. El único consumidor de código era el indexador, que ya utiliza la ruta privada. La revisión automática agotó su cuota antes de autorizar la retirada del archivo versionado. La copia del árbol público y las versiones históricas siguen presentes. El examen se limita a las referencias disponibles en este clon y no cubre forks, referencias remotas ausentes ni objetos inalcanzables.
+**Privacidad bibliográfica.** Se comprobó que la copia privada coincide byte por byte con el inventario versionado, que el indexador la utiliza y que Biblioteca devuelve resultados reales. El archivo se retiró del índice de Git y del árbol local público. La exclusión impide añadirlo accidentalmente. La retirada está preparada para commit y el remoto publicado sigue en c312dfd. Incluso después de publicar la retirada, las versiones anteriores seguirán conteniendo sus metadatos.
 
 ### Evidencia de la entrega
+
+Pasaron 185 pruebas automatizadas, incluidas las 183 de base. Chrome ejecutó los 50 casos de Cima en Pyodide y rechazó un gestor que informaba de éxito sin guardar el archivo. Se verificaron seis hitos independientes, la acreditación final y su invalidación al editar. Una instalación limpia con `npm ci --offline` arrancó sin inventario, índice, Ollama ni base de cuentas. Inicio respondió 200 y la API de biblioteca indicó que faltaba el índice. En la comprobación única con Ollama real, el Reviewer atribuyó la corrección a las pruebas, la legibilidad al análisis estático y calificó la eficiencia como no evaluable. [Mapa](capturas/05C2C/cima-mapa.png) · [Integración en móvil](capturas/05C2C/integracion-movil.png) · [Aceptación del gestor](capturas/05C2C/gestor-aceptacion.png) · [Proyecto](capturas/05C2C/proyecto-cima.png).
 
 En 05C.2B pasaron 183 pruebas, incluidas las 181 de base. Chrome 158 comprobó 48 casos en Pyodide, doce ejemplos y predicciones, la reanudación y la acreditación de un hito tras recargar. Se probó la búsqueda con el servidor real desde Biblioteca y desde una lección. Una consulta al Tutor con Ollama local recibió una cita del índice efectivo. El Reviewer se comprobó mediante sus pruebas de integración y de enlaces curriculares. [Mapa](capturas/05C2B/ciudad-mapa.png) · [Hitos](capturas/05C2B/biblioteca-hitos.png) · [Estado en móvil](capturas/05C2B/estado-movil.png).
 
@@ -85,6 +103,7 @@ python -X utf8 -B tests/worlds_browser.py
 python -X utf8 -B tests/python_05c1_browser.py
 python -X utf8 -B tests/python_05c2a_browser.py --captures docs/capturas/05C2A
 python -X utf8 -B tests/python_05c2b_browser.py --library-url http://localhost:8787
+python -X utf8 -B tests/python_05c2c_browser.py --captures docs/capturas/05C2C
 ```
 
 `npm test` ejecuta `node --test` con almacenamiento simulado, PostgreSQL embebido en memoria y un Ollama simulado. `tests/static-analysis.test.mjs` cubre el analizador y la revisión híbrida (sin Python, las pruebas del analizador se omiten). `npm run ai:review-eval` compara el revisor con y sin análisis estático contra el Ollama real y guarda el informe en `.local/ai-bench/`. Las pruebas de navegador usan el Playwright y el Chromium instalados en el entorno de desarrollo. Crean un servidor temporal y contextos de navegador aislados. La prueba de mundos cubre autoplay, preferencia guardada, movimiento reducido, trazado a seis anchuras, tabulación y recursos de Go y Rust. [Capturas de los mundos](design/worlds-polish/index.html).

@@ -26,7 +26,7 @@ def verify_cases(page, phase=3):
         for (const p of practiceCatalog.original.filter(p => p.topic === id)) {
           let incomplete = false;
           for (const [input, expected] of p.cases) {
-            await check(p.solution, input, expected, p.id);
+            await check(practiceCatalog.consoleProgram(p, p.solution), input, expected, p.id);
             if (!incomplete) {
               const initial = await run(practiceCatalog.starterFor(p, 'python'), input);
               incomplete = Boolean(initial.error || initial.output.trimEnd() !== expected);

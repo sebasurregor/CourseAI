@@ -11,7 +11,7 @@ const academy = (() => {
     {language:'Python',phase:4,weeks:[9],topics:["clase-instancia","estado-prestamo","propiedad-validada","componer-catalogo","reglas-puras","probar-colaboracion"]},
     {language:'JavaScript',phase:5,weeks:[10,11],topics:['js-valores','js-decisiones','js-bucles','js-funciones']},
     {language:'SQL',phase:6,weeks:[],topics:['sql-consultas','sql-orden','sql-resumen','sql-uniones']},
-    {language:'Python',phase:7,weeks:[],topics:[]}
+    {language:'Python',phase:7,weeks:[],topics:["criterios-aceptacion","capas-aplicacion","validar-ordenes","refactorizar-reglas","pruebas-integradas","entrega-reproducible"]}
   ];
   /* Evidencias persistentes (esquema v4): viven en state.evidence y se guardan al cambiar. */
   let store = {verified:{},readings:{},courses:{}};
@@ -68,7 +68,7 @@ const academy = (() => {
       const work=evidence(t,session);
       return sum+['concept','diagram','example','summary'].filter(k=>!work[0] || !seen.includes(k)).length*2+
         (readings.has(t.id)?0:5)+(work[0]?0:3)+(work[1]?0:4)+(work[2]?0:10);
-    },0);
+    },0) + (isVerified('gestor-cima',session) ? 0 : 60);
   }
   function complete(t,session,state) {
     return state.lessons[t.id]?.visited.length === practiceCatalog.activities.length &&

@@ -56,10 +56,8 @@ def verify_lessons(page, captures):
             root.locator('[data-key="exit"]').click()
             expect(root.locator(f'[data-key="{lesson}"]')).to_be_focused()
 
-    for unit in (5,):
-        root.locator("#map-unit").select_option(str(unit))
-        expect(root.locator(".trail-node")).to_have_count(0)
-        expect(root.locator(".map-work")).to_contain_text("Lecciones interactivas pendientes")
+    root.locator("#map-unit").select_option("5")
+    expect(root.locator(".trail-node")).to_have_count(6)
 
 
 def verify_workshop(page, captures):

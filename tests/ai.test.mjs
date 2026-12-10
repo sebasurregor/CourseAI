@@ -40,6 +40,17 @@ test('Ciudad enlaza el reto y las lecturas del Reviewer sin exigir biblioteca pr
   assert.match(chat.messages[0].content, /Encapsulamiento y propiedades/);
 });
 
+test('Cima lleva de la guía al gestor y el Tutor contextualiza el hito sin revelar su solución', () => {
+  const guide = exerciseContext('guia-entrega');
+  assert.equal(reviewLinks(guide, null, {passed:4,total:4}).siguiente.id, 'gestor-cima');
+  const project = exerciseContext('gestor-cima');
+  assert.equal(reviewLinks(project, null, {passed:2,total:8}).siguiente.id, 'entrega-reproducible');
+  const chat = buildChat({mode:'pista', lessonId:project.topic, exerciseId:project.id,
+    message:'¿Cómo compruebo una carga rechazada?'}, PROFILES.fast, null);
+  assert.match(chat.messages[0].content, /CARGA reemplaza la lista/);
+  assert.doesNotMatch(chat.messages[0].content, /def leer\(ruta\)/);
+});
+
 const deferred = () => {
   let resolve;
   const promise = new Promise(done => { resolve = done; });

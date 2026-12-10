@@ -153,7 +153,7 @@ function createCourse(root, app, openChallenge) {
     // Una unidad con lecciones aún en preparación (u.pending) nunca se presenta como completada.
     const unitTopics = u?.topics.map(id=>curriculum.topics.find(t=>t.id===id)) || [];
     const upcoming = unitTopics.filter(t=>!academy.complete(t,app.session(),record));
-    const finished = unitTopics.length && !u.pending?.length && !upcoming.length && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'];
+    const finished = unitTopics.length && !u.pending?.length && !upcoming.length && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'] && (u.phase !== 7 || academy.isVerified('gestor-cima', app.session()));
     const lessonId = (academy.resume(upcoming,record.lessons) || unitTopics[0])?.id;
     const tags = ['Teoría','Visualización','Ejemplo','Lectura','Evaluación','Ejercicio','Taller','Resumen'];
     const suggested = academy.route().find(t=>!academy.complete(t,app.session(),record));
@@ -333,7 +333,7 @@ function createCourse(root, app, openChallenge) {
     root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(unit.language + ' / ' + worlds[unit.phase][0]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
       '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
       button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
-    if (step === 1 && unit.phase === 4) {
+    if (step === 1 && (unit.phase === 4 || unit.phase === 7)) {
       const actions = node('div', 'studio-actions');
       const run = node('button', 'btn', 'Ejecutar este escenario');
       run.type = 'button';

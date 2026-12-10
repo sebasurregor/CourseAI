@@ -36,7 +36,7 @@ function run(code, input = '') {
 }
 // Los ejercicios que escriben archivos se comprueban en el Worker real con python_05c2a_browser.py.
 const virtualFiles = new Set(['archivos-texto', 'json-csv']);
-const pythonExercises = problems.filter(p => p.language === 'Python' && !virtualFiles.has(p.topic));
+const pythonExercises = problems.filter(p => p.language === 'Python' && !virtualFiles.has(p.topic) && p.id !== 'carga-atomica' && !p.consoleDriver);
 
 test('cada solución de referencia de Python supera todos sus casos', {skip}, () => {
   let cases = 0;
@@ -113,7 +113,7 @@ test('Valle y Ríos completan las nueve lecciones enumeradas con práctica guiad
   assert.deepEqual(python[0].topics, ['entorno', ...PHASE_05C1.slice(0,2)]);
   assert.deepEqual(python[1].topics, ['variables', 'operadores', 'condicionales', 'ciclo-while', 'ciclo-for', 'funciones']);
   assert.deepEqual(python[2].topics, ['listas', ...PHASE_05C1.slice(2)]);
-  assert.deepEqual(python.filter(unit=>!unit.topics.length).map(unit=>unit.phase), [7]);
+  assert.deepEqual(python.filter(unit=>!unit.topics.length).map(unit=>unit.phase), []);
   assert.ok(!python[0].pending && !python[2].pending);
   const ids = curriculum.topics.map(t => t.id);
   assert.equal(new Set(ids).size, ids.length, 'identificadores únicos');
@@ -129,6 +129,19 @@ test('Valle y Ríos completan las nueve lecciones enumeradas con práctica guiad
   assert.ok(catalog.matchesTopic(catalog.exercises.get('lc-041'), 'conjuntos'));
   assert.ok(catalog.matchesTopic(catalog.exercises.get('lc-041'), 'variables'));
   assert.ok(!catalog.matchesTopic(catalog.exercises.get('lc-041'), 'ordenamiento'));
+});
+
+test('Cima separa el trabajo de los seis hitos de la aceptación del gestor completo', () => {
+  const summit = academy.units.find(unit => unit.phase === 7);
+  assert.equal(summit.topics.length, 6);
+  const topics = summit.topics.map(id => curriculum.topics.find(t => t.id === id));
+  assert.equal(new Set(topics.map(t => t.challenge)).size, 6);
+  assert.ok(topics.every(t => t.challenge !== 'gestor-cima' && lessonDepth[t.id].sources.length === 2));
+  const final = catalog.exercises.get('gestor-cima');
+  assert.equal(catalog.consoleProgram(final, 'borrador', false), 'borrador');
+  assert.match(catalog.consoleProgram(final, 'borrador'), /run_path/);
+  assert.ok(final.cases.some(([input]) => input.includes('@reiniciar')));
+  assert.ok(final.cases.some(([input]) => input.includes('@inspeccionar')));
 });
 
 test('Ciudad conserva seis hitos ordenados y cada uno tiene su propio reto', () => {

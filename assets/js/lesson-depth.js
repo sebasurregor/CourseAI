@@ -44,6 +44,42 @@ const lessonDepth = (() => {
     return Object.freeze(source);
   }
   return Object.freeze({
+  'criterios-aceptacion': {
+    ideas: ["La primera alta cambia la colección.","El duplicado conserva la cantidad anterior.","Convierte una petición de alta en resultados que puedas comprobar."],
+    sources: [cite('pragmatic2', '«The Requirements Pit»', 262, 'Convierte una petición de alta en resultados que puedas comprobar.'), cite('pragmatic2', '«Test to Code»', 232, 'La primera alta cambia la colección.')],
+    question: '¿Cómo descubrirías un duplicado que altera otra tarea?',
+    search: 'requirements', temas: ['python']
+  },
+  'capas-aplicacion': {
+    ideas: ["El adaptador limpia el título y crea una tarea abierta.","La vista usa el estado actual sin sustituir el título.","Sigue una orden desde el texto hasta una entidad y su representación."],
+    sources: [cite('cleancode', '«Boundaries»', 144, 'Sigue una orden desde el texto hasta una entidad y su representación.'), cite('distilled', '«Avoiding Inheritance via Functions»', 181, 'El adaptador limpia el título y crea una tarea abierta.')],
+    question: '¿Quién debería conocer el formato JSON y por qué?',
+    search: 'boundaries', temas: ['python']
+  },
+  'validar-ordenes': {
+    ideas: ["Una entrada válida llega a la regla.","El controlador transforma el error en una respuesta.","Rechaza una entrada incorrecta sin modificar datos válidos."],
+    sources: [cite('cleancode', '«Error Handling»', 134, 'Rechaza una entrada incorrecta sin modificar datos válidos.'), cite('distilled', '«Exceptions»', 79, 'Una entrada válida llega a la regla.')],
+    question: '¿Qué estado debe conservarse después del primer registro inválido?',
+    search: 'error handling', temas: ['python']
+  },
+  'refactorizar-reglas': {
+    ideas: ["El caso vacío conserva su salida.","El caso no vacío conserva una salida distinta.","Extrae una regla compartida y comprueba que preserva el comportamiento."],
+    sources: [cite('pragmatic2', '«Refactoring»', 227, 'Extrae una regla compartida y comprueba que preserva el comportamiento.'), cite('cleancode', '«Refactoring»', 203, 'El caso vacío conserva su salida.')],
+    question: '¿Qué caso límite conservarías antes de extraer una regla?',
+    search: 'refactoring', temas: ['python']
+  },
+  'pruebas-integradas': {
+    ideas: ["La regla recibe una lista ya construida.","El segundo escenario añade la conversión JSON antes de contar.","Distingue el fallo de una regla del fallo en la conexión con JSON."],
+    sources: [cite('cleancode', '«Unit Tests»', 152, 'Distingue el fallo de una regla del fallo en la conexión con JSON.'), cite('pragmatic2', '«Property-Based Testing»', 242, 'La regla recibe una lista ya construida.')],
+    question: '¿Qué fallo podría escapar a una prueba que solo usa listas?',
+    search: 'unit tests', temas: ['python']
+  },
+  'entrega-reproducible': {
+    ideas: ["Sin configuración se elige la ruta documentada.","La configuración explícita tiene prioridad.","Describe cómo iniciar el programa y repetir una prueba con un estado conocido."],
+    sources: [cite('distilled', '«configparser»', 291, 'Describe cómo iniciar el programa y repetir una prueba con un estado conocido.'), cite('distilled', '«File Input and Output»', 27, 'Sin configuración se elige la ruta documentada.')],
+    question: '¿Cómo reproducirías un fallo en otra carpeta?',
+    search: 'configuration files', temas: ['python']
+  },
   'clase-instancia': {
     ideas: ["Dos instancias conservan títulos independientes.","Dos nombres pueden señalar la misma instancia.","El método usa self para actuar sobre el libro que lo recibe."],
     sources: [cite('distilled', '«The class Statement»', 169, 'Dos instancias conservan títulos independientes.'), cite('distilled', '«Instances»', 170, 'Dos nombres pueden señalar la misma instancia.')],

@@ -55,16 +55,15 @@ function createStudio(deps) {
   const reading = createLibrary(lib, common);
   common.openReferences = reading.forLanguage;
   let origin = null;
-  const course = createCourse(learn, common, (problem, topic) => {
-    origin = topic.id;
+  const course = createCourse(learn, common, (problem, topic, returnToProject) => {
+    origin = returnToProject || (() => { course.open(topic); nav.restore('lesson-lab',learn); });
     laboratory.open(problem);
   });
   const laboratory = createLaboratory(lab, common, () => {
     if (!origin) return false;
-    const topic = curriculum.topics.find(item => item.id === origin);
+    const returnToOrigin = origin;
     origin = null;
-    course.open(topic);
-    nav.restore('lesson-lab',learn);
+    returnToOrigin();
     return true;
   });
   common.openLesson = id => { const topic = curriculum.topics.find(t => t.id === id); if (topic) course.open(topic); };
@@ -121,7 +120,7 @@ function createStudio(deps) {
     document.getElementById('profileProgress').innerHTML='<div><strong>'+finished+' / '+curriculum.topics.length+'</strong><span>Lecciones completadas</span></div><div><strong>'+solved+'</strong><span>Ejercicios verificados</span></div>';
     const stats=[[finished+' / '+curriculum.topics.length,'Lecciones completadas'],[solved+' / '+problems.length,'Ejercicios verificados'],[academy.readings.size,'Lecturas registradas'],[minutes+' min','Tiempo estimado restante']];
     const metrics=document.getElementById('academyMetrics');
-    metrics.innerHTML='<div class="section-title"><h2>Tu avance</h2></div><div class="learning-metrics">'+stats.map(([n,label],i)=>'<div><i aria-hidden="true">'+['◉','‹›','▤','◷'][i]+'</i><strong>'+n+'</strong><span>'+label+'</span></div>').join('')+'</div><p class="session-note">'+(hours?'Aproximadamente '+Math.ceil(minutes/(60*hours))+' semanas a tu ritmo.':'Define tu disponibilidad en el perfil para estimar las semanas.')+' La estimación cubre las lecciones disponibles.</p>';
+    metrics.innerHTML='<div class="section-title"><h2>Tu avance</h2></div><div class="learning-metrics">'+stats.map(([n,label],i)=>'<div><i aria-hidden="true">'+['◉','‹›','▤','◷'][i]+'</i><strong>'+n+'</strong><span>'+label+'</span></div>').join('')+'</div><p class="session-note">'+(hours?'Aproximadamente '+Math.ceil(minutes/(60*hours))+' semanas a tu ritmo.':'Define tu disponibilidad en el perfil para estimar las semanas.')+' La estimación incluye las lecciones y 60 minutos orientativos para integrar y probar el gestor de Cima.</p>';
     const progress=document.createElement('section');
     progress.className='language-progress';
     progress.setAttribute('aria-label','Progreso por lenguaje');
@@ -150,6 +149,14 @@ function createStudio(deps) {
     document.getElementById('nextTitle').textContent = topic?.title || 'Practica a tu ritmo';
     document.getElementById('nextDescription').textContent = topic?.objective || 'Elige un nuevo ejercicio de Python y contrasta tus resultados con casos de prueba.';
     button.textContent = topic ? (started ? 'Continuar lección →' : 'Empezar lección →') : 'Abrir laboratorio →';
+    if (!pending.some(t => academy.unitFor(t.id)?.language === 'Python') && !academy.isVerified('gestor-cima',session) && !started) {
+      document.getElementById('focusPhase').textContent = 'Python · Cima';
+      document.getElementById('nextTitle').textContent = 'Comprobar el gestor integrado';
+      document.getElementById('nextDescription').textContent = 'Reúne tus reglas y prueba cómo se recuperan las tareas desde JSON.';
+      button.textContent = 'Abrir gestor →';
+      button.onclick = () => { origin = null; laboratory.open(practiceCatalog.exercises.get('gestor-cima')); };
+      return;
+    }
     button.onclick = () => {
       if (topic) course.open(topic, true);
       else { overview('ejercicios'); nav.enter('ejercicios',lab); }
