@@ -37,8 +37,8 @@ function createLaboratory(root, app, returnToLesson) {
   // Fuera de un ejercicio el tutor con IA deja de usarlo como contexto.
   const home = () => { window.RoadmapApp?.tutor?.setContext(null); browser.home(); };
   const forTopic = id => { window.RoadmapApp?.tutor?.setContext(null); browser.forTopic(id); };
-  const languages = {python:'Python',javascript:'JavaScript',sql:'SQL'};
-  const extensions = {python:'py',javascript:'js',sql:'sql'};
+  const languages = {python:'Python',javascript:'JavaScript',sql:'SQL',go:'Go',rust:'Rust'};
+  const extensions = {python:'py',javascript:'js',sql:'sql',go:'go',rust:'rs'};
   function selectOptions(values,current) {
     return Object.entries(values).map(([key,name]) => '<option value="'+esc(key)+'"'+(current===key?' selected':'')+'>'+esc(name)+'</option>').join('');
   }
@@ -50,10 +50,10 @@ function createLaboratory(root, app, returnToLesson) {
     let entry = app.session().draft(p,lang);
     const topic = curriculum.topics.find(t => t.id === p.topic);
     const source = p.source && practiceCatalog.sources[p.source];
-    const runtime = !source && location.protocol.startsWith('http');
+    const runtime = !source && Object.hasOwn(runtimes,lang) && location.protocol.startsWith('http');
     const sourceInfo = source ? '<div class="source-links"><a href="'+esc(source.url)+'" target="_blank" rel="noopener">Problema original ↗</a><a href="'+esc(p.playlist)+'" target="_blank" rel="noopener">Playlist · '+esc(p.category)+' ↗</a></div>'+
       (p.variant ? '<p class="objective-strip">'+esc(p.variant)+'</p>':'')+'<h3>Antes de comenzar</h3><p>'+esc(p.prerequisites)+'</p>' :
-      '<h3>Restricciones</h3><p>'+esc(p.constraints)+'</p>';
+      '<h3>Restricciones</h3><p>'+esc(p.constraints)+'</p>'+(p.command?'<p>'+esc(p.command)+'</p>':'');
     const competency='<details class="reveal"><summary>Unidad y competencias</summary><p>Unidad de '+(p.language && p.language !== 'Python' ? esc(p.language) : 'fundamentos')+' · '+esc(topic.short)+'</p><p>'+esc(topic.objective)+'</p><p>Requisitos: '+esc(source?p.prerequisites:(topic.requires ?? {variables:'entrada y salida de texto',operadores:'variables y tipos',condicionales:'comparación de valores y operadores'}[p.topic] ?? 'las lecciones anteriores de la ruta'))+'</p></details>';
     const example = '<div class="io"><div><small>'+(source?'Argumentos (JSON)':data?'Datos de prueba':'Entrada')+'</small>' + code(p.cases[0][0]) + '</div><div><small>Salida esperada</small>' + code(p.cases[0][1]) + '</div></div>';
     const steps=['Enunciado','Programación','Evaluación'];
@@ -77,8 +77,8 @@ function createLaboratory(root, app, returnToLesson) {
         '<div class="studio-actions ide-next">' + button('evaluate','Ir a evaluación →') + '</div></section>' +
       '<section data-pane="2" class="work-panel evaluation-panel"><div class="kicker">Retroalimentación</div><h2>'+ (source?'Seguimiento del reto':'Evaluación del programa')+'</h2>'+
       (source?'<p>Registra tu práctica después de probar la solución en la plataforma original.</p><label for="practice-status">Mi estado declarado</label><select id="practice-status">'+selectOptions(practiceCatalog.statuses,app.session().status(p))+'</select>':
-        '<p class="test-feedback" role="status"></p>'+(runtime?button('assess','Ejecutar los '+p.cases.length+' casos',true)+' <button class="btn" data-key="cancel-test" hidden>Detener</button><pre class="case-results" hidden></pre>':'<p>Abre la academia por HTTP local para comprobar el programa.</p>'))+
-      '<div class="ai-review-box"><p>¿Quieres una segunda mirada? La IA local revisa tu borrador'+(source?'':' y el resultado de los casos')+', sin darte la solución.</p>'+button('ai-review','Revisar con IA')+'<div class="ai-review" aria-live="polite" hidden></div></div>'+
+        '<p class="test-feedback" role="status"></p>'+(runtime?button('assess','Ejecutar los '+p.cases.length+' casos',true)+' <button class="btn" data-key="cancel-test" hidden>Detener</button><pre class="case-results" hidden></pre>':p.command?'<p>Ejecuta en tu equipo y registra la salida debajo.</p>':'<p>Abre la academia por HTTP local para comprobar el programa.</p>'))+
+      '<div class="ai-review-box"><p>¿Quieres una segunda mirada? La IA local revisa tu borrador'+(runtime?' y el resultado de los casos':'')+', sin darte la solución.</p>'+button('ai-review','Revisar con IA')+'<div class="ai-review" aria-live="polite" hidden></div></div>'+
       (source?'':'<details class="reveal"><summary>Consultar solución explicada</summary>'+code(p.solution)+'<p>'+esc(p.reasoning)+'</p></details>')+
       (runtime ? '' : '<details class="reveal manual-case"><summary>Comparar una salida obtenida en mi equipo</summary><div class="case-work"><p>Alternativa cuando no puedes ejecutar aquí.'+(source?' Introduce la salida en formato JSON.':'')+'</p>'+
       '<label for="case-select">Caso de prueba</label><select id="case-select">' + p.cases.map((_,i) => '<option value="' + i + '">Caso ' + (i+1) + '</option>').join('') +
@@ -106,9 +106,7 @@ function createLaboratory(root, app, returnToLesson) {
       });
       if(focus){
         const pane=root.querySelector('[data-pane="'+i+'"]');
-        if(i!==currentStage && !document.documentElement.hasAttribute('data-motion-off')){
-          pane.animate([{transform:'translateX('+(i>currentStage?16:-16)+'px)',opacity:.7},{transform:'translateX(0)',opacity:1}],{duration:180,easing:'ease-out'});
-        }
+        if(i!==currentStage && i!==1) summitMotion.enter(pane,i-currentStage);
         currentStage=i;
         root.querySelector('[data-stage="'+i+'"]').focus();
         root.querySelector('.work-steps').scrollIntoView({block:'nearest'});
@@ -159,8 +157,9 @@ function createLaboratory(root, app, returnToLesson) {
           if(results){results.textContent=output;results.hidden=!output;}
         },lang);
     } else {
-      runPanel.innerHTML = '<div class="ide-terminal"><div class="ide-term-head"><span>Terminal</span></div><p class="ide-empty">' +
+      runPanel.innerHTML = '<div class="ide-terminal"><div class="ide-term-head"><span>' + (p.command ? 'Práctica en tu equipo' : 'Terminal') + '</span></div><p class="ide-empty">' +
         (source ? 'Esta actividad se ejecuta en LeetCode. Escribe aquí tu borrador, pruébalo en la plataforma original y registra el resultado en Evaluación.' :
+          p.command ? esc(p.command) + ' Después compara la salida en Evaluación.' :
           'Abre la academia mediante HTTP local para ejecutar '+languages[lang]+'. Tu borrador se guarda igualmente.') + '</p></div>';
     }
     showCase();

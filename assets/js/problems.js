@@ -849,6 +849,7 @@ const problems = (() => {
   // Cliente de aceptación del proyecto. Observa el archivo del Worker independientemente del modelo.
   const capstone = summitPractice.find(p => p.id === 'gestor-cima');
   capstone.consoleDriver = "from pathlib import Path\nimport json\n\ndef comprobar_sesion():\n    ruta = Path(\"agenda-demo.json\")\n    tareas = []\n    for _ in range(int(input())):\n        orden = input()\n        if orden == \"@reiniciar\":\n            tareas = []\n        elif orden == \"@inspeccionar\":\n            datos = json.loads(ruta.read_text(encoding=\"utf-8\"))\n            print(json.dumps(datos, ensure_ascii=False, sort_keys=True, separators=(\",\", \":\")))\n        elif orden.startswith(\"@archivo \"):\n            ruta.write_text(orden[9:], encoding=\"utf-8\")\n        else:\n            print(procesar(orden, tareas, ruta))\n\ncomprobar_sesion()";
-  return [...python, ...academy, ...routes, ...pythonPractice, ...canyonPractice, ...cityPractice, ...summitPractice];
+  const expansion = typeof module !== 'undefined' && module.exports ? require('./academy-expansion.js') : academyExpansion;
+  return [...python, ...academy, ...routes, ...pythonPractice, ...canyonPractice, ...cityPractice, ...summitPractice, ...expansion.workshops];
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = problems;

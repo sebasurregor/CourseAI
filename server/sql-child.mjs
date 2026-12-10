@@ -43,14 +43,14 @@ try {
 
 const db = new DatabaseSync(':memory:');
 db.exec('PRAGMA hard_heap_limit = 33554432; PRAGMA foreign_keys = ON;');
+// Tanto los datos iniciales editables como la consulta del taller pasan por la misma política.
+db.setAuthorizer(action => (DENIED.has(action) ? constants.SQLITE_DENY : constants.SQLITE_OK));
 try {
   db.exec(request.setup || '');
 } catch (error) {
   reply({phase: 'carga', error: 'Los datos de prueba tienen un error: ' + explain(error)});
   process.exit(0);
 }
-db.setAuthorizer(action => (DENIED.has(action) ? constants.SQLITE_DENY : constants.SQLITE_OK));
-
 const blocks = [];
 const notes = [];
 let size = 0;

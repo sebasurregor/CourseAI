@@ -51,6 +51,17 @@ test('Cima lleva de la guía al gestor y el Tutor contextualiza el hito sin reve
   assert.doesNotMatch(chat.messages[0].content, /def leer\(ruta\)/);
 });
 
+test('el Reviewer recomienda práctica local para Go y Rust y deja corrección sin evaluar', () => {
+  for (const id of ['go-proyecto-reto','rust-proyecto-reto']) {
+    const exercise = exerciseContext(id);
+    assert.equal(reviewLinks(exercise,null,null).siguiente.titulo, 'Comparar las salidas locales');
+    const review = finalizeReview({text:'{}'},null,'',null,exercise.localPractice);
+    const criterion = review.criterios.find(item=>item.id==='correccion');
+    assert.equal(criterion.nivel,'no_evaluable');
+    assert.match(criterion.explicacion,/práctica local/);
+  }
+});
+
 const deferred = () => {
   let resolve;
   const promise = new Promise(done => { resolve = done; });

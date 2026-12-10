@@ -949,6 +949,7 @@ const curriculum = (() => {
     }
   );
   const diagnostic = typeof module !== 'undefined' && module.exports ? require('./diagnostic-bank.js') : diagnosticBank;
-  return { topics, diagnostic };
+  const expansion = typeof module !== 'undefined' && module.exports ? require('./academy-expansion.js') : academyExpansion;
+  return { topics: [...topics, ...expansion.topics], diagnostic };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = curriculum;

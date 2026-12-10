@@ -57,12 +57,12 @@ export function exerciseContext(exerciseId) {
   const p = catalog.exercises.get(exerciseId);
   if (!p) return null;
   return {
-    id: p.id, title: p.title, topic: p.topic, language: catalog.languagesFor(p)[0],
+    id: p.id, title: p.title, topic: p.topic, language: catalog.languagesFor(p)[0], localPractice: Boolean(p.command),
     hints: Array.isArray(p.hints) ? p.hints.filter(item => typeof item === 'string') : [],
     reasoning: typeof p.reasoning === 'string' ? p.reasoning : '',
     // Restricciones explícitas que el análisis estático comprueba (problems.js).
     checks: p.checks && typeof p.checks === 'object' ? p.checks : null,
-    text: ['Ejercicio: ' + p.title, 'Enunciado: ' + p.task, 'Restricciones: ' + (p.constraints || p.prerequisites || ''),
+    text: ['Ejercicio: ' + p.title, 'Enunciado: ' + p.task, 'Restricciones: ' + (p.constraints || p.prerequisites || '') + (p.command ? ' Práctica local declarada. '+p.command : ''),
       'Casos de ejemplo (entrada → salida esperada):', ...p.cases.slice(0, 2).map(([input, output]) => clip(input, 400) + ' → ' + clip(output, 200))].join('\n')
   };
 }

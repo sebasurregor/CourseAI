@@ -333,10 +333,7 @@
       if (step && (step !== previousStep || focus === 'profileHeading')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
-      if (step && step !== previousStep && panel.animate && !document.documentElement.hasAttribute('data-motion-off')) {
-        panel.animate([{ transform: 'translateX(' + (step > previousStep ? 16 : -16) + 'px)' },
-          { transform: 'translateX(0)' }], { duration: 180, easing: 'ease-out' });
-      }
+      if (step && step !== previousStep) summitMotion.enter(panel,step-previousStep);
       previousStep = step;
       if (returning) {
         window.scrollTo({ top: homeScroll, behavior: 'instant' });

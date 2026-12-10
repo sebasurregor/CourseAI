@@ -69,8 +69,9 @@ def main():
         for lang in ("Go","Rust"):
             page.click(".lang-trigger")
             page.click(f'[data-key="lang-{lang}"]')
-            expect(page.locator(".world-caption")).to_contain_text("en preparación")
-            expect(page.locator("station-trail a")).to_have_count(2)
+            expect(page.locator(".world-caption")).to_contain_text("Ritmo flexible")
+            expect(page.locator(".trail-node").first).to_be_visible()
+            verify_map(page)
             page.click(f'[data-key="ref-{lang}"]')
             expect(page.locator("#libraryStudio")).to_contain_text(lang)
             open_view(page,"roadmap")

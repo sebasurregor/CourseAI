@@ -1,0 +1,94 @@
+:root {
+  --summit-quick: 140ms;
+  --summit-gentle: 100ms;
+  --summit-step: 220ms;
+  --summit-reveal: 300ms;
+  --summit-spring: cubic-bezier(.2,.85,.25,1.08);
+  --summit-out: cubic-bezier(.18,.72,.24,1);
+  --summit-distance: 12px;
+  --summit-press: .97;
+  --summit-lift: -3px;
+  --summit-low: 0 1px 2px #123a5310, 0 4px 14px #123a530d;
+  --summit-high: 0 2px 5px #123a5317, 0 12px 23px #123a531b;
+  --summit-focus: #005aaa;
+  --motion-press: var(--summit-quick);
+  --motion-step: var(--summit-step);
+}
+
+.app :where(button, summary, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--summit-focus);
+  outline-offset: 3px;
+}
+.app :is(.ide-terminal, .code-area) :focus-visible { outline-color: #9bd8ff; }
+.app :is(button, summary, a[href], input, select, textarea) {
+  transition: scale var(--summit-quick) var(--summit-spring),
+    background-color var(--summit-quick), border-color var(--summit-quick), color var(--summit-quick);
+}
+html[data-motion=full] .app :is(button:not(:disabled), summary:not([aria-disabled=true])):active {
+  scale: var(--summit-press);
+}
+.app :is(button, input, select):disabled { cursor: default; }
+.app [aria-current=page] { box-shadow: inset 3px 0 var(--summit-focus); }
+.app :is([aria-current=step],[aria-invalid=true]) { border: 2px solid currentColor; }
+.app .stations [aria-current=step] { border: none; }
+.app .stations [aria-current=step] .station-mark { outline: 3px solid var(--summit-focus); outline-offset: 2px; }
+.app .stations [data-visited] span { font-weight: 700; }
+.app .trail-line .trail-visited { stroke: #277591; stroke-dasharray: 1; opacity: .8; }
+.app .world-scene .trail-visited { pointer-events: none; }
+html[data-motion=full] .app .trail-visited { animation: summit-trace var(--summit-reveal) var(--summit-out) both; }
+.app :is([aria-pressed=true], [aria-selected=true], [aria-checked=true]) {
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.app :is(.trail-node, .lang-card, .problem-row) { box-shadow: var(--summit-low); }
+@media (hover:hover) and (pointer:fine) {
+  html[data-motion=full] .app :is(.trail-node, .lang-card, .problem-row) {
+    transition: transform var(--summit-step) var(--summit-spring), box-shadow var(--summit-step) var(--summit-out);
+  }
+  html[data-motion=full] .app :is(.trail-node, .lang-card, .problem-row):hover {
+    transform: translateY(var(--summit-lift));
+    box-shadow: var(--summit-high);
+  }
+  /* Elevar el icono interior conserva el centro geométrico de la estación. */
+  html[data-motion=full] station-trail .station-mark svg {
+    transition: transform var(--summit-quick) var(--summit-out);
+  }
+  html[data-motion=full] station-trail :is(button,a):hover .station-mark svg { transform: translateY(-2px); }
+  html[data-motion=full] :is(.collection-book, .hint-card):hover { box-shadow: var(--summit-high); }
+}
+
+.app :is(.lesson-sheet, .work-panel, .unit-preview) { box-shadow: var(--summit-low); }
+@supports (backdrop-filter: blur(10px)) {
+  #mainNav { background-color: color-mix(in srgb, white 93%, transparent); backdrop-filter: blur(10px); }
+  @media (pointer:coarse) { #mainNav { backdrop-filter: none; } }
+}
+html[data-motion=full] .view.active { animation: summit-fade var(--summit-step) var(--summit-out); }
+html[data-motion=full] :is(.diagram, .unit-complete, .case-results:not([hidden])) {
+  animation: summit-fade var(--summit-reveal) var(--summit-out);
+}
+html[data-motion=full] :is(details[open] > .collection-chapters, .ai-review:not([hidden]), .tutor-history:not([hidden])) {
+  animation: summit-fade var(--summit-reveal) var(--summit-out);
+}
+.toast { transition: transform var(--summit-step) var(--summit-out), opacity var(--summit-quick); }
+.app [data-tone=good] { color: var(--green); }
+.app [data-tone=bad] { color: #b2263e; }
+.app [data-tone=busy] { text-decoration: underline dotted; text-underline-offset: .3em; }
+.app .ide-terminal [data-tone=good] { color: #8cebab; }
+.app .ide-terminal [data-tone=bad] { color: #ffa2b7; }
+html[data-motion=full] .focus-card.landscape-playing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 75% 10%, #fff2c040, transparent 60%);
+  animation: summit-light 9s ease-in-out infinite alternate;
+}
+.view:not(.active) .focus-card::after { animation-play-state: paused; }
+html[data-motion=full] .language-progress .meter i {
+  transform-origin: left;
+  transition: transform var(--summit-reveal) var(--summit-out);
+}
+@keyframes summit-fade { from { opacity: .55; } to { opacity: 1; } }
+@keyframes summit-light { from { opacity: .12; } to { opacity: .72; } }
+@keyframes summit-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

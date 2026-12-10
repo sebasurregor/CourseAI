@@ -1,6 +1,7 @@
 const worlds = [
   ['Valle','valle','Brote'],['Bosque','bosque','Pino'],['Ríos y puentes','rios','Puente'],['Cañón','canon','Estrato'],
-  ['Ciudad','ciudad','Torre'],['Costa','costa','Faro'],['Archipiélago','archipielago','Isla'],['Cima','cima','Cumbre']
+  ['Ciudad','ciudad','Torre'],['Costa','costa','Faro'],['Archipiélago','archipielago','Isla'],['Cima','cima','Cumbre'],
+  ['Estuario','go','Corriente'],['Taller de la ribera','rust','Engranaje']
 ];
 const worldReadings = [
   {title:'Del archivo a la salida',activity:'Guarda dos instrucciones print en un archivo. Predice el orden de los mensajes, intercambia las líneas y comprueba tu predicción.',source:'David M. Beazley · Python Distilled'},
@@ -33,11 +34,11 @@ function languageMark(language){
   if(id==='sql')return '<svg class="lang-mark" aria-hidden="true" viewBox="0 0 32 32"><ellipse cx="16" cy="7" rx="11" ry="4" fill="#387e9b"/><path d="M5 9q11 8 22 0v15q-11 9-22 0z" fill="#387e9b"/><path d="M6 15q10 6 20 0m-20 5q10 6 20 0" fill="none" stroke="white" stroke-width="1.5"/></svg>';
   return '<img class="lang-mark" src="assets/icons/'+id+'.svg" alt="">';
 }
-function worldScene(unit, phase, labels, destination, subtitle, language) {
+function worldScene(unit, phase, labels, destination, subtitle, language, progress) {
   const [name,slug,emblem]=worlds[phase];
-  return '<section class="world-scene world-'+slug+'" aria-label="Mapa de '+name+'"><header><div class="world-seal" title="'+emblem+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+worldSymbols[phase]+'"/></svg></div><div><small>Mundo '+String(phase+1).padStart(2,'0')+' / 08 · '+language+'</small><h2>'+name+'</h2></div></header>'+
+  return '<section class="world-scene world-'+slug+'" aria-label="Mapa de '+name+'"><header><div class="world-seal" title="'+emblem+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(worldSymbols[phase] || worldSymbols[phase === 8 ? 2 : 4])+'"/></svg></div><div><small>Ruta de '+language+'</small><h2>'+name+'</h2></div></header>'+
     '<div class="world-caption"><strong>'+escapeStudy(unit.title)+'</strong><span>'+escapeStudy(subtitle)+'</span></div>'+
-    renderStations(labels.map((label,i)=>({label,icon:stationSymbols[i],key:destination(i)})))+'</section>';
+    renderStations(labels.map((label,i)=>({label,icon:stationSymbols[i],key:destination(i),current:i===progress?.current,done:progress?.visited.includes(i)})))+'</section>';
 }
 
 function resourceWorld(language,resources){
@@ -51,7 +52,7 @@ function resourceWorld(language,resources){
     '<div class="world-caption"><strong>Recursos disponibles</strong><span>Lecciones interactivas en preparación.</span></div>'+renderStations(items)+'</section><section class="unit-preview resource-outline"><h3>Temario previsto</h3><p>'+escapeStudy(resources[1])+'</p></section>';
 }
 
-const bannerLandscapes = [...worlds.map(world=>world[1]),'go','rust',
+const bannerLandscapes = [...worlds.map(world=>world[1]),
   'pradera-caserio','pradera-molino','pradera-campamento','pradera-mirador',
   'pinar-refugio','pinar-claro','pinar-puente','pinar-observatorio',
   'laguna-embarcadero','laguna-velero','laguna-faro','laguna-pasarela',

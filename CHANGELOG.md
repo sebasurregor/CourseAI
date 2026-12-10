@@ -1,4 +1,10 @@
 # Changelog
+## Macrofase 01 · Academia multilenguaje, personalización y Summit Motion
+
+- Costa, Archipiélago, Estuario y Taller de la ribera suman 63 lecciones y 126 talleres. Cada ruta incorpora un proyecto y usa el motor de ocho pasos.
+- Inicio conecta el perfil con el diagnóstico para proponer un siguiente tema y repasos. El Tutor y el Reviewer reciben el contexto de cada taller y distinguen ejecución de práctica local.
+- La preparación de los datos de SQL aplica las mismas restricciones que la consulta. Se verificaron ocho citas bibliográficas nuevas con el índice privado.
+- Summit Motion comparte tokens, transiciones breves, foco, movimiento reducido y feedback de progreso. Las comprobaciones y decisiones pendientes figuran en el [handoff](docs/PROJECT_HANDOFF.md).
 
 ## 05C.2C · Cima y proyecto integrador
 

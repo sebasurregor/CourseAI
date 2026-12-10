@@ -120,6 +120,8 @@ function createStudio(deps) {
     document.getElementById('profileProgress').innerHTML='<div><strong>'+finished+' / '+curriculum.topics.length+'</strong><span>Lecciones completadas</span></div><div><strong>'+solved+'</strong><span>Ejercicios verificados</span></div>';
     const stats=[[finished+' / '+curriculum.topics.length,'Lecciones completadas'],[solved+' / '+problems.length,'Ejercicios verificados'],[academy.readings.size,'Lecturas registradas'],[minutes+' min','Tiempo estimado restante']];
     const metrics=document.getElementById('academyMetrics');
+    const previousProgress = new Map([...metrics.querySelectorAll('[role=progressbar]')].map(node=>
+      [node.getAttribute('aria-label'),Number(node.getAttribute('aria-valuenow'))]));
     metrics.innerHTML='<div class="section-title"><h2>Tu avance</h2></div><div class="learning-metrics">'+stats.map(([n,label],i)=>'<div><i aria-hidden="true">'+['◉','‹›','▤','◷'][i]+'</i><strong>'+n+'</strong><span>'+label+'</span></div>').join('')+'</div><p class="session-note">'+(hours?'Aproximadamente '+Math.ceil(minutes/(60*hours))+' semanas a tu ritmo.':'Define tu disponibilidad en el perfil para estimar las semanas.')+' La estimación incluye las lecciones y 60 minutos orientativos para integrar y probar el gestor de Cima.</p>';
     const progress=document.createElement('section');
     progress.className='language-progress';
@@ -135,10 +137,31 @@ function createStudio(deps) {
     badges.className='badges';
     badgeCatalog.render(badges,state,session,{compact:true,limit:4,title:'Insignias recientes',headingId:'homeBadgesHeading'});
     metrics.append(progress,badges);
+    for (const meter of progress.querySelectorAll('[role=progressbar]')) {
+      summitMotion.progress(meter.querySelector('i'),previousProgress.get(meter.getAttribute('aria-label')),
+        Number(meter.getAttribute('aria-valuenow')));
+    }
     const profileBadges=document.getElementById('profileBadges');
     if(profileBadges)badgeCatalog.render(profileBadges,state,session);
     /* «Continuar» solo cuando la lección tiene avance real guardado; si no, «Empezar». */
-    const topic = academy.resume(pending, records);
+    const plan = adaptivePlan.build({pending, profile:state.profile, diagnostic:smartDiagnostic.results(state),
+      languageOf:t=>t && academy.unitFor(t.id)?.language});
+    const resumed = academy.resume(pending, records);
+    const topic = records[resumed?.id]?.visited.some(id=>id !== 'concept') ? resumed : plan.next;
+    if (plan.next && (state.profile.status === 'completed' || plan.reviews.length)) {
+      const panel = document.createElement('section');
+      panel.className = 'unit-preview';
+      panel.innerHTML = '<h3>Plan de '+escapeStudy(plan.language)+'</h3><p>' +
+        escapeStudy(plan.reason) + (plan.sessions ? ' '+plan.sessions+' sesiones orientativas de '+plan.minutes+' min por semana.' : '') +
+        '</p><div class="unit-actions">'+studyUI.button('plan-'+plan.next.id,plan.next.short)+
+        plan.reviews.filter(({topic})=>topic.id!==plan.next.id).map(({topic})=>studyUI.button('plan-'+topic.id,'Repasar '+topic.short)).join('')+'</div>';
+      panel.onclick = e => {
+        const id = e.target.closest('[data-key]')?.dataset.key.slice(5);
+        const chosen = pending.find(item=>item.id===id);
+        if (chosen) course.open(chosen,true);
+      };
+      metrics.append(panel);
+    }
     const record = topic && records[topic.id];
     const started = Boolean(record && (record.evidence.length || record.visited.some(id => id !== 'concept')));
     const button = document.getElementById('nextButton');
@@ -147,7 +170,7 @@ function createStudio(deps) {
     const unit = topic && academy.unitFor(topic.id);
     document.getElementById('focusPhase').textContent = unit ? unit.language+' · '+worlds[unit.phase][0] + (started ? ' · actividad '+position+' de '+practiceCatalog.activities.length : '') : '';
     document.getElementById('nextTitle').textContent = topic?.title || 'Practica a tu ritmo';
-    document.getElementById('nextDescription').textContent = topic?.objective || 'Elige un nuevo ejercicio de Python y contrasta tus resultados con casos de prueba.';
+    document.getElementById('nextDescription').textContent = topic?.objective || 'Elige un taller y contrasta tus resultados con casos de prueba.';
     button.textContent = topic ? (started ? 'Continuar lección →' : 'Empezar lección →') : 'Abrir laboratorio →';
     if (!pending.some(t => academy.unitFor(t.id)?.language === 'Python') && !academy.isVerified('gestor-cima',session) && !started) {
       document.getElementById('focusPhase').textContent = 'Python · Cima';

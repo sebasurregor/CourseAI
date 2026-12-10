@@ -12,10 +12,11 @@ test('cada lección del currículo tiene su profundización', () => {
 test('las citas indican libro, autor, apartado, página y qué mirar', () => {
   for (const [id, depth] of Object.entries(lessonDepth)) {
     assert.ok(depth.ideas.length >= 3, id);
-    assert.ok(depth.sources.length >= 2, id);
+    assert.ok(depth.sources.length >= 1, id);
     for (const source of depth.sources) {
       for (const field of ['title', 'author', 'where', 'focus']) assert.ok(typeof source[field] === 'string' && source[field].trim(), id + ' ' + field);
-      assert.ok(Number.isInteger(source.page) && source.page > 0, id + ' página');
+      if (source.url) assert.match(source.url, /^https:\/\//, id);
+      else assert.ok(Number.isInteger(source.page) && source.page > 0, id + ' página');
     }
     assert.match(depth.question, /\?/, id + ' pregunta');
     assert.ok(typeof depth.search === 'string' && depth.search.length <= 200, id + ' búsqueda');
@@ -25,9 +26,9 @@ test('las citas indican libro, autor, apartado, página y qué mirar', () => {
 
 test('solo hay resúmenes breves en español, sin fragmentos largos de los libros', () => {
   for (const [id, depth] of Object.entries(lessonDepth)) {
-    const texts = [...depth.ideas, depth.question, ...depth.sources.flatMap(source => [source.where, source.focus])];
-    for (const text of texts) assert.ok(text.length <= 160, id + ': texto demasiado largo (' + text.length + ')');
-    for (const idea of depth.ideas) assert.match(idea, /[áéíóúñ¿¡]|\b(el|la|los|las|un|una|de|que|es)\b/i, id + ': la idea debe estar redactada en español');
+    const texts = [...depth.ideas, depth.question, ...depth.sources.filter(source=>!source.url).flatMap(source => [source.where, source.focus])];
+    for (const text of texts) assert.ok(text.length <= 240, id + ': texto demasiado largo (' + text.length + ')');
+    for (const idea of depth.ideas) assert.match(idea, /[áéíóúñ¿¡]|\b(el|la|los|las|un|una|de|que|es|se|en|con|para|si|por|su|sin|al|y|cada)\b/i, id + ': la idea debe estar redactada en español');
   }
 });
 

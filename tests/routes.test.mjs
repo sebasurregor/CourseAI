@@ -32,20 +32,20 @@ function runJs(code, input = '') {
 const ids = language => academy.units.filter(unit => unit.language === language).flatMap(unit => unit.topics);
 const topicsOf = language => ids(language).map(id => curriculum.topics.find(topic => topic.id === id));
 
-test('cada ruta nueva tiene cuatro lecciones completas con su lenguaje, lectura y documentación', () => {
+test('cada ruta ejecutable tiene lecciones completas con su lenguaje, lectura y documentación', () => {
   for (const [language, code] of [['JavaScript', 'javascript'], ['SQL', 'sql']]) {
     const topics = topicsOf(language);
-    assert.equal(topics.length, 4, language);
+    assert.equal(topics.length, language === 'JavaScript' ? 24 : 18, language);
     for (const topic of topics) {
       assert.ok(topic, language);
       assert.equal(topic.language, language, topic.id);
-      assert.ok(heritage.books.some(book => book[0].startsWith(topic.book)), topic.id + ': libro del catálogo');
+      if (topic.book) assert.ok(heritage.books.some(book => book[0].startsWith(topic.book)), topic.id + ': libro del catálogo');
       assert.match(topic.docs.url, /^https:\/\//, topic.id);
       assert.ok(topic.requires && topic.takeaway && topic.why && topic.practiceWhy, topic.id);
       assert.ok(topic.options[topic.answer], topic.id);
       assert.ok(Object.hasOwn(lessonDepth, topic.id), topic.id + ': profundiza con tus libros');
       const group = problems.filter(p => p.topic === topic.id);
-      assert.equal(group.length, 4, topic.id);
+      assert.equal(group.length, topic.book ? 4 : 2, topic.id);
       assert.ok(group.some(p => p.id === topic.challenge), topic.id + ': reto');
       for (const p of group) {
         assert.equal(p.language, language, p.id);
@@ -102,4 +102,28 @@ test('las rutas nuevas no cambian el orden ni los identificadores de las leccion
   const originalPython = ['entorno', 'variables', 'operadores', 'condicionales', 'ciclo-while', 'ciclo-for', 'funciones', 'listas'];
   assert.deepEqual(academy.route().map(topic=>topic.id).filter(id=>originalPython.includes(id)), originalPython);
   assert.ok(problems.filter(p => p.language === 'Python').every(p => catalog.languagesFor(p)[0] === 'python'));
+});
+
+test('las prácticas compiladas tienen literales reproducibles y evidencia manual', () => {
+  for (const language of ['Go','Rust']) {
+    for (const topic of topicsOf(language)) {
+      const group = problems.filter(p => p.topic === topic.id);
+      assert.equal(group.length, 2);
+      for (const p of group) {
+        assert.ok(p.command && p.cases.length >= 3);
+        assert.deepEqual(catalog.languagesFor(p), [language.toLowerCase()]);
+        assert.ok(!p.consoleDriver);
+      }
+    }
+  }
+});
+
+test('SQLite aplica la política de configuración tanto al preparar los datos como al consultar', async () => {
+  const readSetting = 'PRAGMA foreign_keys;';
+  const fixtures = await runSql({setup:readSetting, query:'SELECT 1;'});
+  assert.equal(fixtures.phase, 'carga');
+  assert.match(fixtures.error, /no está permitida/);
+  const query = await runSql({query:readSetting});
+  assert.equal(query.phase, 'ejecución');
+  assert.match(query.error, /no está permitida/);
 });

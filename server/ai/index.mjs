@@ -92,7 +92,7 @@ export function createAi(config, {library = null, fetchImpl = fetch, verify = nu
       messages: reviewMessages({exercise, code, objective, analysis}), profile, temperature: 0.1, format: REVIEW_SCHEMA, signal: job.controller.signal, onText: read
     }), {signal: job.controller.signal, onQueue: position => emit({type: 'queue', position})}).then(generation => {
       lastReady = Date.now();
-      const review = {...finalizeReview(generation, objective, code, analysis), estatico: staticSummary(analysis), enlaces: reviewLinks(exercise, library, objective),
+      const review = {...finalizeReview(generation, objective, code, analysis, exercise.localPractice), estatico: staticSummary(analysis), enlaces: reviewLinks(exercise, library, objective),
         modelo: config.model, perfil: profile.id, rubrica: RUBRIC_VERSION};
       cache.set(key, review);
       return review;
@@ -109,7 +109,7 @@ export function createAi(config, {library = null, fetchImpl = fetch, verify = nu
     if (!code.trim()) throw badRequest('Escribe tu código antes de pedir una revisión.');
     // Resultado verificado por el servidor si puede obtenerlo; si no, el del navegador (formativo).
     const verified = verify ? await verify(exercise.id, code).catch(() => null) : null;
-    const objective = verified ? objectiveResults(verified, 'servidor') : objectiveResults(input?.results);
+    const objective = verified ? objectiveResults(verified, 'servidor') : exercise.localPractice ? null : objectiveResults(input?.results);
     // Análisis estático: no ejecuta el código y no depende del modelo.
     const analysis = analyzer ? await analyzer.analyze({language: exercise.language, code, checks: exercise.checks}).catch(() => null) : null;
     const profile = pickProfile({task: 'review', code, requested: input?.profile});

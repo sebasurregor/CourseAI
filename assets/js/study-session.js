@@ -96,7 +96,7 @@ function createStudySession(state = { lessons:{}, drafts:{}, externalPractice:{}
   function status(p) {
     if (p.source) return state.externalPractice[p.id] ?? 'new';
     if (!state.drafts[p.id]) return 'new';
-    return draft(p).matched.every(Boolean) ? 'manual' : 'practicing';
+    return draft(p,catalog.languagesFor(p)[0]).matched.every(Boolean) ? 'manual' : 'practicing';
   }
   function setStatus(p,value) {
     if (value === 'new') delete state.externalPractice[p.id];

@@ -269,9 +269,9 @@ export function createFieldReader(objective, onField, code = '', analysis = null
   };
 }
 
-function correctness(objective) {
+function correctness(objective, localPractice) {
   const none = {linea: null, fragmento: ''};
-  if (!objective) return {...none, nivel: 'no_evaluable', origen: null, explicacion: 'Aún no se ejecutaron los casos de prueba.'};
+  if (!objective) return {...none, nivel: 'no_evaluable', origen: null, explicacion: localPractice ? 'La ejecución se realiza en tu equipo y las salidas se registran como práctica local.' : 'Aún no se ejecutaron los casos de prueba.'};
   const {passed, total, origen} = objective;
   const explicacion = 'Supera ' + passed + ' de ' + total + ' casos de prueba.';
   return {...none, origen, explicacion, nivel: passed === total ? 'cumple' : passed ? 'mejorable' : 'no_cumple'};
@@ -371,7 +371,7 @@ export function staticSummary(analysis) {
 }
 
 /* Validación de la respuesta completa. Sin JSON válido y completo no hay calificación. */
-export function finalizeReview(generation, objective, code = '', analysis = null) {
+export function finalizeReview(generation, objective, code = '', analysis = null, localPractice = false) {
   if (generation.doneReason === 'length' || generation.doneReason === 'incomplete') {
     throw Object.assign(Error('La revisión quedó incompleta. Vuelve a intentarlo.'), {status: 502});
   }
@@ -384,7 +384,7 @@ export function finalizeReview(generation, objective, code = '', analysis = null
   const given = parsed.criterios && typeof parsed.criterios === 'object' ? parsed.criterios : {};
   const seen = new Set();
   const criterios = CRITERIA.map(({id, label}) => {
-    if (id === 'correccion') return {id, etiqueta: label, fuente: 'pruebas', ...correctness(objective)};
+    if (id === 'correccion') return {id, etiqueta: label, fuente: 'pruebas', ...correctness(objective, localPractice)};
     const item = given[id] && typeof given[id] === 'object' ? given[id] : {};
     const ai = {fuente: 'ia', ...evidenceFor(id, item, code, objective, seen, analysis)};
     return {id, etiqueta: label, ...staticCriterion(id, ai, analysis)};
@@ -400,6 +400,8 @@ export function finalizeReview(generation, objective, code = '', analysis = null
    siguiente taller del tema o, al acabarlos, la siguiente lección del mismo lenguaje. */
 const originals = () => [...catalog.exercises.values()].filter(p => catalog.original.includes(p));
 function nextActivity(exercise, objective, lesson) {
+  if (exercise.localPractice) return {tipo:'editor', id:exercise.id, titulo:'Comparar las salidas locales',
+    motivo:'Ejecuta el borrador en tu equipo y registra la salida en Evaluación.'};
   if (!objective) return {tipo: 'editor', id: exercise.id, titulo: 'Ejecutar los casos de prueba', motivo: 'Sin pruebas no se puede saber si el código es correcto.'};
   if (objective.passed < objective.total) {
     return lesson ? {tipo: 'leccion', id: lesson.id, titulo: lesson.title, motivo: 'Aún falla algún caso: repasa la idea clave y vuelve al editor.'} : null;

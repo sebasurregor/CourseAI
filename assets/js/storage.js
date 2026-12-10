@@ -173,7 +173,7 @@
     for (const id of keysOf(evidence.verified, 'evidence.verified')) {
       const p = catalog.exercises.get(id);
       const record = evidence.verified[id];
-      requireValue(p && !p.source, 'evidence.verified.id');
+      requireValue(p && !p.source && !p.command, 'evidence.verified.id');
       exactFields(record, ['language', 'code', 'verifiedAt'], 'evidence.verified');
       requireValue(catalog.languagesFor(p).includes(record.language), 'evidence.verified.language');
       requireValue(typeof record.code === 'string' && record.code.trim() && record.code.length <= 100000 &&

@@ -43,7 +43,9 @@ const lessonDepth = (() => {
     if (book.license) source.license = book.license;
     return Object.freeze(source);
   }
+  const expansion = typeof module !== 'undefined' && module.exports ? require('./academy-expansion.js') : academyExpansion;
   return Object.freeze({
+  ...expansion.depth,
   'criterios-aceptacion': {
     ideas: ["La primera alta cambia la colección.","El duplicado conserva la cantidad anterior.","Convierte una petición de alta en resultados que puedas comprobar."],
     sources: [cite('pragmatic2', '«The Requirements Pit»', 262, 'Convierte una petición de alta en resultados que puedas comprobar.'), cite('pragmatic2', '«Test to Code»', 232, 'La primera alta cambia la colección.')],

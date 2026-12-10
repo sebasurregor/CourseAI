@@ -34,7 +34,14 @@ function createCourse(root, app, openChallenge) {
       head.append(node('strong', '', source.title), node('span', '', ' · ' + source.author + (source.edition ? ' · ' + source.edition : '')));
       const place = source.unit === 'sección' ? 'sección ' + source.page + ' del cuaderno'
         : source.printed ? 'pág. ' + source.printed + ' (PDF ' + source.page + ')' : 'pág. ' + source.page + ' del PDF';
-      item.append(head, node('p', 'depth-where', source.where + ' · ' + place), node('p', 'depth-focus', 'Qué mirar: ' + source.focus));
+      item.append(head, node('p', 'depth-where', source.where + (source.url ? '' : ' · ' + place)), node('p', 'depth-focus', 'Qué mirar: ' + source.focus));
+      if (source.url) {
+        const link = node('a', '', 'Abrir documentación ↗');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        item.append(link);
+      }
       if (source.license) item.append(node('p', 'depth-id', source.license));
       sources.append(item);
     }
@@ -148,21 +155,26 @@ function createCourse(root, app, openChallenge) {
     const routes = academy.units.filter(u=>u.language===language);
     const u = routes[selected] || routes[0];
     const record = app.currentState();
-    const unit = u && phases[u.phase];
+    const unit = u && (phases[u.phase] || u);
     const weekText = u?.weeks.length ? (u.weeks.length===1?'Semana '+(u.weeks[0]+1):'Semanas '+(u.weeks[0]+1)+'–'+(u.weeks.at(-1)+1)):'Ritmo flexible';
     // Una unidad con lecciones aún en preparación (u.pending) nunca se presenta como completada.
     const unitTopics = u?.topics.map(id=>curriculum.topics.find(t=>t.id===id)) || [];
     const upcoming = unitTopics.filter(t=>!academy.complete(t,app.session(),record));
-    const finished = unitTopics.length && !u.pending?.length && !upcoming.length && record.quizPassed[u.phase] && record.checks['p'+u.phase+'_project'] && (u.phase !== 7 || academy.isVerified('gestor-cima', app.session()));
+    const finished = unitTopics.length && !u.pending?.length && !upcoming.length &&
+      (u.project ? academy.exerciseEvidence(u.project,app.session()) : record.quizPassed[u.phase] &&
+        record.checks['p'+u.phase+'_project'] && (u.phase !== 7 || academy.isVerified('gestor-cima',app.session())));
     const lessonId = (academy.resume(upcoming,record.lessons) || unitTopics[0])?.id;
     const tags = ['Teoría','Visualización','Ejemplo','Lectura','Evaluación','Ejercicio','Taller','Resumen'];
-    const suggested = academy.route().find(t=>!academy.complete(t,app.session(),record));
+    const saved = record.lessons[lessonId];
+    const stages = practiceCatalog.activities;
+    const stationProgress = saved ? {current:stages.indexOf(saved.lastActivity),visited:saved.visited.map(id=>stages.indexOf(id))} : null;
+    const suggested = academy.resume(upcoming,record.lessons);
     root.innerHTML = studyUI.page({title:'Mapa de aprendizaje',subtitle:'Elige un lenguaje y sigue su ruta a tu ritmo.',
         objective:'Entra al mundo de tu lenguaje y avanza estación por estación: teoría, visualización, ejemplo, práctica y taller.'}) +
       languageSwitch()+
-      (u ? '<div class="route-controls"><label for="map-unit">Unidad de '+language+'</label><select id="map-unit">'+routes.map((x,i)=>'<option value="'+i+'" '+(x===u?'selected':'')+'>'+esc(phases[x.phase].title)+'</option>').join('')+'</select></div>'+
+      (u ? '<div class="route-controls"><label for="map-unit">Unidad de '+language+'</label><select id="map-unit">'+routes.map((x,i)=>'<option value="'+i+'" '+(x===u?'selected':'')+'>'+esc(x.title || phases[x.phase].title)+'</option>').join('')+'</select></div>'+
       worldScene(unit,u.phase,tags,i=>lessonId?'slide-'+i:['guide-0','guide-2','guide-1','reading','quiz','exercise','project','summary'][i],
-        weekText+(lessonId?' · '+curriculum.topics.find(t=>t.id===lessonId).short:' · Exploración guiada'),language)+
+        weekText+(lessonId?' · '+curriculum.topics.find(t=>t.id===lessonId).short:' · Exploración guiada'),language,stationProgress)+
       '<div class="map-work">'+(unitTopics.length ? '<p class="session-note">'+(unitTopics.length-upcoming.length)+' de '+unitTopics.length+' lecciones completadas</p>' : '')+'<div class="trail">'+unitTopics.map(t=>{
         const {id}=t;
         const status=academy.complete(t,app.session(),record)?'✓ Completado':record.lessons[id]?'◐ En progreso':suggested===t?'★ Recomendado':'○ Por comenzar';
@@ -171,7 +183,11 @@ function createCourse(root, app, openChallenge) {
       (u.topics.length ? (u.pending?.length ? '<p class="session-note unit-pending">◐ ' + u.topics.length + ' de ' + (u.topics.length + u.pending.length) +
         ' lecciones disponibles. En preparación: ' + esc(u.pending.join(', ')) + '.</p>' : '') :
        '<p class="session-note">○ Lecciones interactivas pendientes. Puedes explorar el objetivo y los desafíos de esta unidad.</p>')+
-      '</div><aside class="unit-preview"><img src="assets/icons/repository.png" width="28" height="28" alt=""><h3>Proyecto de unidad</h3><p>'+esc(unit.project)+'</p><div class="unit-actions">'+button('project',record.checks['p'+u.phase+'_project']?'✓ Entrega declarada':'Abrir proyecto →')+button('quiz',record.quizScores[u.phase]!==undefined?'Evaluación · '+record.quizScores[u.phase]+'/3':'Evaluar esta unidad')+button('materials','Explorar temario')+'</div>'+(finished?'<p class="unit-complete">✓ Unidad completada</p>':'')+'</aside>':
+      '</div><aside class="unit-preview"><img src="assets/icons/repository.png" width="28" height="28" alt=""><h3>Proyecto de unidad</h3><p>'+esc(u.project ? practiceCatalog.exercises.get(u.project).title : unit.project)+'</p><div class="unit-actions">'+
+      button('project',u.project && academy.exerciseEvidence(u.project,app.session())
+        ? (academy.localPractice(language) ? '✓ Salidas registradas' : '✓ Casos superados')
+        : record.checks['p'+u.phase+'_project'] && !u.project ? '✓ Entrega declarada' : 'Abrir proyecto →')+
+      (phases[u.phase] ? button('quiz',record.quizScores[u.phase]!==undefined?'Evaluación · '+record.quizScores[u.phase]+'/3':'Evaluar esta unidad')+button('materials','Explorar temario') : button('ref-'+language,'Biblioteca · '+language))+'</div>'+(finished?'<p class="unit-complete">✓ Unidad completada</p>':'')+'</aside>':
       resourceWorld(language,app.languages.find(l=>l[0].startsWith(language))));
     bindLanguageSwitch();
     const select=root.querySelector('#map-unit');
@@ -187,7 +203,11 @@ function createCourse(root, app, openChallenge) {
       }
       if(['materials','project','quiz'].includes(key)){
         app.nav.remember('course',key);
-        if(key==='materials') preview(unit,u);
+        if(key==='project' && u.project) {
+          const project = practiceCatalog.exercises.get(u.project);
+          const topic = curriculum.topics.find(t=>t.id===project.topic);
+          openChallenge(project,topic,()=>{app.nav.enter('roadmap',root);home();app.nav.restore('course',root);});
+        } else if(key==='materials') preview(unit,u);
         else renderUnitWork(root,app,unit,key,()=>{home();app.nav.restore('course',root);},openChallenge);
         return;
       }
@@ -303,6 +323,68 @@ function createCourse(root, app, openChallenge) {
     render(t);
     app.nav.enter('roadmap',root);
   }
+  function mountTaskDemo(sheet) {
+    const panel = node('details','reveal');
+    const heading = node('summary', '', 'Probar el formulario');
+    const form = node('form','collection-search');
+    const label = node('label','field-label','Título de la tarea');
+    label.htmlFor = 'demo-task-title';
+    const input = node('input');
+    input.id = label.htmlFor;
+    input.setAttribute('aria-describedby','demo-task-status');
+    const submit = node('button','btn','Añadir tarea');
+    const undo = node('button','btn','Reiniciar demostración');
+    undo.type = 'button';
+    const status = node('p','session-note');
+    status.id = 'demo-task-status';
+    status.setAttribute('role','status');
+    const list = node('ul');
+    const actions = [];
+    function renderTasks() {
+      list.replaceChildren();
+      for (const task of academyContent.taskList(actions)) {
+        const item = node('li');
+        const control = node('button','btn',task.hecha ? '✓ '+task.titulo : 'Cerrar '+task.titulo);
+        control.type = 'button';
+        control.setAttribute('aria-pressed',String(task.hecha));
+        control.onclick = () => {
+          actions.push(['CIERRA',task.titulo]);
+          renderTasks();
+          [...list.querySelectorAll('button')].find(b=>b.textContent === '✓ '+task.titulo)?.focus();
+          status.textContent = 'Tarea cerrada.';
+        };
+        item.append(control);
+        list.append(item);
+      }
+    }
+    form.onsubmit = e => {
+      e.preventDefault();
+      const title = input.value.trim();
+      const invalid = !title || title.length > 20 || academyContent.taskList(actions).some(task=>task.titulo===title);
+      input.setAttribute('aria-invalid',String(invalid));
+      if (invalid) {
+        status.textContent = !title || title.length > 20 ? 'Escribe entre 1 y 20 caracteres.' : 'Ya existe una tarea con ese título.';
+        input.focus();
+        return;
+      }
+      actions.push(['ALTA',title]);
+      input.value = '';
+      status.textContent = 'Tarea añadida.';
+      renderTasks();
+      input.focus();
+    };
+    undo.onclick = () => {
+      actions.length = 0;
+      form.reset();
+      input.removeAttribute('aria-invalid');
+      renderTasks();
+      status.textContent = 'Demostración reiniciada.';
+      input.focus();
+    };
+    form.append(label,input,submit,undo,status);
+    panel.append(heading,form,list);
+    sheet.append(panel);
+  }
   function render(t) {
     // El tutor con IA recibe la lección abierta como contexto (solo su id; el servidor toma el contenido de su catálogo).
     window.RoadmapApp?.tutor?.setContext({kind:'lesson', view:'roadmap', lessonId:t.id, title:t.short});
@@ -311,11 +393,13 @@ function createCourse(root, app, openChallenge) {
     const unit = academy.unitFor(t.id);
     const task = challenge(t);
     const proof = evidence(t);
-    const book = app.books.find(b => b[0].startsWith(t.book));
+    const book = t.book && app.books.find(b => b[0].startsWith(t.book));
     const docs = docsLink(t);
     const readingTitle = t.source?.title || book?.[0] || (t.chapter ? t.book : docs.label);
     const readingUrl = t.source?.url || t.chapter || book?.[2] || docs.url;
-    const challengeLabel = lessonLanguage(t) === 'SQL' ? 'Reto con casos en el servidor' : 'Reto formativo con casos en el navegador';
+    const external = academy.localPractice(lessonLanguage(t));
+    const challengeLabel = external ? 'Salidas de ejecución local registradas' : lessonLanguage(t) === 'SQL'
+      ? 'Reto con casos en el servidor' : 'Reto formativo en el navegador';
     const content = [
       () => '<h2>' + esc(t.title) + '</h2><p class="reading">' + esc(t.concept) + '</p><div class="objective-strip"><strong>Al terminar</strong><p>' + esc(t.objective) + '</p></div>' +
         (t.requires ? '<details class="reveal"><summary>Qué conviene saber antes</summary><p>'+esc(t.requires)+'</p></details>' : ''),
@@ -327,13 +411,18 @@ function createCourse(root, app, openChallenge) {
         '<p>' + esc(t.reading) + '</p><a href="' + esc(readingUrl) + '" target="_blank" rel="noopener">' + (t.source ? 'Abrir cuaderno ↗' : 'Consultar referencia ↗') + '</a></div></div>',
       () => '<h2>' + esc(t.question) + '</h2>' + choices('lesson-option-',t.options,record.choice,'Elige una respuesta') + button('grade','Comprobar respuesta',true),
       () => '<h2>Predice la salida</h2><p>' + esc(t.practice) + '</p>' + code(t.practiceCode) + '<label class="field-label" for="prediction">Tu predicción</label><textarea id="prediction" rows="2" spellcheck="false"></textarea>' + button('predict','Comprobar predicción',true),
-      () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">' + (lessonLanguage(t) === 'SQL' ? 'Escribe tu consulta' : 'Escribe tu programa') + ' y usa «Probar casos» en el Laboratorio.</p>' + button('challenge','Resolver en Laboratorio →',true),
+      () => '<h2>' + esc(task.title) + '</h2><p>' + esc(task.task) + '</p><p class="session-note">' + (lessonLanguage(t) === 'SQL' ? 'Escribe tu consulta' : 'Escribe tu programa') + (external ? ' y compara las salidas de tu compilador en el Laboratorio.' : ' y usa «Probar casos» en el Laboratorio.') + '</p>' + button('challenge','Resolver en Laboratorio →',true),
       () => '<h2>Lo que aprendiste</h2><p class="reading">' + esc(t.takeaway) + '</p><div class="proof-list">' + ['Pregunta de comprensión','Predicción de salida',challengeLabel,'Lectura declarada'].map((label,i) => '<p><span>' + label + '</span><strong>' + ((i===3?academy.readings.has(t.id):proof[i]) ? '✓ Comprobada' : 'Pendiente') + '</strong></p>').join('') + '</div>'
     ];
     root.innerHTML = '<div class="detail-heading">' + button('exit','← Volver') + '<span>' + esc(unit.language + ' / ' + worlds[unit.phase][0]) + '</span></div><header class="reader-head"><h1>' + esc(t.short) + '</h1><p>Actividad ' + (step+1) + ' de ' + steps.length + ' · ' + steps[step] + '</p><progress aria-label="Posición en la lección" max="8" value="' + (step+1) + '"></progress></header>' +
       '<article class="lesson-sheet tone-' + t.id + '">' + content[step]() + '<p class="response" role="status"></p></article><div class="studio-actions">' +
       button('next',step === 7 ? 'Volver a los temas' : 'Siguiente →',step < 4 || step === 7) + (step ? button('prev','← Anterior') : '') + '<small>' + proof.filter(Boolean).length + '/3 actividades comprobadas</small></div>';
-    if (step === 1 && (unit.phase === 4 || unit.phase === 7)) {
+    if (step === 1 && t.demonstration) {
+      const sheet = root.querySelector('.lesson-sheet');
+      sheet.append(node('p','session-note',t.demonstration));
+      if (['js-dom','js-eventos','js-formularios','js-proyecto'].includes(t.id)) mountTaskDemo(sheet);
+    }
+    if (step === 1 && (unit.phase === 4 || unit.phase === 7 || academyExpansion.topics.includes(t) && !external)) {
       const actions = node('div', 'studio-actions');
       const run = node('button', 'btn', 'Ejecutar este escenario');
       run.type = 'button';
@@ -341,12 +430,13 @@ function createCourse(root, app, openChallenge) {
       result.setAttribute('aria-live', 'polite');
       run.onclick = async () => {
         run.disabled = true;
-        result.textContent = 'Ejecutando en Python…';
+        result.textContent = 'Ejecutando en '+unit.language+'…';
         try {
-          const execution = await pythonRuntime.run(record.alt ? t.practiceCode : t.code, '', () => {});
+          const runner = runtimes[languageIds[unit.language]].runner;
+          const execution = await runner.run(record.alt ? (t.alternateCode || t.practiceCode) : t.code, '', () => {});
           result.textContent = execution.error || 'Salida observada: ' + execution.output.trimEnd();
         } catch {
-          result.textContent = 'No se pudo iniciar Python. Puedes comparar ambos escenarios y volver a intentarlo.';
+          result.textContent = 'El ejecutor no está disponible. Puedes comparar ambos escenarios y volver a intentarlo.';
         } finally { run.disabled = false; }
       };
       actions.append(run, result);
@@ -372,7 +462,7 @@ function createCourse(root, app, openChallenge) {
       }
     }
     if (step === 3) {
-      const note=worldReadings[unit.phase];
+      const note=worldReadings[unit.phase] || {title:'Lectura de la ruta', activity:t.reading, source:t.docs.label};
       const activity=document.createElement('details');
       activity.className='reveal';
       activity.innerHTML='<summary>'+esc(note.title)+'</summary><p>'+esc(note.activity)+'</p><small>Referencia · '+esc(note.source)+'</small>';
@@ -384,7 +474,8 @@ function createCourse(root, app, openChallenge) {
       const extra = document.createElement('details');
       extra.className = 'reveal';
       const course = app.skillshare[courseIndex[lessonLanguage(t)]];
-      extra.innerHTML = '<summary>Documentación, curso y otras referencias</summary><p><a href="'+esc(docs.url)+'" target="_blank" rel="noopener">'+esc(docs.label)+' ↗</a></p><p><a href="'+esc(course[4])+'" target="_blank" rel="noopener">'+esc(course[0])+' · '+esc(course[1])+' ↗</a></p>' +
+      extra.innerHTML = '<summary>Documentación, curso y otras referencias</summary><p><a href="'+esc(docs.url)+'" target="_blank" rel="noopener">'+esc(docs.label)+' ↗</a></p>' +
+        (course ? '<p><a href="'+esc(course[4])+'" target="_blank" rel="noopener">'+esc(course[0])+' · '+esc(course[1])+' ↗</a></p>' : '') +
         (lessonLanguage(t) === 'SQL' ? '' : '<p>Consulta los fundamentos y compara cómo se expresa este concepto en '+(lessonLanguage(t) === 'Python' ? 'JavaScript' : 'Python')+'. <a href="'+practiceCatalog.owner.resources[0]+'" target="_blank" rel="noopener">Compile N Run ↗</a></p>' +
         '<p>Después de resolver tu ejercicio, compara las decisiones de recorrido y las condiciones de parada en Python y JavaScript. <a href="'+practiceCatalog.owner.resources[1]+'" target="_blank" rel="noopener">LeetCode Exercises · MaycolMD ↗</a></p>');
       root.querySelector('.lesson-sheet').append(extra);

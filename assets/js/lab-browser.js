@@ -2,7 +2,7 @@ function createLabBrowser(root,app,open) {
   const catalog = practiceCatalog;
   const esc = escapeStudy;
   const filters = {collection:'',topic:'',language:'',level:'',status:''};
-  const names = {python:'Python',javascript:'JavaScript',sql:'SQL'};
+  const names = {python:'Python',javascript:'JavaScript',sql:'SQL',go:'Go',rust:'Rust'};
   const states = {...catalog.statuses,verified:'Verificado con sus casos',manual:'Casos manuales completos'};
   const status=p=>!p.source && academy.isVerified(p.id,app.session())?'verified':app.session().status(p);
   const pageSize = 6;

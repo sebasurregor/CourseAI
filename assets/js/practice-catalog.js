@@ -19,7 +19,10 @@ const practiceCatalog = (() => {
     diccionarios:['lc-019','lc-042','lc-046','lc-047','lc-048','lc-049','lc-050'],
     conjuntos:['lc-041','lc-043','lc-044','lc-045'],
     busqueda:['lc-023','lc-025'],
-    ordenamiento:['lc-022']
+    ordenamiento:['lc-022'],
+    'js-buscar':['lc-023','lc-025'],
+    'js-ordenar':['lc-022'],
+    'js-map-set':['lc-041','lc-045']
   };
   const external = owner.activities.map(([id,order,categoryId,source,variantTitle,variant,sameSourceAs]) => {
     const g = guides[id] ?? guides[source];
@@ -34,7 +37,7 @@ const practiceCatalog = (() => {
   const activities = ['concept','diagram','example','reading','comprehension','prediction','challenge','summary'];
   const statuses = {new:'Sin empezar',practicing:'En práctica',review:'Para repasar',reported:'Resuelto por mí'};
   // Los talleres propios declaran su lenguaje (Python, JavaScript o SQL); los de LeetCode, sus borradores.
-  const codes = {Python:'python',JavaScript:'javascript',SQL:'sql'};
+  const codes = {Python:'python',JavaScript:'javascript',SQL:'sql',Go:'go',Rust:'rust'};
   function languagesFor(p) { return p.starters ? Object.keys(p.starters) : [codes[p.language] || 'python']; }
   function starterFor(p,lang) { return p.starters ? p.starters[lang] : p.starter + '\n'; }
   function consoleProgram(problem, source, test = true) {

@@ -14,10 +14,7 @@ function createStudioNavigation(showView) {
     showView(view);
     focusHeading(container);
     window.scrollTo({top:0, behavior:'instant'});
-    if (direction && container.animate && !document.documentElement.hasAttribute('data-motion-off')) {
-      container.animate([{transform:'translateX(' + (direction > 0 ? 16 : -16) + 'px)'}, {transform:'translateX(0)'}],
-        {duration:180, easing:'ease-out'});
-    }
+    if (direction) summitMotion.enter(container.querySelector('.lesson-sheet') || container, direction);
   }
   function restore(key, container) {
     const previous = positions.get(key);

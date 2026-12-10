@@ -28,11 +28,13 @@ if (!library) {
 let failures = 0;
 let unverified = 0;
 let verified = 0;
+let official = 0;
 try {
   const documents = library.documentsBySha();
   for (const [lesson, depth] of Object.entries(lessonDepth)) {
     for (const source of depth.sources) {
       const label = lesson + ' · ' + source.title + ' · ' + source.where + ' · ' + source.unit + ' ' + source.page;
+      if (source.url) { official++; continue; }
       if (!source.id) { unverified++; continue; }
       const prefix = source.id.replace(/^sha256:/, '');
       const document = documents.find(item => item.sha256?.startsWith(prefix));
@@ -53,4 +55,5 @@ try {
   library.close();
 }
 console.log('Resumen: ' + verified + ' citas comprobadas, ' + failures + ' con fallos, ' + unverified + ' sin identificador de fuente (pendientes).');
+if (official) console.log('Referencias web oficiales (comprobación separada): ' + official);
 process.exit(failures ? 1 : 0);

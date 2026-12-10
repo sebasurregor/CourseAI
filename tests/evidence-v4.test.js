@@ -51,6 +51,7 @@ test('rechaza evidencias manipuladas en un respaldo', () => {
   const cases = [
     s => { s.evidence.verified.inexistente = {language: 'python', code: 'print(1)', verifiedAt: '2026-12-07'}; },
     s => { s.evidence.verified[external.id] = {language: 'python', code: 'x = 1', verifiedAt: '2026-12-07'}; },
+    s => { s.evidence.verified['go-proyecto-reto'] = {language: 'go', code: 'package main', verifiedAt: '2026-12-07T10:00:00.000Z'}; },
     s => { s.evidence.verified[p.id].language = 'rust'; },
     s => { s.evidence.verified[p.id].code = catalog.starterFor(p, 'python'); },
     s => { s.evidence.verified[p.id].code = '   '; },

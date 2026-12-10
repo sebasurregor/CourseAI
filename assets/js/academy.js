@@ -1,5 +1,6 @@
 const academy = (() => {
   const course = typeof module !== 'undefined' && module.exports ? require('./curriculum.js') : curriculum;
+  const {ids} = typeof module !== 'undefined' && module.exports ? require('./academy-expansion.js') : academyExpansion;
   const languages = ['Python','JavaScript','SQL','Go','Rust'];
   const units = [
     /* Las lecciones nuevas se añaden al final de su unidad: los identificadores y el orden de las
@@ -9,9 +10,11 @@ const academy = (() => {
     {language:'Python',phase:2,weeks:[4,5,6],topics:['listas','cadenas','tuplas','diccionarios','conjuntos','pilas-colas','busqueda','ordenamiento']},
     {language:'Python',phase:3,weeks:[7,8],topics:['modulos-programa','archivos-texto','json-csv','excepciones-depuracion','pruebas-limites']},
     {language:'Python',phase:4,weeks:[9],topics:["clase-instancia","estado-prestamo","propiedad-validada","componer-catalogo","reglas-puras","probar-colaboracion"]},
-    {language:'JavaScript',phase:5,weeks:[10,11],topics:['js-valores','js-decisiones','js-bucles','js-funciones']},
-    {language:'SQL',phase:6,weeks:[],topics:['sql-consultas','sql-orden','sql-resumen','sql-uniones']},
-    {language:'Python',phase:7,weeks:[],topics:["criterios-aceptacion","capas-aplicacion","validar-ordenes","refactorizar-reglas","pruebas-integradas","entrega-reproducible"]}
+    {language:'JavaScript',phase:5,weeks:[10,11],topics:['js-valores','js-decisiones','js-bucles','js-funciones',...ids('JavaScript')],project:'js-proyecto-reto'},
+    {language:'SQL',phase:6,weeks:[],topics:['sql-consultas','sql-orden','sql-resumen','sql-uniones',...ids('SQL')],project:'sql-proyecto-reto'},
+    {language:'Python',phase:7,weeks:[],topics:["criterios-aceptacion","capas-aplicacion","validar-ordenes","refactorizar-reglas","pruebas-integradas","entrega-reproducible"]},
+    {language:'Go',phase:8,weeks:[],topics:ids('Go'),title:'Servicios y datos con Go',project:'go-proyecto-reto'},
+    {language:'Rust',phase:9,weeks:[],topics:ids('Rust'),title:'Datos y propiedad en Rust',project:'rust-proyecto-reto'}
   ];
   /* Evidencias persistentes (esquema v4): viven en state.evidence y se guardan al cambiar. */
   let store = {verified:{},readings:{},courses:{}};
@@ -56,11 +59,18 @@ const academy = (() => {
   function isVerified(id,session){
     if(!verified.has(id))return false;
     const p=practiceCatalog.exercises.get(id);
-    return Boolean(p) && verified.get(id)===session.draft(p,verified.language(id)).code;
+    return Boolean(p && !p.command) && verified.get(id)===session.draft(p,verified.language(id)).code;
+  }
+  const localPractice = language => language === 'Go' || language === 'Rust';
+  function exerciseEvidence(id, session) {
+    const p = practiceCatalog.exercises.get(id);
+    return localPractice(p?.language)
+      ? session.draft(p,practiceCatalog.languagesFor(p)[0]).matched.every(Boolean)
+      : isVerified(id,session);
   }
   function evidence(t,session){
     const r=session.lesson(t.id);
-    return [r.quizOK,r.predictionOK,isVerified(t.challenge,session)];
+    return [r.quizOK,r.predictionOK,exerciseEvidence(t.challenge,session)];
   }
   function remaining(session,state){
     return route().reduce((sum,t)=>{
@@ -74,6 +84,6 @@ const academy = (() => {
     return state.lessons[t.id]?.visited.length === practiceCatalog.activities.length &&
       readings.has(t.id) && evidence(t,session).every(Boolean);
   }
-  return {languages,units,complete,verified,readings,courses,evidence,isVerified,remaining,route,unitFor,resume,bind};
+  return {languages,units,complete,verified,readings,courses,evidence,isVerified,remaining,route,unitFor,resume,bind,exerciseEvidence,localPractice};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = academy;
